@@ -6,15 +6,15 @@ PASS memory
 PASS escape
 PASS outcomes
 PASS reset
-SHOT 0 Observe 4,449999 (6.00, 3.81, 51.90)
-SHOT 1 Retreat 7,600011 (6.49, 3.77, 51.90)
-SHOT 2 Retreat 8,850016 (8.25, 3.58, 52.00)
-SHOT 3 Retreat 9,800019 (9.94, 3.61, 52.97)
-SHOT 4 Retreat 17,05003 (21.03, 8.28, 62.25)
-PASS walking past observer m 23,88944 off trail m 6,003704
-PASS continuous actor max horizontal step (50 ms) 0,1025028 snow gap 0
-PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 75,0 allocated MiB 239 reserved MiB 336
-PASS head vertical delta 0,1793771 wind response 0,7052355
+SHOT 0 Observe 4,449999 (5.79, 3.82, 51.90)
+SHOT 1 Observe 7,600011 (5.79, 3.82, 51.90)
+SHOT 2 Observe 8,850016 (5.79, 3.82, 51.90)
+SHOT 3 Stalk 9,800019 (5.79, 3.82, 51.90)
+SHOT 4 Retreat 17,05003 (12.71, 3.93, 54.51)
+PASS walking past observer m 26,06671 off trail m 5,788006
+PASS continuous actor max horizontal step (50 ms) 0,194271 snow gap 0
+PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 74,9 allocated MiB 247 reserved MiB 336
+PASS head vertical delta 0,1695266 wind response 0,713648
 PASS fixed pause and second rush
 PASS surface textures and sky
 PASS environment shaders and contact field
@@ -27,11 +27,13 @@ PASS permanent squall and wind
 PASS interrupted approach
 PASS impact snow and stride contacts
 PASS wind shelter behind stone
+PASS wind wake swaps sides at main outcrop
+PASS bounded exposure and wind filtering
 PASS phantom steps separate from encounters
-PASS covered flank (8.15, 3.60, 51.90) edge (5.97, 3.82, 51.90)
-PASS covered flank (-61.42, 52.01, 355.90) edge (-59.24, 52.48, 355.90)
-PASS covered flank (92.05, 46.53, 489.90) edge (89.87, 46.77, 489.90)
-PASS covered flank (-10.16, 63.80, 759.90) edge (-7.98, 63.80, 759.90)
+PASS covered flank (8.30, 3.58, 51.90) edge (5.65, 3.83, 51.90)
+PASS covered flank (-61.73, 51.95, 355.90) edge (-59.08, 52.50, 355.90)
+PASS covered flank (92.05, 46.53, 489.90) edge (89.40, 46.80, 489.90)
+PASS covered flank (-10.63, 63.83, 759.90) edge (-7.97, 63.80, 759.90)
 PASS nonverbal side cues
 PASS sustained binocular warning
 PASS observer memory
@@ -72,7 +74,7 @@ PASS checkpoint 7
 PASS checkpoint 8
 PASS checkpoint 9
 PASS checkpoint 10
-PASS quiet first watch minimum m 36,35122
+PASS quiet first watch minimum m 36,31622
 PASS shared acoustic position
 PASS director avoids previous two events
 PASS wind falls gradually
@@ -87,6 +89,9 @@ PASS only one close encounter
 PASS recovery after close
 PASS first day protected
 PASS unseen reply leaves tracks without alerting predators
+PASS lure response 1
+PASS lure response 2
+PASS lure response 3
 PASS synthetic RAM mimic and loop gate
 PASS purge on pause
 PASS two local voice parts and first minute protected
@@ -104,3 +109,4 @@ PASS tool 4
 PASS tool 5
 PASS tool 6
 PASS restart
+PASS Massif peak 0,538278 lock True ritual 5,208334 nearest 3,053972

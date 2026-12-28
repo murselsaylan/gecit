@@ -87,3 +87,7 @@ RTX 3050 Laptop, Direct3D 11, pencere modunda 1920 × 1080. Başlangıçtaki 120
 ## Firn hareket ölçümü
 
 Otomatik hareket denemesinde kısa ve uzun güzergâhın yürüyüş süreleri sırasıyla 425 ve 454,6 saniye, koşu tuşu basılıyken 244,8 ve 271,75 saniye oldu. Önceki yürüyüş süreleri 712,25 ve 784,5 saniyeydi. Karşılaşmalar, hedef etkileşimleri ve açılış bu sürelerin dışındadır. Ses sırası sentetik parçalarla sınandı. Fiziksel mikrofon kullanılmadı.
+
+## Tanık ölçümü
+
+Unity 6000.3.27f1, Windows, Direct3D 11 ve RTX 3050 Laptop ile derleme, oynatıcı ve sesli çekim kayıtlarında toplam 107 PASS satırı var. İlk gözlemden yürüyerek geçişte en kısa yatay uzaklık 26,07 m oldu. Yakın çekim için 6. günün uyarı davranışı ayrıca tetiklendi. Aynı 120 karelik başlangıç örneği 1080p pencerede video kodlanırken 43,2 FPS, kodlama bittikten sonra 74,9 FPS verdi. İkinci koşuda Unity 247 MiB ayrılmış ve 336 MiB rezerve edilmiş bellek bildirdi. Bu değerler tüm oyun süresini, VRAM tüketimini veya RTX 3060 performansını ölçmez.
