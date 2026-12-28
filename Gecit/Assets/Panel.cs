@@ -1,0 +1,50 @@
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+using static UnityEngine.Mathf;
+public partial class Pass{
+ Texture2D mask;GUIStyle title,label; LensDistortion lens;MotionBlur motion;
+ void Optics(){
+ cam.GetUniversalAdditionalCameraData().renderPostProcessing=true;
+ var volume=gameObject.AddComponent<Volume>();volume.isGlobal=true;volume.profile=ScriptableObject.CreateInstance<VolumeProfile>();
+ lens=volume.profile.Add<LensDistortion>(true);lens.intensity.Override(-cfg.lens);
+ motion=volume.profile.Add<MotionBlur>(true);motion.intensity.Override(0);
+ mask=new Texture2D(1024,512,TextureFormat.RGBA32,false);
+ var pix=new Color32[1024*512];for(int y=0;y<512;y++)for(int x=0;x<1024;x++){
+ float r=Sqrt(Pow(Abs(x-512)-131,2)+(y-256)*(y-256));pix[y*1024+x]=new Color(0,0,0,Clamp01((r-180)/72)*.55f+.45f*Clamp01((r-248)/3));}
+ mask.SetPixels32(pix);mask.Apply();MakeMap();}
+ void OnGUI(){
+ if(label==null){label=new GUIStyle(GUI.skin.label){fontSize=17,alignment=TextAnchor.MiddleCenter};title=new GUIStyle(label){fontSize=28,fontStyle=FontStyle.Bold};}
+ float w=Screen.width,h=Screen.height;
+ void Dark(Rect a,float opacity=.82f){GUI.color=new Color(.024f,.052f,.079f,opacity);GUI.DrawTexture(a,Texture2D.whiteTexture);GUI.color=Color.white;}
+ if(zoomed){GUI.DrawTexture(new Rect(0,0,w,h),mask);GUI.Label(new Rect(w*.5f-45,h*.82f,90,34),zoom+" ×",label);}
+ if(up&&tool==3)DrawMap();
+ if(up&&tool==2)GUI.Label(new Rect(w*.63f,h*.7f,120,30),RoundToInt(Repeat(lag,360))+"°",label);
+ if(notice>0&&!survey){float width=Min(w,label.CalcSize(new GUIContent(message)).x+36);var a=new Rect((w-width)/2,h-76,width,36);Dark(a,.69f);GUI.Label(a,message,label);}
+ if(dev){var b=birds[0];foreach(var o in birds)if((o.root.position-pos).sqrMagnitude<(b.root.position-pos).sqrMagnitude)b=o;
+ Dark(new Rect(0,0,w,66));GUI.Label(new Rect(0,0,w,66),$"F1–5 sonuç • Durum {b.state} / tetik {b.trigger} / görüş {b.los} / işitti {b.heard} / {soundEvent} / hafıza {shared.Age(clock):0.0} s / sonuç {end}\n{pos}  {b.heat:0.0}  uyarı {b.warnings}  kondisyon {stamina:0.0}",label);}
+ if(fade>0){Dark(new Rect(0,0,w,h),1);GUI.Label(new Rect(0,h*.5f-22,w,44),end==5?"Öldün":"",title);}
+ if(!(paused||done))return;
+ Dark(new Rect(0,0,w,h));GUI.BeginGroup(new Rect(w/2-265,h/2-210,530,450));
+ GUI.Label(new Rect(0,0,530,50),done?"Kuzey sırtına ulaştın":"G E Ç İ T",title);
+ if(!done){
+ GUI.Label(new Rect(0,54,530,147),"WASD  Yürü     Fare  Bak     Shift  Koş     Ctrl  Çömel\n1  Dürbün      2  Pusula      3  Harita\n4  Telsiz      5  İlk yardım      6  İp\nSağ  Kaldır / indir     Sol veya E  Kullan\nTekerlek  Büyütme     Esc  Duraklat",label);
+ subs=GUI.Toggle(new Rect(78,210,176,28),subs," Ses altyazıları");
+ blur=GUI.Toggle(new Rect(287,210,180,28),blur," Hareket bulanıklığı");motion.intensity.Override(blur?.22f:0);
+ GUI.Label(new Rect(56,242,115,25),"Sarsıntı",label);cfg.sway=GUI.HorizontalSlider(new Rect(196,252,228,25),cfg.sway,0,1);
+ GUI.Label(new Rect(56,276,115,25),"Lens",label);cfg.lens=GUI.HorizontalSlider(new Rect(196,286,228,25),cfg.lens,0,.6f);lens.intensity.Override(-cfg.lens);}
+ if(GUI.Button(new Rect(62,324,197,44),done?"Serbest keşif":"Devam")){free|=done;done=paused=false;Lock();}
+ if(GUI.Button(new Rect(271,324,197,44),"Yeniden başlat"))Restart();
+ if(GUI.Button(new Rect(196,383,138,31),"Çıkış"))Application.Quit();GUI.EndGroup();}
+ public static void Check(){
+ void Test(bool ok,string s){if(!ok)throw new System.Exception(s);Debug.Log("PASS "+s);}
+ foreach(bool left in new[]{true,false}){bool a=false,complete=false;float len=0;var prev=P(0,0);
+ for(int z=0;z<=1080;z++){var p=P(PathX(z,left),z);if(!Allowed(p))throw new System.Exception("route");complete=Route(ref a,p);len+=(p-prev).magnitude;prev=p;}
+ Test(complete,"route "+left+" m "+len);}
+ Test(Gaze(false,1,true)==0,"blocked gaze");Test(Hears(32,false,55)&&!Hears(32,true,55),"footfall");
+ var m=new Memory{seen=10,sight=P(1,20)};Test(m.Recall(45,155,out var q)&&q==m.sight&&!m.Recall(166,155,out _),"memory");
+ Test(Exit(false,0,0,false)&&Result(7,2,2,true,true)==3,"escape");
+ Test(Result(2,1,4,true,false)==2&&Result(3,2,1,false,false)==4&&Result(6,2,1,true,false)==5,"outcomes");
+ Test(new Memory().Age(0)>155,"reset");}
+}
+

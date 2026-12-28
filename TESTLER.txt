@@ -1,0 +1,22 @@
+PASS route True m 1101,552
+PASS route False m 1144,686
+PASS blocked gaze
+PASS footfall
+PASS memory
+PASS escape
+PASS outcomes
+PASS reset
+PASS sustained binocular warning
+PASS observer memory
+PASS look aside de-escalates
+PASS walk True 709,45 seconds (0.00, 92.98, 1080.05)
+PASS walk False 779,8 seconds (0.00, 92.98, 1080.02)
+PASS outcome 1
+PASS outcome 2
+PASS outcome 3
+PASS recovery 4
+PASS recovery 5
+PASS phantom isolated
+PASS solid rock occlusion
+PASS initial gaze
+PASS restart

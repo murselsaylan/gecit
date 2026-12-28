@@ -1,0 +1,16 @@
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Geçit • Oyun içinden</title>
+<style>
+body{background:#101b25;color:#e3ebef;font:16px system-ui;margin:auto;padding:4vw;max-width:1400px}
+h1{font-size:clamp(32px,5vw,72px);font-weight:300;letter-spacing:.22em;margin:8px 0}
+header{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid #526375;margin-bottom:32px}header p{color:#93abc0;font-size:13px;letter-spacing:.16em}
+main{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+figure{margin:0}figure:first-child,figure:last-child{grid-column:1/-1}
+img{width:100%;display:block}figcaption{padding:10px 0 18px}b{color:#eda776;font-weight:400;letter-spacing:.13em;padding-right:13px}
+@media(max-width:750px){main{display:block}}
+</style><header><h1>GEÇİT</h1><p>UNITY 6  &nbsp; / &nbsp; OYUN İÇİ KARELER</p></header><main></main>
+<script>
+const captions=["Çatallı kaya ve ilk sırt","Dürbünden göz teması","Yakın inceleme","Kâğıt harita ve iki rota","Kaya kemeri","Ayakta duruş"];
+for(let i of [0,1,2,3,4,5]){document.querySelector('main').insertAdjacentHTML('beforeend','<figure><a href="View'+i+'.png"><img src="View'+i+'.png" alt="'+captions[i]+'"></a><figcaption><b>0'+(i+1)+'</b>'+captions[i]+'</figcaption></figure>')}
+</script></html>
+

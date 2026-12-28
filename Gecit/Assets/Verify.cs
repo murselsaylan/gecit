@@ -1,0 +1,28 @@
+using UnityEngine;
+public partial class Pass{
+ void RuntimeChecks(){
+ void Verify(bool ok,string name){Debug.Log((ok?"PASS ":"FAIL ")+name);}
+ var target=birds[0];target.root.position=target.home;target.state=0;target.seen=target.heat=target.alarm=target.rest=0;target.warnings=0;target.goal=pos;target.sit=1;
+ tool=1;up=true;Pose(target,.1f,53);cam.transform.position=P(0,0,1.51f);cam.transform.LookAt(target.face);
+ for(int i=0;i<28;i++)Sense(target,53,.12f);
+ Verify(target.alarm>0&&target.trigger==4&&target.warnings==1,"sustained binocular warning");
+ Verify(shared.Recall(clock,155,out var p)&&p==pos&&shared.habit==4,"observer memory");
+ up=false;cam.transform.eulerAngles=V(0,80,0);
+ for(int i=0;i<30;i++)Sense(target,53,.12f);
+ Verify(target.result==1&&target.heat==0,"look aside de-escalates");
+ foreach(bool left in new[]{true,false}){
+ pos=P(0,0);yaw=0;safe=pos;hurt=rope=up=false;vel=Vector3.zero;stamina=1;bool passed=false,complete=false;int i=0;
+ for(;i<32000&&!complete;i++){Move(.05f,true,left);complete=Route(ref passed,pos);}
+ Verify(complete,"walk "+left+" "+i*.05f+" seconds "+pos);
+ }
+ safe=P(0,855);arch=true;
+ foreach(int choice in new[]{1,2,3,4,5}){
+ Outcome(birds[0],choice);
+ if(choice>3){Recover();Verify(Clear(pos)&&arch&&pos.z>=855&&shared.Age(clock)>155,"recovery "+choice);}
+ else Verify(birds[0].result==choice,"outcome "+choice);}
+ Verify(System.Array.IndexOf(birds,phantom)<0,"phantom isolated");
+ Verify(!Visible(P(-14,57,2),P(0,57,2)),"solid rock occlusion");
+ Verify(Visible(P(0,0,1.51f),P(3,53,2.32f)),"initial gaze");
+ }
+}
+
