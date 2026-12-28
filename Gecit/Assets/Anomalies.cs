@@ -26,7 +26,7 @@ public partial class Pass{
   AnswerTick();EchoTick();if(clock<nextIncident||!CanUnsettle())return;
 
   int id=SelectEvent();previousEvent=lastEvent;incidentUntil=clock+9;
-  lastEvent=id;nextIncident=clock+incidents.Next(17,35)/rules.pressure[day-1]+Psyche*1.6f;
+  lastEvent=id;nextIncident=clock+incidents.Next(12,23)/Max(.86f,rules.pressure[day-1])+Psyche*.67f;
   float side=incidents.Next(2)==1?1:-1;
   var forward=Quaternion.Euler(0,yaw,0)*Vector3.forward;
   var right=Vector3.Cross(Vector3.up,forward)*side;

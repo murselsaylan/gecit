@@ -4,7 +4,7 @@ SubShader{
  Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque"}
  HLSLINCLUDE
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
- float4 _BaseColor,_Spine;float3 _Air,_Trailing;float _Mode,_SnowLoad;
+ float4 _BaseColor,_Spine,_FloorPlane;float3 _Air,_Trailing;float _Mode,_SnowLoad;
  float3 deform(float3 p,float2 uv){
   float3 w=TransformObjectToWorld(p);
   if(_Mode==3){
@@ -13,8 +13,15 @@ SubShader{
    float tip=uv.x*uv.x;
    float3 bend=_Air*(.34*gust+.093*sin(phase*.6)) + _Trailing*(1+.23*sin(phase));
    float volume=lerp(.4,1,smoothstep(0,1.2,_Spine.y+3.56-w.y));
+   float floorY=_Spine.y+dot(w.xz-_FloorPlane.xy,_FloorPlane.zw);
+   float freedom=smoothstep(.025,.67,w.y-floorY);
+   volume*=lerp(.08,1,freedom);
    w.xz+=bend.xz*tip*volume;
    w.y+=tip*volume*(.32*dot(bend,bend)+.038*sin(phase+3*uv.y)*length(_Air));
+   if(_Spine.w>.5){
+    floorY=_Spine.y+dot(w.xz-_FloorPlane.xy,_FloorPlane.zw);
+    w.y=max(w.y,floorY-.054-.031*uv.y);
+   }
   }
   return w;
  }
@@ -50,9 +57,9 @@ SubShader{
  }
  if(_Mode==5)c+=pow(saturate(dot(h,n)),75)*.5;
  if(_Spine.w>.5){
-  float height=i.p.y-_Spine.y;
-  float occlusion=lerp(.55,1,smoothstep(-.1,.84,height));
-  float3 bounce=float3(.146,.209,.308)*(.95+.11*n.y);
+  float height=i.p.y-_Spine.y-dot(i.p.xz-_FloorPlane.xy,_FloorPlane.zw);
+  float occlusion=lerp(.36,1,smoothstep(-.06,.69,height));
+  float3 bounce=float3(.164,.221,.314)*(.96+.11*n.y);
   float3 key=float3(1,.902,.757)*visibility;
   float3 lit=col*col*(bounce+key*nd*.91);
   if(_Mode==3){
@@ -69,11 +76,19 @@ SubShader{
    fibers*=.94+.065*streak+.12*(strand-.5)*saturate(1-d*.09);
    bounce*=lerp(.77,1.08,smoothstep(.05,.87,i.uv.x));
    lit=col*col*fibers*(bounce+key*(wrap*.92+.27*back+.086*sheen));
-   lit+=float3(.094,.128,.16)*edge*(.27+.69*visibility);
+   float softness=smoothstep(.35,.99,i.uv.x);
+   float scatter=pow(saturate(dot(-tuft,L)),2)*softness;
+   lit+=float3(.102,.136,.173)*edge*(.21+.69*visibility);
+   lit+=float3(.19,.151,.096)*visibility*scatter*edge;
+   lit*=lerp(float3(.81,.84,.87),float3(1,.989,.975),smoothstep(.03,.83,height));
   }
   if(_Mode==6){
    float groove=sin(i.local.x*730+i.local.y*20+sin(i.local.z*65)*2)*.034+sin(i.local.x*460+i.local.y*12)*.039;
-   lit*=.90+groove*saturate(1-d*.12);
+   float ridge=abs(i.local.x)+.001;
+   float scuff=sin(360*i.local.z+i.local.x*143+sin(i.local.x*114))*.021;
+   lit*=.82+(groove+scuff)*saturate(1-d*.12);
+   lit*=1-.23*smoothstep(.07,.105,ridge);
+   lit+=float3(.09,.072,.043)*exp(-ridge*58)*saturate(n.y+.21)*visibility;
    lit+=.08*pow(saturate(dot(n,h)),23)*visibility;
   }
   if(_Mode==0&&col.r>.65){

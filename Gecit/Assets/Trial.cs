@@ -19,13 +19,19 @@ public partial class Pass{
  pos=P(0,7);yaw=lag=0;pitch=-4;View(.1f);
  foreach(int distance in new[]{100,20,3,2}){
  b.root.position=P(distance<=3?.1f:0,pos.z+distance);b.goal=pos;b.state=distance<=3?5:1;
+ b.root.position=V(b.root.position.x,SnowHeight(b.root.position.x,b.root.position.z),b.root.position.z);
  for(int j=0;j<100;j++)Locomotion(b,.025f,distance);
+ SurfaceMotion();
  cam.transform.LookAt(b.face);yield return Capture("Watch"+distance);}
  b.root.position=P(-2.4f,12);b.goal=pos;b.state=1;b.tilt=34;
  for(int j=0;j<70;j++)Locomotion(b,.025f,5);
  cam.transform.LookAt(b.face);yield return Capture("Listen");b.tilt=0;
  b.root.position=p;b.state=0;
  yield return EncounterReel(b);
+ pos=P(0,8);yaw=lag=0;pitch=9;speed=0;running=false;quiet=1;
+ StartStrange(0);
+ for(int j=0;j<74;j++){clock+=.04f;PressureTick(.04f);Blow(.04f);}
+ View(.04f);yield return Capture("Crossing");EndStrange();stress=0;series=0;
  b.root.position=p;b.state=0;
  pos=P(PathX(416,true),416);yaw=lag=-24;pitch=11;tool=6;Use();View(.1f);yield return Capture("Rope");
  rope=up=false;pos=P(0,0);tool=1;yaw=lag=0;pitch=-7;View(.1f);
@@ -38,7 +44,7 @@ public partial class Pass{
  b.root.position=b.home;b.state=0;b.rest=0;b.warnings=0;ResetLedge(b);
  float nearest=999;for(int i=0;i<820&&fade==0;i++){
  clock+=.05f;
- speed=pos.z<16?1.68f:0;nearest=Min(nearest,GroundRange(pos,b.root.position));pos=P(0,pos.z+.05f*speed);
+ speed=pos.z<16?cfg.walk:0;nearest=Min(nearest,GroundRange(pos,b.root.position));pos=P(0,pos.z+.05f*speed);
  View(.05f);Hunt(b,Vector3.Distance(pos,b.root.position),.05f,i%2==0);}
  verify(nearest>29&&end==0&&Brain(b).meetings==0,"quiet first watch minimum m "+nearest);
  var observer=birds[1];day=5;observer.root.position=P(4,75);var peer=Brain(observer);
@@ -48,7 +54,7 @@ public partial class Pass{
  fragment=new float[24000];
  for(int i=0;i<fragment.Length;i++)fragment[i]=.001f*Sin(i*.13f);
  Replay(16000,1);verify(voiceMimicking&&echoSource.clip.samples==32000&&gate>clock&&fragment[22]==0,"synthetic RAM mimic and loop gate");
- SilenceMic();verify(fragment==null&&!voiceMimicking&&!echoSource,"purge on pause");
+ SilenceMic();verify(fragment==null&&!voiceMimicking&&!echoSource,"purge on pause");QueueTests(verify);PressureChecks(verify);
  pos=P(PathX(416,true),416);hurt=true;
  for(tool=1;tool<=6;tool++){up=false;Use();verify(up&&(tool!=4||ptt>0)&&(tool!=5||!hurt)&&(tool!=6||rope),"tool "+tool);}
  tool=1;rope=up=false;ptt=0;

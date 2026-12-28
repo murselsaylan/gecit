@@ -54,10 +54,9 @@ public partial class Pass{
  }
  void SurfaceMotion(){
   for(int j=0;j<4;j++){
-   var p=birds[j].root.position;feet[j]=new Vector4(p.x,p.z,1+birds[j].sit*.32f,0);
+   var p=birds[j].root.position;feet[j]=new Vector4(p.x,p.z,1+birds[j].sit*.32f,p.y);
   }
   snow.SetVectorArray("_Feet",feet);
   powder.SetFloat("_Now",clock);powder.SetVectorArray("_Puff",puffs);powder.SetVectorArray("_Launch",launch);
  }
 }
-

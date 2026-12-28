@@ -49,7 +49,7 @@ public partial class Pass {
    Debug.LogWarning("Cover fallback "+i);
    ledge.hidden=P(s.x+side*1.4f,s.z+5.6f);ledge.edge=P(s.x-side*3.8f,s.z+5.6f);
   }
-  var b=Make(profile,ledge.hidden.x,ledge.hidden.z,scale);ledges.Add(b,ledge);
+  var b=Make(profile,ledge.hidden.x,ledge.hidden.z,scale);b.home.y=SnowHeight(b.home.x,b.home.z);b.root.position=b.home;ledges.Add(b,ledge);
   b.goal=eye;return b;
  }
  float hush;

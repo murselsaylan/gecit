@@ -9,7 +9,7 @@ Shader "Gecit/Squall" {
  #pragma vertex vert
  #pragma fragment frag
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
- float _Travel,_SnowLoad;
+ float _Travel,_SnowLoad;float4 _Disturbance;
  struct O{float4 p:SV_POSITION;float2 uv:TEXCOORD0;float alpha:TEXCOORD1;};
  O vert(float3 seed:POSITION,float2 uv:TEXCOORD0,uint id:SV_VertexID){
  O o;
@@ -19,6 +19,7 @@ Shader "Gecit/Squall" {
  float wisp=step(64400.0,(float)id);
  float swirl=time*2.5+seed.x*37;
  float3 center=seed*box+float3(_Travel*(.66+.41*s),-time*(.93+1.72*s)+.4*sin(swirl),.92*cos(swirl*.48)+.164*_Travel);
+ center.y+=_Disturbance.z*(_Disturbance.w*1.34+.39*sin(swirl));
  float3 rel=(frac((center-_WorldSpaceCameraPos)/box+.5)-.5)*box;
  float d=length(rel);
  float3 drift=normalize(float3(1,-.14-.14*s+.085*cos(swirl),.1));
@@ -37,4 +38,3 @@ Shader "Gecit/Squall" {
  }
  }
 }
-

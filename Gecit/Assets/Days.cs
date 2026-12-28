@@ -23,7 +23,7 @@ public partial class Pass{
  if(s.day<1||s.day>10||!Clear(s.location)||s.habits?.Length!=7)return false;
  FinishCrash();wake=0;collected=true;kit.gameObject.SetActive(false);
  learned=s.learned;day=s.day;arch=s.arch;objective=s.objective;habits=s.habits;
- pos=safe=P(s.location.x,s.location.z);yaw=pitch=lag=0;loading=paused=false;Lock();Say(Goal(),7);return true;
+ pos=safe=P(s.location.x,s.location.z);pulseDue=clock+3;yaw=pitch=lag=0;loading=paused=false;Lock();Say(Goal(),7);return true;
  }catch(System.Exception){return false;}}
  string Goal()=>!collected?"Turuncu çanta   •   Yaklaş ve E ile ekipmanını al":$"{day}. GÜN    /    Kuzey  {Max(0,CeilToInt(rules.north[day-1]-pos.z))} m    •    "+(objective?"Kuzeye devam et":rules.objectives[day-1]);
  int Psyche=>Min(5,(int)(stress*6));
@@ -48,7 +48,7 @@ public partial class Pass{
  if(!objective||pos.z<rules.north[day-1])return;
  if(day==10){done=true;SaveDay();Lock();return;}
  learned=true;day++;taskTime=0;jump=2;objective=false;stamina=1;stress*=.54f;up=false;
- nextIncident=clock+(day==9?56:day==4?3:9);lastEvent=-1;
+ nextIncident=clock+(day==9?32:day==4?3:6);lastEvent=-1;
  if(SaveDay())Say(Goal(),8);}
  void PressureAudio(){
  if(Psyche>1&&clock>heart){

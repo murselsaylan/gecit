@@ -22,11 +22,11 @@ public partial class Pass{
  line=Oval(transform,red,Vector3.zero,.014f,.5f,.014f);
  Gear();Optics();SoundSetup();survey=Array.IndexOf(Environment.GetCommandLineArgs(),"-survey")>=0;
  StartDay();Lock();
- if(survey&&surveyReset){Debug.Log(!arch&&clock==0&&stress==0&&end==0&&shared.Age(clock)>155&&birds[0].warnings==0?"PASS restart":"FAIL restart");Application.Quit();return;}if(survey)Application.runInBackground=true;if(survey)StartCoroutine(Survey());
+ if(survey&&surveyReset){Debug.Log(!arch&&clock==0&&stress==0&&end==0&&shared.Age(clock)>155&&birds[0].warnings==0?"PASS restart":"FAIL restart");Application.Quit();return;}if(survey)Application.runInBackground=true;if(survey)StartCoroutine(Array.IndexOf(Environment.GetCommandLineArgs(),"-take")>=0?Take():Survey());
  }
  IEnumerator Survey(){
  subs=false;notice=0;yield return Trial();for(int i=0;i<6;i++){
- if(i==1){up=true;zoom=11;var edge=ledges[birds[0]].edge;birds[0].root.position=edge;var angle=Quaternion.LookRotation(edge+Vector3.up*2.35f-cam.transform.position).eulerAngles;yaw=angle.y;pitch=Mathf.DeltaAngle(0,angle.x);birds[0].seen=5;}
+ if(i==1){up=true;zoom=11;birds[0].goal=pos;var edge=ledges[birds[0]].edge;birds[0].root.position=edge;var angle=Quaternion.LookRotation(edge+Vector3.up*2.35f-cam.transform.position).eulerAngles;yaw=angle.y;pitch=Mathf.DeltaAngle(0,angle.x);birds[0].seen=5;}
  if(i==2){up=false;birds[0].root.position=P(.1f,2.65f);birds[0].goal=pos;birds[0].state=5;birds[0].timer=50;pitch=-29;yaw=0;}
  if(i==3){tool=3;up=true;birds[0].root.position=birds[0].home;pitch=5;}
  if(i==4){pos=P(0,733);tool=2;up=true;pitch=-11;birds[0].root.position=birds[0].home;}
@@ -49,11 +49,11 @@ public partial class Pass{
  yaw=Clamp(yaw+Input.GetAxisRaw("Mouse X")*2,-69,203);pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2,-76,76);
  skip=Key(KeyCode.Space)?skip+dt:0;if(skip>1)FinishCrash();else Fly(flight+dt,dt);return;}
  wake=Max(0,wake-dt);jump=Max(0,jump-dt);
- if(fade>0){if(inputClip||voiceMimicking)SilenceMic();fade-=dt;if(fade<=0)Recover();return;}
+ if(fade>0){if(beat>=0)EndStrange();if(inputClip||voiceMimicking)SilenceMic();fade-=dt;if(fade<=0)Recover();return;}
  if(!survey){
  VoiceTick();
  if(!collected){
- if((kit.position-pos).magnitude<3.6f&&Hit(KeyCode.E)){collected=true;kit.gameObject.SetActive(false);Play(1,pos,.6f);SaveDay();Say(Goal(),8);}
+ if((kit.position-pos).magnitude<3.6f&&Hit(KeyCode.E)){collected=true;kit.gameObject.SetActive(false);pulseDue=clock+2;nextFracture=clock+24;nextIncident=clock+13;nextMetal=clock+6;Play(1,pos,.6f);SaveDay();Say(Goal(),8);}
  else if(notice<=0)Say(Goal(),4);}
  else{
  bool old=zoomed;if(Hit(KeyCode.F8))dev=!dev;
@@ -68,7 +68,7 @@ public partial class Pass{
  }
  float sens=2.05f/(zoomed?zoom*.77f:1);yaw+=Input.GetAxisRaw("Mouse X")*sens;pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*sens,-81,84);
  if(tool==4&&up&&Input.GetMouseButton(0))ptt=Max(ptt,.2f);Move(dt);}
- View(dt);Weather(dt);if(collected)Think(dt);Mix(dt);if(!survey){Route(ref arch,pos);ProgressDay(dt);PressureAudio();return;}
+ View(dt);Weather(dt);if(collected)Think(dt);if(!survey&&collected)PressureTick(dt);Mix(dt);if(!survey){Route(ref arch,pos);ProgressDay(dt);PressureAudio();return;}
  bool oldArch=arch;if(!free&&Route(ref arch,pos)){done=true;Lock();}if(arch&&!oldArch)Say("Kemer geçildi • Kuzey sırtına ilerle");
  }
  void Use(){gearNoise=clock+.4f;Voice(1,pos,.12f,1.7f,0,true);
@@ -78,15 +78,17 @@ public partial class Pass{
  if(tool==5){up=true;Say(hurt?"Bandaj uygulandı":"Yaralanma yok");hurt=false;}
  if(tool==6){up=true;if(rope)rope=false;else{foreach(var q in blocks)if(Vector2.Distance(new Vector2(q.x,q.z),new Vector2(pos.x,pos.z))<q.y+3){anchor=P(q.x,q.z,1);rope=true;break;}Say(rope?"İp bağlı • E ile çöz":"Kayaya yaklaş");}}
  }
- void Move(float dt, bool test=false,bool left=false){
+ void Move(float dt, bool test=false,bool left=false,bool sprintTest=false){
  ducked=Key(KeyCode.LeftControl)||Key(KeyCode.RightControl);
  Vector3 input=V((Key(KeyCode.D)?1:0)-(Key(KeyCode.A)?1:0),0,(Key(KeyCode.W)?1:0)-(Key(KeyCode.S)?1:0)).normalized;
  if(test)input=V(PathX(pos.z+1,left)-pos.x,0,1).normalized;var dir=Quaternion.Euler(0,yaw,0)*input;
- running=Sprint(Key(KeyCode.LeftShift)&&!test&&!ducked&&!up&&input.sqrMagnitude>0,stamina,running);
+ bool wantsRun=test?sprintTest:Key(KeyCode.LeftShift);
+ if(wantsRun&&!ducked&&input.sqrMagnitude>0&&ptt<=0)up=false;
+ running=Sprint(wantsRun&&!ducked&&!up&&input.sqrMagnitude>0,stamina,running);
  bool deep=Deep(pos);float slope=H(pos.x+dir.x,pos.z+dir.z)-H(pos.x,pos.z);
- stamina=Clamp01(stamina+dt*(input.sqrMagnitude==0?.16f:running?-.073f-Max(0,slope)*.042f-(deep?.017f:0):.043f-Max(0,slope)*.1f-(deep?.033f:0)));
- float rate=(1-wake*.18f)*(running?cfg.run:cfg.walk)*(ducked?.47f:1)*(hurt?.56f:1)*(deep?.91f:1)*(rope?.83f:1)*Clamp(1-slope*.87f,.42f,1.17f)*(.83f+.17f*stamina);
- vel=Vector3.MoveTowards(vel,dir*rate,dt*(Ice(pos)&&!rope?2.6f:running?8.7f:12.8f));
+ stamina=Clamp01(stamina+dt*(input.sqrMagnitude==0?.22f:running?-.052f-Max(0,slope)*.026f-(deep?.009f:0):.095f-Max(0,slope)*.04f-(deep?.02f:0)));
+ float rate=(1-wake*.18f)*(running?cfg.run:cfg.walk)*(ducked?.47f:1)*(hurt?.56f:1)*(deep?.94f:1)*(rope?.83f:1)*Clamp(1-slope*.59f,.61f,1.14f)*(.92f+.08f*stamina);
+ vel=Vector3.MoveTowards(vel,dir*rate,dt*(Ice(pos)&&!rope?4.1f:running?15.5f:20.5f));
  var p=pos+vel*dt;
  if(!test&&!collected&&p.z>5){p.z=pos.z;if(notice<=0)Say(Goal());}
  if(!Clear(p)){p.x=pos.x;if(!Clear(p)){p.x=pos.x+vel.x*dt;p.z=pos.z;if(!Clear(p))p=pos;}}
@@ -95,9 +97,9 @@ public partial class Pass{
  if(y<pos.y-.14f&&!rope){fall+=dt*10;p.y=Max(y,pos.y-fall*dt);}else{if(fall>5){hurt=true;Say("Bileğin incindi • 5");}fall=0;p.y=y;}
  if(!test&&!Unoccupied(null,pos,p,2.65f))p=pos;
  speed=Vector2.Distance(new Vector2(p.x,p.z),new Vector2(pos.x,pos.z))/dt;
- pos=p;float prev=stride;stride+=speed*dt*(running?(deep?3.18f:2.81f):(deep?5:4.3f));slant=Lerp(slant,slope,dt*4);
+ pos=p;float prev=stride;stride+=speed*dt*(running?(deep?2.23f:2.02f):(deep?3.54f:3.14f));slant=Lerp(slant,slope,dt*4);
  if(!test&&Floor(prev/PI)!=Floor(stride/PI)){
- recentFoot=PI/Max(.1f,speed*(running?(deep?3.18f:2.81f):(deep?5:4.3f)));
+ recentFoot=PI/Max(.1f,speed*(running?(deep?2.23f:2.02f):(deep?3.54f:3.14f)));
  ReplyStep();Play(1,pos,(running?.67f:.34f)*(ducked?.33f:1));var a=marks[foot++%marks.Length];var q=pos+Quaternion.Euler(0,yaw,0)*Vector3.right*(foot%2==0?.113f:-.113f);
  a.position=P(q.x,q.z,.009f);a.eulerAngles=V(slope*-46,yaw,0);}
  if((Abs(pos.z-180)<2||Abs(pos.z-618)<2||Abs(pos.z-855)<2||Abs(pos.z-990)<2)&&quiet>.85f)safe=P(PathX(pos.z,pos.x<0),pos.z);

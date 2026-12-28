@@ -1,8 +1,18 @@
 # GEÇİT • On günlük Windows geliştirme sürümü
 
-[Gecit-Windows.zip](Gecit-Windows.zip) arşivini tamamen çıkar ve **Iz/Gecit.exe** dosyasını aç. Windows, Siper, Yanki ve Zirve eski sürümlerdir. İlk yüklemede arazi, tüyler, kar, harita ve sesler oluşturulur.
+[Gecit-Windows.zip](Gecit-Windows.zip) arşivini tamamen çıkar ve **Firn/Gecit.exe** dosyasını aç. Windows, Siper, Yanki, Iz ve Zirve eski sürümlerdir. İlk yüklemede arazi, tüyler, kar, harita ve sesler oluşturulur.
 
-[16 oyun içi görüntü](Galeri.html) · [Sessiz hareket örneği](Kosu.mp4) · [Test dökümü](TESTLER.txt) · [Kaynaklar ve lisanslar](KAYNAKLAR.md)
+[16 oyun içi görüntü](Galeri.html) · [Kesintisiz gözlem çekimi](Sirt.mp4) · [Test dökümü](TESTLER.txt) · [Kaynaklar ve lisanslar](KAYNAKLAR.md)
+
+## Firn sürümü
+
+Yaratığın gövde tabanı zemindeki üçgenlerin yüksekliğini izler. Tüylerin karla buluştuğu bölgede rüzgâr etkisi azalır. Gölge ve renk geçişlerinde aynı tüy hareketi kullanılır. Boyun gövdenin yatışını dengelerken bakış gecikmeli döner. Yaratık kayadan çıkıp yürüyerek geri çekilir. Başını çevirmek artık onu başka bir yamaca taşımaz. Uçaktan görülebilecek uzak figür gerçek yükseklik ağına sabitlendi. Yüksek streste bir anda beliren görsel kopya yerine çevresel sesler kullanılır.
+
+Gecit.exe -survey -take -screen-width 1280 -screen-height 720 -screen-fullscreen 0 komutu sabit, dar görüş açılı test kamerasıyla 24 kare/sn hızında 264 kare üretir. Karakterin rotasını oyun belirler. Normal oyuncu kamerasında bu çekim açısı kullanılmaz. Doğrulama günlüğünde gövde tabanının zemine uzaklığı ve 50 milisaniyelik en büyük yatay adım da yer alır. Bu ölçüm her bir tüy ucunun ayrı ayrı zemine temasını doğrulamaz.
+
+## Gerilim ve tempo
+
+Pressure.cs hareket, bekleme, telsiz ve bakış yönüne göre dört farklı olay dizisi seçer. Bunlar tek başlarına hasar vermez. Dokuzuncu günde bu olaylar susar. VoiceQueue.cs geçici taklit sırasını yönetir. Esc menüsünde iki ses seçeneği de başlangıçta kapalıdır. Giriş reddedilirse mikrofon gerektirmeyen olaylar devam eder.
 
 ## Takip ve ortam güncellemesi
 
@@ -14,7 +24,7 @@ Rüzgâr bazen yakında bir tehdit yokken de hafifler. Arkadan gelen ikinci adı
 
 - Uçuş 72 saniye sürer. Fareyle bak. Geçmek için boşluk tuşunu bir saniye basılı tut.
 - Karda uyandığında turuncu çantanın yanında E'ye bas. J ile günün hedefini ve kuzey yönünde kalan mesafeyi gör. İlk gün kuzeye devam etmen yeterli. Çığlık gibi güçlü bir ses çıkardıysan sesin çıktığı yerden sessizce ayrıl.
-- WASD ile hareket et. Shift koşar, Ctrl çömelir. Dinlenmek için dur. Buzda kayma ve yokuşta yorgunluk artar.
+- WASD ile hareket et. Sol Shift koşar ve yukarıdaki ekipmanı indirir. Aktif telsiz yayını sırasında koşu devre dışıdır. Ctrl çömelir. Düz zeminde tam kondisyonla hedef hızlar yürüyüşte 2,72 m/sn ve koşuda 6,35 m/sn. Dinlenmek için dur. Buzda kayma ve yokuşta yorgunluk artar.
 - 1 dürbün, 2 pusula, 3 harita, 4 telsiz, 5 ilk yardım, 6 ip. Sağ tuş kaldırır veya indirir. Sol tuş veya E kullanır. Tekerlek dürbün büyütmesini değiştirir. Batı yamacında kayaya yaklaşıp 6 ve E ile ip bağla. Tekrar E ile çöz.
 - Her yeni gün aynı gündüz ışığında başlar. Çantayı aldığında ve gün değiştiğinde otomatik kayıt yapılır. Esc menüsünde elle kaydedebilirsin. Yeniden açarken kaydı yükleyebilir veya yeni bir sefer seçebilirsin. Yeni seferde çantayı almak önceki kayıt noktasının üzerine yazar.
 - Son hedef kuzey sırtıdır. Sonrasında serbest keşif açık kalır. Kazanın nedeni, yolcuların akıbeti, varlıkların amacı ve final belirlenmedi.
@@ -23,7 +33,7 @@ Rüzgâr bazen yakında bir tehdit yokken de hafifler. Arkadan gelen ikinci adı
 
 Mikrofon gerekmiyor. Esc > Mikrofon ve gizlilik bölümündeki iki tercih kapalı başlar. Mikrofonu etkinleştirdiğinde kar üzerindeki ilk iki saniye sessiz kal. Giriş düzeyi, ortam tabanı, ani yükseliş ve süre kullanılır. Sınıflar kelime tanımaz. Giriş yoksa hareket, ekipman ve telsizle ilerleyebilirsin.
 
-İkinci izni verirsen 1,5 saniyelik tek bir ses bölümü yerel bellekte bekletilir. Yaklaşık 1–3 dakika içinde yönü, perdesi, duraklamaları ve yankısı değiştirilerek çalınır. Çalma sırasında giriş göz ardı edilir. Duraklatma, odak kaybı ve kapanışta mikrofon ve geçici tamponlar temizlenir. İzinler ve ses parçaları kayıt dosyasına yazılmaz. Kulaklık önerilir.
+İkinci izni verirsen yerel bellekte en çok dört adet 1,5 saniyelik bölüm bekler. Her biri en erken 60 saniye sonra, yönü, perdesi, duraklamaları ve yankısı değiştirilerek bir kez çalınır. Yeterli konuşma olduğunda taklitler arasında en az 14 saniye bırakılır. 175 saniyede kullanılmayan parçalar silinir. Çalma sırasında giriş göz ardı edilir. Duraklatma, odak kaybı ve kapanışta mikrofon ve geçici tamponlar temizlenir. İzinler ve ses parçaları kayıt dosyasına yazılmaz. Kulaklık önerilir.
 
 ## Unity projesi
 
@@ -57,3 +67,7 @@ RTX 3050 Laptop, Direct3D 11, pencere modunda 1920 × 1080. Başlangıçtaki 120
 ## Mesafe ve görüş testi
 
 İlk geçişte yapay zekâ, yürüyen ve çevresine bakan oyuncu simülasyonuna tepki verir. Önceki yakın planlar ve koşu klibi animasyon örnekleridir. Yeni sürümde ilk günün akışını temsil etmezler. Test dökümündeki mesafeler yatay düzlemde gövde merkezleri arasındadır. İki varlık aynı hedefe saniyede 26 metre hızla yönlendirilerek çakışma ve yol kesişimi sınanır. Tek test her arazi birleşimini kapsamaz.
+
+## Firn hareket ölçümü
+
+Otomatik hareket denemesinde kısa ve uzun güzergâhın yürüyüş süreleri sırasıyla 425 ve 454,6 saniye, koşu tuşu basılıyken 244,8 ve 271,75 saniye oldu. Önceki yürüyüş süreleri 712,25 ve 784,5 saniyeydi. Karşılaşmalar, hedef etkileşimleri ve açılış bu sürelerin dışındadır. Ses sırası sentetik parçalarla sınandı. Fiziksel mikrofon kullanılmadı.

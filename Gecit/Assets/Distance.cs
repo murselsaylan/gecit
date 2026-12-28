@@ -48,7 +48,7 @@ public partial class Pass{
  foreach(var other in birds){
  if(other==self)continue;
  if(!SweepFree(from,to,other.root.position,radius))return false;}
- return self==phantom||!phantom.root.gameObject.activeSelf||SweepFree(from,to,phantom.root.position,radius);}
+ return true;}
  bool Standable(Vector3 p){
  if(p.z< -25||p.z>1155||Dist(p.x,p.z)>37)return false;
  foreach(var q in blocks)if((q.x-p.x)*(q.x-p.x)+(q.z-p.z)*(q.z-p.z)<q.y*q.y)return false;
@@ -76,39 +76,30 @@ public partial class Pass{
  b.state=1;b.goal=h.last;
  if(h.age<1.4f)b.tilt=0;
  else {
- var dest=h.vanished?r.position:ledge.edge;
- if(!h.vanished&&GroundRange(r.position,b.home)<4){
- h.target=dest;Advance(b,h,1.45f,.025f,dt);}
- b.tilt=SmoothStep(0,28,Clamp01((h.age-2)/1.45f))*h.side;}
+ var dest=ledge.edge;
+ if(GroundRange(r.position,b.home)<4){
+ h.target=dest;Advance(b,h,1.33f*SmoothStep(0,1,(h.age-1.4f)/.73f),.025f,dt);}
+ float lean=SmoothStep(0,1,(h.age-2.5f)/1.73f);
+ b.tilt=(31*lean-11*SmoothStep(0,1,(h.age-5.1f)/.36f))*h.side;}
  if(b.los&&dot>.94f&&h.age>1.5f)h.witness+=dt;
- if(h.witness>.7f&&!h.vanished&&dot<.22f)h.blind+=dt;else h.blind=0;
- if(h.blind>.43f&&TrySwitch(b,h))return true;
- if(h.age>10||h.witness>5.2f){h.departed=true;h.Set(Intent.Retreat,h.vanished?Shoulder(b,h):b.home);}
+ if(h.witness>.7f&&dot<.22f)h.blind+=dt;else h.blind=0;
+ if(h.blind>.43f){BeginReply(r.position);h.departed=true;h.Set(Intent.Retreat,b.home);return true;}
+ if(h.age>10||h.witness>5.2f){h.departed=true;h.Set(Intent.Retreat,b.home);}
  return true;}
  if(h.mode==Intent.Intimidate&&day>2&&d>Spacing+2)return false;
  if((d<Spacing+2&&b.los||d<Spacing*.78f||h.departed)&&h.mode!=Intent.Ignore){
  if(!h.departed||h.mode!=Intent.Retreat){
- if(!h.vanished&&h.witness>.3f)BeginReply(r.position);
+ if(h.witness>.3f)BeginReply(r.position);
  h.departed=true;h.Set(Intent.Retreat,Shoulder(b,h));}
  b.state=6;b.goal=h.last;
- if(h.age<1.2f&&GroundRange(r.position,b.home)<4&&!h.vanished)h.target=b.home;
- else if(h.age<1.3f||GroundRange(r.position,h.target)<1||h.blocked>.45f)h.target=Shoulder(b,h);
- Advance(b,h,d<Spacing?5.4f:3.2f,.25f,dt);
+ if(h.age<1.8f&&GroundRange(r.position,b.home)<4)h.target=b.home;
+ else if(h.age<1.92f||GroundRange(r.position,h.target)<1||h.blocked>.45f)h.target=Shoulder(b,h);
+ float easeIn=SmoothStep(0,1,h.age/.85f);
+ float pace=h.age<1.8f?1.91f:Lerp(2.05f,4.5f,Clamp01((Spacing+5-d)/10));
+ Advance(b,h,pace*easeIn,.07f,dt);
+ b.tilt=h.side*24*(1-SmoothStep(0,1,h.age/2.8f));
  if(h.age>12||Dist(r.position.x,r.position.z)>26&&d>Spacing){
  h.Set(Intent.Ignore,h.last);h.release=12+h.patience;}
  return true;}
  return false;}
- bool TrySwitch(Bird b,Hunter h){
- // Both silhouettes must be outside the field of view. No sound follows the listener.
- var old=b.root.position;
- if(Vector3.Dot(cam.transform.forward,(old-cam.transform.position).normalized)>.16f)return false;
- for(int k=0;k<10;k++){
- float z=pos.z+43+k*3;
- var p=P(PathX(z,pos.x<0)+Sign(pos.x-old.x)*(8+k%4),z);
- if(!Standable(p)||!Unoccupied(b,p,p,Space+6)||!Visible(cam.transform.position,p+Vector3.up*2.6f))continue;
- if(Vector3.Dot(cam.transform.forward,(p-cam.transform.position).normalized)>.12f)continue;
- b.root.position=p;h.vanished=true;h.witness=h.age=0;b.los=false;
- BeginReply(old);Voice(14,old,.21f,.59f,.36f,false);return true;}
- return false;}
-
 }

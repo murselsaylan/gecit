@@ -4,6 +4,7 @@ using static UnityEngine.Mathf;
 using R=UnityEngine.Random;
 public partial class Pass {
  readonly Mesh[] crags=new Mesh[8];
+ Vector3 summit;
  void MountainRange(){
   using(var input=new BinaryReader(new MemoryStream(Resources.Load<TextAsset>("Crags").bytes))){
    for(int j=0;j<crags.Length;j++){
@@ -28,6 +29,7 @@ public partial class Pass {
    for(int j=0;j<h;j++)for(int i=0;i<w;i++){
     int u=x+i,v=z+j,k=j*w+i,t=4*(u+v*side);
     pts[k]=V((u-804)*8,Height(u,v),(780-v)*8+510);
+    if(u==625&&v==879)summit=pts[k];
     normals[k]=V(Height(u-1,v)-Height(u+1,v),16,Height(u,v+1)-Height(u,v-1)).normalized;
     uv[k]=new Vector2(relief[t+2]/255f,relief[t+3]/255f);
     if(i*j==0)continue;

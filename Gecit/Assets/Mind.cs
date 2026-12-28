@@ -96,8 +96,13 @@ public partial class Pass{
  if(tick)voicePeak=0;
  quiet=MoveTowards(quiet,closest,dt*.57f);stress=Clamp01(stress+dt*(quiet<.68f?.041f:-.007f));
 
- if(stress>.76f&&clock>delusion&&CanUnsettle()){incidentUntil=clock+8;var p=pos+Quaternion.Euler(0,yaw+18,0)*Vector3.forward*23;if(Dist(p.x,p.z)<5)p.x=PathX(p.z,pos.x<0)+(Sin(clock)>0?8:-8);if(!Unoccupied(phantom,p,p,Space+4)){delusion=clock+7;phantom.root.gameObject.SetActive(false);return;}phantom.root.position=P(p.x,p.z,-.63f);phantom.goal=pos;Pose(phantom,1,40);delusion=clock+23;}
- phantom.root.gameObject.SetActive(delusion-clock>21.6f);
+ if(stress>.76f&&clock>delusion&&CanUnsettle()){
+  incidentUntil=clock+8;delusion=clock+incidents.Next(27,52);
+  var direction=Quaternion.Euler(0,yaw+118,0)*Vector3.forward;
+  Voice(10,pos+direction*5,.18f,.71f,0,false);
+  Voice(14,pos-direction*19,.22f,.55f,1.55f,false);
+  lullAt=clock;lullLength=6;
+ }
  }
  void Outcome(Bird b,int choice){
  b.result=end=choice;b.heat=b.alarm=0;b.rest=clock+3;b.state=6;stress=Clamp01(stress+.21f);

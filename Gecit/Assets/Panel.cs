@@ -8,6 +8,10 @@ public partial class Pass{
  cam.GetUniversalAdditionalCameraData().renderPostProcessing=true;
  var volume=gameObject.AddComponent<Volume>();volume.isGlobal=true;volume.profile=ScriptableObject.CreateInstance<VolumeProfile>();
  lens=volume.profile.Add<LensDistortion>(true);lens.intensity.Override(-cfg.lens);
+ var colour=volume.profile.Add<ColorAdjustments>(true);
+ colour.contrast.Override(7);colour.saturation.Override(-5);
+ var vignette=volume.profile.Add<Vignette>(true);
+ vignette.intensity.Override(.105f);vignette.smoothness.Override(.38f);
  motion=volume.profile.Add<MotionBlur>(true);motion.intensity.Override(0);
  mask=new Texture2D(1024,512,TextureFormat.RGBA32,false);
  var pix=new Color32[1024*512];for(int y=0;y<512;y++)for(int x=0;x<1024;x++){

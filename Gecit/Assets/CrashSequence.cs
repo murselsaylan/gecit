@@ -1,7 +1,7 @@
 using UnityEngine;
 using static UnityEngine.Mathf;
 public partial class Pass{
- Transform cabin,kit,wreck,loose,shape;
+ Transform cabin,kit,wreck,loose;
  float flight,wake,skip;
  bool flying;
  AudioSource motor;
@@ -33,7 +33,9 @@ public partial class Pass{
  for(int s=-1;s<=1;s+=2)Pack(cabin,trim,V(0,0,s*5),1.55f,1.26f,.12f);
  lamp=Node("Tavan",cabin,V(0,.89f,.22f)).gameObject.AddComponent<Light>();lamp.range=4;lamp.color=new Color(1,.86f,.63f);
  loose=Pack(cabin,red,V(-.44f,-.83f,1),.13f,.12f,.19f);
- shape=Instantiate(phantom.root,cabin);shape.localPosition=V(-182,7,28);shape.localScale=Vector3.one*2.3f;
+ // Fixed to an actual summit vertex in the elevation mesh.
+ phantom.root.position=summit;phantom.root.rotation=Quaternion.Euler(0,86,0);
+ phantom.state=1;phantom.goal=V(0,320,-272);Pose(phantom,1,1400);phantom.root.gameObject.SetActive(true);
  motor=Loop(6);motor.Stop();motor.clip=CabinTone(0,2);motor.volume=.29f;motor.Play();
  ringing=gameObject.AddComponent<AudioSource>();ringing.clip=CabinTone(1,8);
  pulse=gameObject.AddComponent<AudioSource>();pulse.clip=CabinTone(2,1);
@@ -76,7 +78,7 @@ public partial class Pass{
  cam.transform.rotation=cabin.rotation*Quaternion.Euler(pitch+shake*Sin(31*t),-77+yaw,shake*Cos(t*19));
  SlideCase(dt,hit);
  if(t-dt<66&&t>=66)ringing.Play();
- shape.gameObject.SetActive(t>21&&t<31);shape.localPosition=V(-182,7,48+(26-t)*8);
+
  lamp.intensity=t>51||t>24&&Sin(t*8)>.72f?0:2.6f;
  motor.pitch=.88f+.022f*Sin(t*3)+dive*.31f*Sin(t*6);
  motor.volume=t>66?0:.37f+.18f*dive;

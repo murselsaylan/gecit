@@ -23,6 +23,12 @@ public partial class Pass:MonoBehaviour {
  if(z>578&&z<622)baseH=Lerp(baseH,50.4f+.015f*N(x,z),SmoothStep(0,1,Min(z-578,622-z)/10));
  return baseH+(Lerp(26,4,SmoothStep(0,1,(x+30)/60))*s*s)+flank*(N(x*.022f,z*.022f)*.37f+.10f*N(x*.059f,z*.059f)+(x>PathX(z,false)+11?.53f:x<PathX(z,true)-11?-1.65f:-.53f));
  }
+ // Same diagonal and barycentric weights as the rendered snow triangles.
+ static float SnowHeight(float x,float z){
+ int i=FloorToInt(x),j=FloorToInt(z);float u=x-i,v=z-j;
+ float east=H(i+1,j),north=H(i,j+1);
+ return u+v<=1?H(i,j)*(1-u-v)+east*u+north*v:
+ H(i+1,j+1)*(u+v-1)+north*(1-u)+east*(1-v);}
  static Vector3 P(float x,float z,float up=0)=>V(x,H(x,z)+up,z);
  static bool Deep(Vector3 p)=>p.x>0&&Split(p.z)>.13f;
  static bool Ice(Vector3 p)=>Lake(p)||p.z>235&&p.z<279&&p.x<0;
@@ -75,6 +81,6 @@ public partial class Pass:MonoBehaviour {
  Rock(PathX(416,true)-4,416,1.8f,4);Rock(8,1078,4,8);
  Outcrops();SurfaceDetail();
  var dome=Oval(cam.transform,sky,Vector3.zero,7000,7000,7000,64);dome.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
- var sun=Node("Güneş",transform,Vector3.zero).gameObject.AddComponent<Light>();sun.type=LightType.Directional;sun.transform.eulerAngles=V(32,-58,0);sun.intensity=1.19f;sun.color=new Color(1,.94f,.83f);sun.shadows=LightShadows.Soft;sun.shadowBias=.075f;sun.shadowNormalBias=.32f;
+ var sun=Node("Güneş",transform,Vector3.zero).gameObject.AddComponent<Light>();sun.type=LightType.Directional;sun.transform.eulerAngles=V(26,-53,0);sun.intensity=1.19f;sun.color=new Color(1,.94f,.83f);sun.shadows=LightShadows.Soft;sun.shadowBias=.052f;sun.shadowNormalBias=.20f;
  }
 }

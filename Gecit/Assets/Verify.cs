@@ -26,10 +26,10 @@ public partial class Pass{
  up=false;cam.transform.eulerAngles=V(0,80,0);
  for(int i=0;i<30;i++)Sense(target,53,.12f);
  Verify(target.result==1&&target.heat==0,"look aside de-escalates");
- foreach(bool left in new[]{true,false}){
+ foreach(bool fast in new[]{false,true})foreach(bool left in new[]{true,false}){
  pos=P(0,0);yaw=0;safe=pos;hurt=rope=up=false;vel=Vector3.zero;stamina=1;bool passed=false,complete=false;int i=0;
- for(;i<32000&&!complete;i++){Move(.05f,true,left);complete=Route(ref passed,pos);}
- Verify(complete,"walk "+left+" "+i*.05f+" seconds "+pos);
+ for(;i<32000&&!complete;i++){Move(.05f,true,left,fast);complete=Route(ref passed,pos);}
+ Verify(complete,(fast?"sprint ":"walk ")+left+" "+i*.05f+" seconds "+pos);
  }
  safe=P(0,855);arch=true;
  foreach(int choice in new[]{1,2,3,4,5}){

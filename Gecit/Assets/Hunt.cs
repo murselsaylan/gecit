@@ -4,7 +4,7 @@ public partial class Pass{
  enum Intent{Idle,Observe,Listen,Investigate,Stalk,Mimic,Approach,Inspect,Intimidate,FakeAttack,Rush,SearchLastHeardPosition,CirclePlayer,Retreat,Reposition,Coordinate,Ignore,LoseInterest}
  class Hunter{
   public Intent mode;public float age,heard=-100,seen=-100,confidence,range,anger,quiet,blocked,respond,side,patience,sensitivity,reach;
-  public bool departed,vanished;public float witness,blind;
+  public bool departed;public float witness,blind;
   public float release,hesitate,still;public int meetings;
   public Vector3 target,last,direction,source;public int level,passes;public bool active;
   public void Set(Intent next,Vector3 q){if(next==Intent.Inspect&&mode!=Intent.FakeAttack){
@@ -57,7 +57,9 @@ public partial class Pass{
  float limit=closeHunter==b?2.74f:Spacing;
  if(h.departed&&Dist(p.x,p.z)>5&&Dist(q.x,q.z)<5)continue;
  if(!SweepFree(p,q,pos,limit)||!Unoccupied(b,p,q,Space)||!Standable(q)||Physics.Linecast(p+Vector3.up,q+Vector3.up))continue;
- b.root.position=P(q.x,q.z);h.blocked=i==0?0:h.blocked+dt;return false;}
+ float y=SnowHeight(q.x,q.z);
+ if(Abs(y-p.y)>step*1.14f+.012f)continue;
+ b.root.position=V(q.x,y,q.z);h.blocked=i==0?0:h.blocked+dt;return false;}
  h.blocked+=dt;return false;}
  void Hunt(Bird b,float d,float dt,bool tick){
  var h=Brain(b);var r=b.root;h.age+=dt;
@@ -78,7 +80,7 @@ public partial class Pass{
  Hear(b,h,d,open);
  if(!h.active&&day>=5&&shared.Age(clock)<2&&shared.Recall(clock,2,out var cue)&&(cue-r.position).magnitude<100){
  h.last=cue;h.side=habits[5]>35?-1:h.side;h.Set(Intent.Coordinate,Flank(h,12));}
- if(voiceMimicking&&d<55&&(int)h.mode<=2)h.Set(Intent.Mimic,voiceOrigin);
+ if(voiceMimicking&&d<55&&(h.mode==Intent.Observe||h.mode==Intent.Listen||h.mode==Intent.Idle||h.mode==Intent.SearchLastHeardPosition))h.Set(Intent.Mimic,voiceOrigin);
  }
  if(!h.active){
  if(d<54&&clock>=b.rest&&clock>=ledges[b].next||b.los&&b.seen>.85f){

@@ -48,7 +48,7 @@ public partial class Pass {
   if((plant||stopped)&&clock-m.lastTouch>.103f&&d<48){
    float side=FloorToInt(m.cycle)%2==0?-1:1;
    var contact=b.root.position+b.root.right*(.217f*side);
-   contact.y=H(contact.x,contact.z);
+   contact.y=SnowHeight(contact.x,contact.z);
    float force=Clamp01(Max(rate,m.previousSpeed)*.054f+.18f);
    if(stopped)force=Max(force,m.brake);
    Kick(contact,force,b.root.forward);
@@ -96,6 +96,10 @@ public partial class Pass {
    bodyRot*=Quaternion.Euler(m.weight*6,2*swing,0);
    neckRot*=Quaternion.Euler(-m.weight*4,-2*swing,0);
   }
+  // The neck counterbalances the shoulder. The eyes settle before the torso.
+  float attention=b.state==1||b.state==6?SmoothStep(0,1,Abs(b.tilt)/24):0;
+  neckRot*=Quaternion.Euler(-5*attention,0,-.29f*b.tilt*attention);
+  bodyRot*=Quaternion.Euler(3.5f*attention,0,-.08f*b.tilt*attention);
   var baseHead=b.face.localRotation;
   float blend=reset?1:Ease(dt,.081f);
   if(reset)m.shaft=basePos;
@@ -117,7 +121,7 @@ public partial class Pass {
    else knee.z-=.16f*Cos(b.step+j*PI);
    var offset=localDir*(stride*Lerp(.32f,.55f,flight)*m.weight);
    var foot=b.root.TransformPoint(knee+offset);
-   float slope=Clamp(H(foot.x,foot.z)-b.root.position.y,-.23f,.23f);
+   float slope=Clamp((SnowHeight(foot.x,foot.z)-b.root.position.y)/b.root.localScale.y,-.47f,.47f);
    knee+=offset+Vector3.up*(arc*m.weight*(.17f+.11f*flight)+slope);
    m.knees[j]=Vector3.Lerp(m.knees[j],knee,reset?1:Ease(dt,.038f));
    b.knees[j].localPosition=m.knees[j];
@@ -130,6 +134,10 @@ public partial class Pass {
   m.head=Quaternion.Slerp(m.head,baseHead,reset?1:Ease(dt,charge?.032f:.106f));
   b.face.localRotation=m.head;
   WindResponse(b,m,dt);
+  var p=b.root.position;
+  float dx=SnowHeight(p.x+.5f,p.z)-SnowHeight(p.x-.5f,p.z);
+  float dz=SnowHeight(p.x,p.z+.5f)-SnowHeight(p.x,p.z-.5f);
+  m.props.SetVector("_FloorPlane",new Vector4(p.x,p.z,dx,dz));
   m.props.SetVector(flowId,m.flow);
   m.props.SetVector(centerId,new Vector4(b.body.position.x,b.root.position.y,b.body.position.z,1));
   foreach(var r in m.surfaces)if(r.gameObject.activeInHierarchy)r.SetPropertyBlock(m.props);

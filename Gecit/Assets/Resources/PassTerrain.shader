@@ -26,6 +26,7 @@ SubShader {
  TEXTURE2D(_Slate_Base);TEXTURE2D(_Slate_Normal);TEXTURE2D(_Slate_Occlusion);
  TEXTURE2D(_Shelter); SAMPLER(sampler_Shelter);
  #define SAMPLE(t,p) SAMPLE_TEXTURE2D(t,sampler_Firn_Base,p)
+ float4 _Disturbance,_Crossing[16];
  float4 _Feet[4];float _SnowLoad;float _Mode, _PrintAge;float4 _PrintData;
  struct O{float4 clip:SV_POSITION;float3 p:TEXCOORD0;float3 n:TEXCOORD1;float2 uv:TEXCOORD2;};
  O vert(float3 p:POSITION,float3 n:NORMAL,float2 uv:TEXCOORD0){
@@ -41,8 +42,8 @@ SubShader {
  float3 field=SAMPLE_TEXTURE2D_LOD(_Clouds,sampler_Clouds,uv,0).rgb;
  float cumulus=smoothstep(.32,1.8,field.r);
  float3 sky=lerp(float3(.54,.731,.93),float3(.013,.103,.286),pow(t,.285));
- sky=lerp(sky,field/(field+.62),.22);
- sky=lerp(sky,float3(.98,.984,.989),cumulus*.95);
+ sky=lerp(sky,field/(field+.68),.32);
+ sky=lerp(sky,lerp(float3(.58,.65,.74),float3(1,.96,.88),smoothstep(.32,2.25,field.r)),cumulus*.96);
  float glare=saturate(dot(v,sun));
  return sqrt(lerp(saturate(sky+.14*pow(glare,10)+.65*pow(glare,400)),float3(.58,.68,.78),.39*_SnowLoad));
  }
@@ -116,30 +117,49 @@ SubShader {
   [unroll]for(int j=0;j<4;j++){
    float2 offset=p.xz-_Feet[j].xy;
    float r2=dot(offset,offset)/max(.01,_Feet[j].z);
-   contact*=1-.52*exp(-r2*2.8)-.13*exp(-r2*.47);
+   float nearGround=1-smoothstep(.18,1.28,abs(p.y-_Feet[j].w));
+   contact*=1-nearGround*(.60*exp(-r2*2.9)+.15*exp(-r2*.52));
+  }
+ }
+ if(_Mode==1&&d<32&&_Crossing[0].z>.5){
+  [unroll]for(int k=0;k<16;k++){
+   float2 delta=p.xz-_Crossing[k].xy;
+   float r2=dot(delta,delta);
+   float stamp=_Crossing[k].z;
+   float rim=exp(-abs(r2-.047)*82);
+   contact*=1-.61*stamp*exp(-r2*32);
+   base+=.11*rim*stamp;
   }
  }
  float ndl=saturate(dot(n,l.direction));
  float2 uv=(p.xz-p.y*l.direction.xz/l.direction.y-float2(_Time.y*2.75,0))*.0075;
  float clouds=fb(uv)+.13*noise2(uv*6);
- float transmission=lerp(1,.52,smoothstep(.51,.83,clouds));
+ float transmission=lerp(1,.44,smoothstep(.39,.78,clouds));
+ float passing=1-smoothstep(3,23,length((p.xz-_Disturbance.xy)*float2(1,.66)));
+ transmission*=1-.92*passing*_Disturbance.z;
  float direct=l.shadowAttenuation*transmission;
  if(_Mode==7){direct=i.uv.x*transmission;cavity*=i.uv.y;}
- float3 ambient=lerp(float3(.068,.102,.159),float3(.164,.247,.36),saturate(.5+n.y*.5));
- float3 c=base*cavity*(ambient*contact+ndl*direct*lerp(.38,1,contact)*float3(1,.924,.83)*1.52);
+ float3 ambient=lerp(float3(.068,.102,.159),float3(.155,.222,.315),saturate(.5+n.y*.5));
+ float3 c=base*cavity*(ambient*contact+ndl*direct*lerp(.38,1,contact)*float3(1,.914,.814)*1.38);
  float3 h=normalize(v+l.direction);
  float spec=pow(saturate(dot(n,h)),lerp(44,170,ice));
  c+=direct*(.043+ice*.34)*spec+ice*float3(.13,.18,.23)*pow(1-saturate(dot(n,v)),3);
  float spark=rand2(floor(q*550));
  c+=snow*direct*.38*smoothstep(.993,1,spark)*saturate(1-d/7)*saturate(dot(n,h));
- float3 air=float3(.405,.568,.737);
- float depth=1-exp(-d*(.000164+.000090*saturate(-v.y+.25)));
+ float intoSun=pow(saturate(dot(-v,l.direction)),5);
+ float3 air=lerp(float3(.319,.474,.64),float3(.88,.81,.715),intoSun);
+ if(_Mode==7){
+  float gully=smoothstep(.3,.66,fracture+.14*(ridges-.5));
+  float relief=lerp(.75,1.06,gully);
+  c*=lerp(relief,1,snow*.45);
+ }
+ float depth=1-exp(-d*(.000184+.000144*saturate(v.y+.14)+.00011*intoSun));
  c=lerp(c,air,depth);
  float front=fb((p.xz+_WorldSpaceCameraPos.xz)*.014-float2(_Time.y*.23,0));
- float powder=1-exp(-min(d,210)*(.00135+.0048*_SnowLoad*front));
+ float powder=1-exp(-min(d,210)*(.00098+.0036*_SnowLoad*front));
  c=lerp(c,float3(.53,.648,.752),powder);
  // Gentle shoulder to keep sunlit ridges from clipping.
- c=min(c,.78)+.22*(1-exp(-max(0,c-.78)*4.545));
+ c=min(c,.67)+.33*(1-exp(-max(0,c-.67)*3.03));
  return half4(sqrt(max(.0001,c)),1);}
  ENDHLSL
  }

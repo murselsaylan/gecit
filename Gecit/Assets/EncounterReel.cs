@@ -8,18 +8,24 @@ public partial class Pass{
  shared=new Memory();hunters.Clear();learned=false;
  pos=P(0,0);yaw=lag=0;pitch=-6;
  int shot=0;
- float nearest=999,offTrail=999;
+ float nearest=999,offTrail=999,maxStep=0,maxGap=0;bool continuous=true;
+ var prior=b.root.position;
  for(int i=0;i<1160;i++){
  clock+=.05f;
- speed=i<120||i>=228?1.68f:0;pos=P(0,pos.z+.05f*speed);
+ speed=i<72||i>=228?cfg.walk:0;pos=P(0,pos.z+.05f*speed);
  yaw=lag=i>=130&&i<164?161:0;
  View(.05f);Hunt(b,Vector3.Distance(pos,b.root.position),.05f,i%2==0);
+ var root=b.root.position;
+ continuous&=b.root.gameObject.activeInHierarchy&&phantom.root.position==summit;
+ maxStep=Max(maxStep,GroundRange(prior,root));
+ maxGap=Max(maxGap,Abs(root.y-SnowHeight(root.x,root.z)));prior=root;
  var h=Brain(b);offTrail=Min(offTrail,Dist(b.root.position.x,b.root.position.z));nearest=Min(nearest,GroundRange(pos,b.root.position));
- if(i==88||i==151||i==176||i==340){
+ if(i==88||i==151||i==176||i==340||i==195){
  Debug.Log("SHOT "+shot+" "+h.mode+" "+(clock-start)+" "+b.root.position);
  yield return Capture("Ridge"+shot++);}
  }
- Debug.Log((offTrail>=4.95f&&nearest>16&&Brain(b).meetings==0&&pos.z>80?"PASS ":"FAIL ")+"walking past observer m "+nearest+" off trail m "+offTrail+" switched "+Brain(b).vanished);
+ Debug.Log((offTrail>=4.95f&&nearest>16&&Brain(b).meetings==0&&pos.z>80?"PASS ":"FAIL ")+"walking past observer m "+nearest+" off trail m "+offTrail);
+ Debug.Log((continuous&&maxStep<=.226f&&maxGap<.001f?"PASS ":"FAIL ")+"continuous actor max horizontal step (50 ms) "+maxStep+" snow gap "+maxGap);
  replies=0;incidentUntil=0;lullAt=-100;speed=0;shared=initialMemory;clock=start;learned=false;hunters.Clear();lastMeeting=-100;
  b.warnings=b.state=end=0;b.seen=b.heat=b.rest=stress=0;b.los=false;b.tilt=0;b.sit=1;
  }
