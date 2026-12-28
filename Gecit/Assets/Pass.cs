@@ -23,10 +23,13 @@ public partial class Pass:MonoBehaviour {
  baseH+=SmoothStep(0,1,(d-2)/7)*(.9f*N(x*.081f,z*.065f)+.27f*Sin(x*.65f+z*.218f));
  baseH+=.31f*N(x*.34f+z*.11f,z*.17f)+.14f*N(x*.4f,z*.76f)*SmoothStep(0,1,d/4);
  if(z>578&&z<622)baseH=Lerp(baseH,50.4f+.015f*N(x,z),SmoothStep(0,1,Min(z-578,622-z)/10));
- return baseH+(Lerp(26,4,SmoothStep(0,1,(x+30)/60))*s*s)+flank*(N(x*.022f,z*.022f)*.37f+.10f*N(x*.059f,z*.059f)+(x>PathX(z,false)+11?.53f:x<PathX(z,true)-11?-1.65f:-.53f));
+ return baseH+Cut(x,z)+(Lerp(26,4,SmoothStep(0,1,(x+30)/60))*s*s)+flank*(N(x*.022f,z*.022f)*.37f+.10f*N(x*.059f,z*.059f)+(x>PathX(z,false)+11?.53f:x<PathX(z,true)-11?-1.65f:-.53f));
  }
  // Same diagonal and barycentric weights as the rendered snow triangles.
  static float SnowHeight(float x,float z){
+ if(x>-15&&x<18&&z>0&&z<200)return FirnPoint(x,z);
+ return BaseSnow(x,z);}
+ static float BaseSnow(float x,float z){
  int i=FloorToInt(x),j=FloorToInt(z);float u=x-i,v=z-j;
  float east=H(i+1,j),north=H(i,j+1);
  return u+v<=1?H(i,j)*(1-u-v)+east*u+north*v:
@@ -65,9 +68,11 @@ public partial class Pass:MonoBehaviour {
  for(int tile=-1;tile<12;tile++){
  var g=new Geo();for(int j=0;j<=100;j++)for(int i=-160;i<=200;i++){
  float z=tile*100+j;int k=g.v.Count;g.Add(P(i,z),Ice(V(i,0,z))?1:0);
+ if(tile>=0&&tile<=1&&i>-15&&i<=18)continue;
  if(i>-160&&j>0)g.Quad(k-362,k-1,k-361,k);}
  Show(transform,g.Mesh(),snow,Vector3.zero,"Firn");}
- MountainRange(); Rock(-10,57,4.25f,4.3f,16);Rock(-6.85f,55.8f,2.26f,2.03f,13);Rock(11,89,4,5);
+ DenseSnow();
+ ReadGranite(); MountainRange(); Rock(-10,57,4.25f,4.3f,16);Rock(-6.85f,55.8f,2.26f,2.03f,13);Rock(11,89,4,5);
  for(int i=0;i<570;i++){float z=R.Range(-20,1140);bool left=i%3==0;float x=PathX(z,left)+(R.value<.5f?-1:1)*R.Range(left?12:9,46);float w=R.Range(.35f,5.7f);if(Dist(x,z)>w*1.6f+4&&Abs(x)>w+4)Rock(x,z,w,w*R.Range(.6f,2.8f),R.Range(-18,18));}
  for(int i=-1;i<=1;i+=2)Rock(i*12,820,7,32,i*10);
  NaturalSpan();
@@ -81,7 +86,7 @@ public partial class Pass:MonoBehaviour {
  }
  R.state=savedStones;
  Rock(PathX(416,true)-4,416,1.8f,4);Rock(8,1078,4,8);
- Outcrops();SurfaceDetail();
+ Outcrops();Narrows();SurfaceDetail();
  var dome=Oval(cam.transform,sky,Vector3.zero,7000,7000,7000,64);skyShell=dome;dome.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
  var sun=Node("Güneş",transform,Vector3.zero).gameObject.AddComponent<Light>();sun.type=LightType.Directional;sun.transform.eulerAngles=V(26,-53,0);keyDirection=-sun.transform.forward;sun.intensity=1.19f;sun.color=new Color(1,.94f,.83f);sun.shadows=LightShadows.Soft;sun.shadowBias=.061f;sun.shadowNormalBias=.135f;
  }

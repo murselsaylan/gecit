@@ -44,7 +44,7 @@ public partial class Pass{
  void Say(string s,float t=3){message=s;notice=t;}
  void Restart(){SilenceMic();AudioListener.pause=false;Time.timeScale=1;SceneManager.LoadScene(0);}
  static bool Route(ref bool passed,Vector3 p){if(Abs(p.z-820)<3&&Abs(p.x)<7)passed=true;return passed&&p.z>=1080;}
- static bool Allowed(Vector3 p)=>p.z>=-24&&p.z<=1150&&Dist(p.x,p.z)<(Abs(p.z-820)<9?6.7f:13.8f);
+ static bool Allowed(Vector3 p)=>!(Gorge(p.z)>.12f&&(p.x<Lip(p.z)+.68f||p.x>Wall(p.z)+.75f))&&p.z>=-24&&p.z<=1150&&Dist(p.x,p.z)<(Abs(p.z-820)<9?6.7f:13.8f);
  bool Clear(Vector3 p){if(!Allowed(p))return false;foreach(var q in blocks)if((q.x-p.x)*(q.x-p.x)+(q.z-p.z)*(q.z-p.z)<q.y*q.y)return false;return true;}
  void Update(){
  if(loading||staging)return;

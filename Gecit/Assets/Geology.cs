@@ -57,6 +57,13 @@ public partial class Pass {
   parent.localEulerAngles=V(R.Range(-7,7),R.Range(-38,38),lean);
   // Pin the base below the local surface even on scree slopes.
   parent.localScale=V(w*1.02f,h*.755f,w*R.Range(.81f,1.04f));
+  if(z>10&&z<162&&(x<Lip(z)+w*.9f||x>Wall(z)+1.5f&&Abs(z-47)>1)){Destroy(parent.gameObject);return;}
+  if(z>10&&z<162&&Abs(z-47)>1&&Abs(x)<26){
+   parent.localEulerAngles=V(0,parent.localEulerAngles.y,0);
+   parent.localScale=V(w*2.06f,h*1.28f,w*2.06f);
+   var form=Show(parent,granite[2+shape/2%3],stone,V(0,-.34f,0));
+   if(block){blocks.Add(V(x,w*1.18f+.45f,z));form.gameObject.AddComponent<MeshCollider>().sharedMesh=granite[2+shape/2%3];}
+   return;}
   var center=V(0,.33f,0);
   var near=Show(parent,closeCrag[shape/2],stone,center);
   var fine=Show(parent,crags[shape],stone,center);

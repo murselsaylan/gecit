@@ -21,9 +21,9 @@ Shader "Gecit/ActionGlass" {
  // Inverse radial projection with an additional lateral squeeze outside the central region.
  float2 q=p*p;
  float r=.65*q.x+.35*q.y;
- float2 lens=p*(.667+.195*r+.129*r*r);
- lens.x*=1+.13*q.x*(1-q.y);
- lens.y*=1+.134*q.y*(1-q.x);
+ float2 lens=p*(.643+.173*r+.096*r*r);
+ lens.x*=1+.235*q.x*(1-q.y);
+ lens.y*=1+.023*q.y*(1-q.x);
  p=lerp(p,lens,k);
  p.x+=_LensState.y*p.y*(1-q.x);
  float t=_WeatherLens.x;
@@ -63,7 +63,13 @@ Shader "Gecit/ActionGlass" {
  rgb+=k*(grain*(.009+.032*saturate(1-lum*1.4))+codec*(.003+.014*_LensState.w));
  rgb=lerp(rgb,float3(.85,.89,.91),k*saturate(.21*fog+frost*(.15+.27*ice)+.09*dew));
  rgb+=k*((rgb-.49)*.145+.016);
- rgb=max(rgb,0);
+ // Compress the blue cast in reflected daylight while retaining cool occluded snow.
+ float neutral=dot(rgb,float3(.22,.71,.07));
+ float snowLight=smoothstep(.17,.77,neutral);
+ float cast=saturate((rgb.b-rgb.r)*5+.12);
+ rgb=lerp(rgb,neutral.xxx,cast*(.34+.34*snowLight));
+ rgb*=lerp(float3(.98,.987,1),float3(1.034,1.004,.969),snowLight);
+ rgb=max(0,(rgb-.47)*1.074+.47);
  float3 high=max(rgb-.82,0);
  rgb=min(.82,rgb)+.18*(1-exp(-high*9.3));
  return half4(rgb,1);

@@ -1,8 +1,23 @@
-# GEÇİT 2 · Rota
+# GEÇİT 3.0 · Boğaz
 
-[Windows arşivi](Gecit-Windows.zip) · [30 saniyelik yürüyüş](Gecit-Rota.mp4) · [Önceki stereo çekim](Gecit-Siluet.mp4) · [Testler](TESTLER.txt)
+[Windows arşivi](Gecit-Windows.zip) · [Yan yana karşılaştırma](Gecit-3.mp4) · [Test günlüğü](TESTLER.txt) · [Varlıklar](KAYNAKLAR.md)
 
-Arşivi çıkarıp **Rota/Gecit.exe** dosyasını çalıştır. Önceki kayıtlar aynı konumda kalır. Esc menüsündeki Lens ve Sarsıntı ayarlarıyla görüntüyü düzenleyebilirsin.
+Arşivi çıkardıktan sonra **Bogaz/Gecit.exe** dosyasını çalıştır. Önceki kayıtlar korunur. Geçit başlangıçtaki rotanın 12. metresinde başlar. Esc menüsünde lens, sarsıntı ve hareket bulanıklığı ayarlanabilir.
+
+## 150 metrelik karşılaştırma
+
+Solda 7452bbb sürümünün uzatılmış çekimi, sağda Boğaz var. İlk 30 saniye Rota çekiminin yürüyüşünü tekrarlar. 60 saniyeye uzatılan aynı çekim betiği her iki sürümde de çalıştırıldı. Yaratıklar yalnızca çekimde gizlenir. Bakışlar programlıdır. Zeminde gerçek hareket kodu çalışır. Ses ilk kanalda on saniyede bir değişir. Oynatıcıda ikinci ses parçası yalnızca Rota, üçüncüsü yalnızca Boğaz'dır.
+
+Kaydı tekrar üretmek için geliştirme derlemesinde -survey -walk -force-d3d11 -screen-width 1920 -screen-height 1080 -screen-fullscreen 0 seçeneklerini kullan. Gorge150 klasörüne JPEG kareler ve 48 kHz float stereo miks yazılır. Kayıt süresi donanıma bağlıdır. Testte ilerleme için mikrofon gerekmez.
+
+## Uygulama
+
+Narrows.cs kaya duvarlarını, yarıktaki karşı yamacı ve yürünebilir sırtı kurar. FieldRecorder.cs kask rüzgârını, kumaş ve toka seslerini üretir. ActionGlass.shader ve ChestOptics.cs geniş açıyı ve pozlamayı yönetir. Yol çevresindeki kar ağı 25 cm aralıkla örneklenir. Sekiz özel shader UniversalPipeline etiketli. Kamera geçişi ve Forge derleyicisi de URP kullanır. HDRP'ye taşınmış bir eşdeğer sahnenin performansı ölçülmedi.
+
+## Önceki çekimler
+[30 saniyelik yürüyüş](Gecit-Rota.mp4) · [Önceki stereo çekim](Gecit-Siluet.mp4) · [Testler](TESTLER.txt)
+
+Önceki kayıtlar aynı konumda kalır. Esc menüsündeki Lens ve Sarsıntı ayarlarıyla görüntüyü düzenleyebilirsin.
 
 ## Rota
 

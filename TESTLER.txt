@@ -6,17 +6,17 @@ PASS memory
 PASS escape
 PASS outcomes
 PASS reset
-SHOT 0 Observe 4,449999 (5.68, 3.81, 51.90)
-SHOT 1 Retreat 7,600011 (6.16, 3.81, 51.90)
-SHOT 2 Retreat 8,850016 (8.41, 3.56, 52.00)
-SHOT 3 Retreat 9,800019 (10.09, 3.61, 52.98)
-SHOT 4 Retreat 17,05003 (21.07, 8.27, 62.35)
-PASS walking past observer m 23,91335 off trail m 5,675
-PASS continuous actor max horizontal step (50 ms) 0,2100007 snow gap 0
-PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 74,4 allocated MiB 251 reserved MiB 332
-PASS head vertical delta 0,2029476 wind response 0,7080429
+SHOT 0 Observe 4,449999 (5.68, 3.85, 52.28)
+SHOT 1 Retreat 7,600011 (6.16, 3.85, 52.28)
+SHOT 2 Retreat 8,850016 (8.41, 3.68, 52.38)
+SHOT 3 Retreat 9,800019 (10.04, 4.37, 53.37)
+SHOT 4 Retreat 17,05003 (17.42, 17.68, 65.03)
+PASS walking past observer m 19,76522 off trail m 5,675
+PASS continuous actor max horizontal step (50 ms) 0,1025033 snow gap 0
+PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 74,7 allocated MiB 264 reserved MiB 366
+PASS head vertical delta 0,2347441 wind response 0,7136419
 PASS fixed pause and second rush
-PASS action sensor frames 1933 luminance reads 228
+PASS action sensor frames 1664 luminance reads 219
 PASS surface textures and sky
 PASS environment shaders and contact field
 PASS open arch
@@ -33,7 +33,7 @@ PASS wind shelter behind stone
 PASS wind wake swaps sides at main outcrop
 PASS bounded exposure and wind filtering
 PASS phantom steps separate from encounters
-PASS covered flank (8.30, 3.58, 51.90) edge (5.65, 3.83, 51.90)
+PASS covered flank (8.30, 3.67, 52.28) edge (5.65, 3.80, 52.28)
 PASS covered flank (-61.89, 51.93, 355.90) edge (-59.24, 52.54, 355.90)
 PASS covered flank (92.05, 46.54, 489.90) edge (89.40, 46.70, 489.90)
 PASS covered flank (-10.63, 63.94, 759.90) edge (-7.97, 63.63, 759.90)
@@ -77,7 +77,7 @@ PASS checkpoint 7
 PASS checkpoint 8
 PASS checkpoint 9
 PASS checkpoint 10
-PASS quiet first watch minimum m 36,29839
+PASS quiet first watch minimum m 36,67376
 PASS shared acoustic position
 PASS director avoids previous two events
 PASS wind falls gradually
@@ -115,4 +115,17 @@ PASS tool 4
 PASS tool 5
 PASS tool 6
 PASS restart
-PASS walk stereo 0,3252636 distance 77,24638 steps 77 puffs 277 EV -0,1465144 to 0,4580221
+PASS walk stereo 0,2791562 distance 150,0357 steps 149 puffs 550 EV -0,01303981 to 0,3799631
+PASS matched 12 sampled positions 5 seconds apart
+PASS Baseline150 1800 nonempty frames and stereo audio 2879488 sample frames
+PASS Gorge150 1800 nonempty frames and stereo audio 2879488 sample frames
+PASS six timed listening segments verified against individual tracks
+PROBE package UnityEngine.Rendering.HighDefinition.HDRenderPipelineAsset
+PROBE Assets\ActionGlass.shader HDRP tag False messages 0
+PROBE Assets\Alpine.shader HDRP tag False messages 0
+PROBE Assets\ColdAir.shader HDRP tag False messages 0
+PROBE Assets\PassTerrain.shader HDRP tag False messages 0
+PROBE Assets\SnowDust.shader HDRP tag False messages 0
+PROBE Assets\Spindrift.shader HDRP tag False messages 0
+PROBE Assets\Squall.shader HDRP tag False messages 0
+PROBE Assets\Wake.shader HDRP tag False messages 0
