@@ -2,14 +2,14 @@ using UnityEngine;
 using static UnityEngine.Mathf;
 
 public partial class Pass {
-    AudioClip[] sounds=new AudioClip[12];
+    AudioClip[] sounds=new AudioClip[15];
     AudioSource[] channels=new AudioSource[18];
     AudioSource wind, drone, lungs;
     AudioLowPassFilter[] mufflers=new AudioLowPassFilter[18];
     float nextFracture=27, lastStride, loneStep, nextStep=42, priorSpeed;
     float windLevel=1, nextWhisper;
     int channel;
-    static readonly string[] captions={"Rüzgâr","Kar eziliyor","İnce, derin bir çağrı","Boğuk insan sesi","Telsiz sinyali","Kesik, sert bir çağrı","Uğultu","Nefes","Uzakta buz çatırdıyor","Taşlar yuvarlanıyor","Yakında bir nefes","Rüzgâr tersine döndü"};
+    static readonly string[] captions={"Rüzgâr","Kar eziliyor","İnce, derin bir çağrı","Boğuk insan sesi","Telsiz sinyali","Kesik, sert bir çağrı","Uğultu","Nefes","Uzakta buz çatırdıyor","Taşlar yuvarlanıyor","Yakında bir nefes","Rüzgâr tersine döndü","Kesik, boğuk heceler","İç içe geçen iki ses","Taşa sürtünen kuru bir ses"};
     static float Bell(float x)=>Exp(-x*x);
     static AudioClip Synthesize(int id,float seconds){
         const int sr=22050;
@@ -48,6 +48,24 @@ public partial class Pass {
                   +.12f*mid*Bell((u-.1f)*12)+.05f*low; break;
             case 4:
                 s=.2f*mid+.11f*r+.22f*Sin(2*PI*940*t)*(Bell((u-.21f)*20)+Bell((u-.54f)*20));break;
+            case 12:
+                // Interrupted glottal pulses with shifting mouth resonances, no words.
+                float gate=Bell((t-.31f)*10)+.65f*Bell((t-.57f)*17)+.9f*Bell((t-1.23f)*6)+.4f*Bell((t-1.97f)*19);
+                phase+=(87+23*Sin(5*t)+6*Sin(t*39))/sr;phase-=Floor(phase);
+                float pulse=phase*.0108f;
+                s=gate*(Exp(-410*pulse)*(.48f*Sin(2*PI*(490+157*Sin(t*9))*pulse)+.28f*Sin(2*PI*(1260+365*Sin(t*4))*pulse))+.1f*mid+.21f*low);
+                break;
+            case 13:
+                // Two irregular sources diverge, then choke off at the same instant.
+                phase+=2*PI*(74+14*Sin(t*4)+3*Sin(t*19))/sr;
+                whistle+=2*PI*(321-97*Sin(t*1.8f)+28*Sin(t*8)+6*Sin(t*54))/sr;
+                s=(Bell((u-.44f)*4)+.39f*Bell((u-.8f)*14))*(.13f*Sin(phase+.7f*Sin(whistle))+.051f*Sin(whistle)+.018f*Sin(whistle*2.06f)+low*.37f);
+                break;
+            case 14:
+                float scrape=Bell((u-.18f)*16)+.64f*Bell((u-.44f)*23)+.84f*Bell((u-.74f)*7);
+                phase+=2*PI*(112+62*Sin(t*3.9f)+9*Sin(t*47))/sr;
+                s=scrape*((mid-low)*(.12f+.38f*Pow(Abs(Sin(phase*.34f)),6))+low+.035f*Sin(phase));
+                break;
             case 9:
                 // Damped clusters of stone impacts with decreasing intervals.
                 for(int j=0;j<12;j++){
@@ -88,9 +106,9 @@ public partial class Pass {
     }
     void SoundSetup(){
         AirborneSnow();
-        float[] lengths={8,.41f,3.8f,1.18f,.56f,2,4,4.5f,4.2f,3.9f,2.76f,5.6f};
+        float[] lengths={8,.41f,3.8f,1.18f,.56f,2,4,4.5f,4.2f,3.9f,2.76f,5.6f,2.45f,3.64f,2.7f};
         for(int i=0;i<lengths.Length;i++)sounds[i]=Synthesize(i,lengths[i]);
-        wind=Loop(0);drone=Loop(6);lungs=Loop(7);
+        wind=Loop(0);drone=Loop(6);lungs=Loop(7);BeginSquall();
         for(int i=0;i<channels.Length;i++){
             var s=channels[i]=Node("Yankı",transform,Vector3.zero).gameObject.AddComponent<AudioSource>();
             mufflers[i]=s.gameObject.AddComponent<AudioLowPassFilter>();
@@ -121,11 +139,11 @@ public partial class Pass {
     }
     void Mix(float dt){
         Uncanny(dt);
-        windLevel=MoveTowards(windLevel,Clamp01(quiet),.37f*dt);
+        windLevel=MoveTowards(windLevel,Clamp01(quiet*(1-hush)),.47f*dt);
         gust=Clamp01(.52f+.27f*Sin(clock*.45f)+.25f*Sin(.177f*clock+pos.z*.07f)+.12f*Sin(.88f*clock));
-        spindrift.SetFloat("_Gust",gust);
+        Blow(dt);
         float open=Deep(pos)?.71f:1;
-        wind.volume=windLevel*(.14f+.22f*gust)*open;
+        wind.volume=(.11f+windLevel*(.14f+.23f*gust))*open;
         wind.pitch=.86f+.21f*gust;
         if(!survey&&quiet>.8f&&clock>nextFracture){
             float dir=Sin(clock*27)>0?1:-1;
@@ -143,7 +161,7 @@ public partial class Pass {
             if(speed<.1f&&quiet>.65f)Play(1,pos+Quaternion.Euler(0,yaw,0)*V(3,.25f,-7),.35f);
             loneStep=0;
         }
-        drone.volume=(.031f+.045f*stress)*(.34f+.66f*windLevel);
+        drone.volume=(.031f+.045f*stress+.044f*hush)*(.34f+.66f*windLevel);
         drone.pitch=.93f+.07f*windLevel;
         lungs.pitch=1+.44f*stress+.66f*(1-stamina);
         lungs.volume=.04f+.21f*stress+.14f*(1-stamina)+.12f*(1-windLevel);
@@ -153,4 +171,6 @@ public partial class Pass {
         }
     }
 }
+
+
 

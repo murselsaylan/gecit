@@ -6,7 +6,7 @@ PASS memory
 PASS escape
 PASS outcomes
 PASS reset
-PASS alternating crouch pursuit
+PASS fixed pause and second rush
 PASS surface textures and sky
 PASS environment shaders and contact field
 PASS open arch
@@ -14,7 +14,14 @@ PASS ice and acoustic filters
 PASS sprint speed and recovery
 PASS scanned cliffs and alpine elevation
 PASS spatial fracture breath and reverse wind
+PASS permanent squall and wind
+PASS interrupted approach
 PASS phantom steps separate from encounters
+PASS covered flank (8.15, 3.59, 51.90) edge (5.97, 3.82, 51.90)
+PASS covered flank (-61.42, 52.00, 355.90) edge (-59.24, 52.48, 355.90)
+PASS covered flank (92.05, 46.53, 489.90) edge (89.87, 46.77, 489.90)
+PASS covered flank (-10.16, 63.80, 759.90) edge (-7.98, 63.80, 759.90)
+PASS nonverbal side cues
 PASS sustained binocular warning
 PASS observer memory
 PASS look aside de-escalates
@@ -27,5 +34,5 @@ PASS recovery 4
 PASS recovery 5
 PASS phantom isolated
 PASS solid rock occlusion
-PASS initial gaze
+PASS initial concealment
 PASS restart

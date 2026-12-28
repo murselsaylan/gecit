@@ -24,8 +24,8 @@ public partial class Pass{
   windTime+=dt*(1-1.95f*reverse);
   spindrift.SetFloat("_DriftTime",windTime);
   if(survey||clock<nextIncident||quiet<.73f||fade>0)return;
-  int id=(lastEvent+1+incidents.Next(4))%5;
-  lastEvent=id;nextIncident=clock+incidents.Next(26,49)-9*stress;
+  int id=(lastEvent+1+incidents.Next(5))%6;
+  lastEvent=id;nextIncident=clock+incidents.Next(21,39)-7*stress;
   float side=incidents.Next(2)==1?1:-1;
   var forward=Quaternion.Euler(0,yaw,0)*Vector3.forward;
   var right=Vector3.Cross(Vector3.up,forward)*side;
@@ -44,6 +44,8 @@ public partial class Pass{
     reverseUntil=clock+5.8f;
     Play(11,pos+right*13+Vector3.up*2,.39f);
     break;
+   case 4:
+    Strange(pos+right*12-forward*4+Vector3.up*2,incidents.Next(3));break;
    default:
     // The same vowel arrives twice from opposite sides, with no radio response required.
     Play(3,pos+right*28+forward*2,.37f);
@@ -52,3 +54,4 @@ public partial class Pass{
   }
  }
 }
+

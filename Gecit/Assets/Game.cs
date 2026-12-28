@@ -15,7 +15,7 @@ public partial class Pass{
  cfg=JsonUtility.FromJson<Settings>(Resources.Load<TextAsset>("Ayar").text);
  UnityEngine.Random.InitState(8598);Application.targetFrameRate=75;QualitySettings.vSyncCount=0;
  cam=Node("Göğüs",transform,Vector3.zero).gameObject.AddComponent<Camera>();cam.nearClipPlane=.032f;cam.farClipPlane=8200;cam.gameObject.AddComponent<AudioListener>();
- World();pos=safe=P(0,0);birds=new[]{Make(0,3,53,1.08f),Make(1,PathX(360,true)+3,360,1.18f),Make(2,PathX(495,false)-3,495,.94f),Make(2,4,757,1.1f)};
+ World();pos=safe=P(0,0);birds=new[]{Ambush(0,0,1.08f),Ambush(1,1,1.18f),Ambush(2,2,.94f),Ambush(3,2,1.1f)};
  phantom=Make(0,0,0,.9f);phantom.root.gameObject.SetActive(false);
  foreach(var b in birds){b.root.eulerAngles=V(0,180,0);Pose(b,.01f,100);}
  for(int i=0;i<marks.Length;i++)marks[i]=Oval(transform,traceMat,V(0,-300,0),.094f,.016f,.18f,8);
@@ -26,14 +26,14 @@ public partial class Pass{
  }
  IEnumerator Survey(){
  subs=false;notice=0;for(int i=0;i<6;i++){
- if(i==1){up=true;zoom=13;yaw=3.24f;pitch=-4.8f;birds[0].seen=5;}
+ if(i==1){up=true;zoom=11;var edge=ledges[birds[0]].edge;birds[0].root.position=edge;var angle=Quaternion.LookRotation(edge+Vector3.up*2.35f-cam.transform.position).eulerAngles;yaw=angle.y;pitch=Mathf.DeltaAngle(0,angle.x);birds[0].seen=5;}
  if(i==2){up=false;birds[0].root.position=P(.1f,2.65f);birds[0].goal=pos;birds[0].state=5;birds[0].timer=50;pitch=-29;yaw=0;}
  if(i==3){tool=3;up=true;birds[0].root.position=birds[0].home;pitch=5;}
  if(i==4){pos=P(0,733);tool=2;up=true;pitch=-11;birds[0].root.position=birds[0].home;}
- if(i==5){pos=P(0,0);tool=4;up=false;pitch=-9;yaw=0;birds[0].state=1;birds[0].root.position=P(0,6.7f);birds[0].goal=pos;birds[0].last=-99;birds[0].seen=4;}
+ if(i==5){var c=ledges[birds[0]];pos=P(0,c.edge.z-10);tool=4;up=false;pitch=-10;yaw=19;birds[0].state=1;birds[0].root.position=c.edge;birds[0].goal=pos;birds[0].last=-99;birds[0].seen=4;}
  yield return new WaitForSeconds(i==5?2.7f:1.7f);yield return new WaitForEndOfFrame();
  ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../View"+i+".png");yield return new WaitForSeconds(.42f);}
- yield return RushCheck();RuntimeChecks();surveyReset=true;Restart();}
+ pos=P(0,0);yaw=0;pitch=-9;yield return new WaitForSeconds(.5f);yield return RushCheck();RuntimeChecks();surveyReset=true;Restart();}
  void Lock(){Cursor.lockState=paused||done?CursorLockMode.None:CursorLockMode.Locked;Cursor.visible=paused||done;Time.timeScale=paused||done?0:1;}
  void Say(string s,float t=3){message=s;notice=t;}
  void Restart(){Time.timeScale=1;SceneManager.LoadScene(0);}
@@ -100,6 +100,7 @@ public partial class Pass{
  line.gameObject.SetActive(rope);if(rope){var v=anchor-hand.position;line.position=hand.position+v*.5f;line.up=v.normalized;line.localScale=V(1,v.magnitude,1);}
  }
 }
+
 
 
 

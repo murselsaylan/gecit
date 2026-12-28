@@ -1,0 +1,28 @@
+using UnityEngine;
+public partial class Pass {
+ Material squall;
+ AudioSource ridgeWind;
+ float driftDistance;
+ void BeginSquall(){
+  squall=new Material(Resources.Load<Shader>("Squall"));
+  var geo=new Geo();var rng=new System.Random(47);
+  for(int i=0;i<16500;i++){
+   var p=V((float)rng.NextDouble(),(float)rng.NextDouble(),(float)rng.NextDouble());
+   int k=geo.v.Count;
+   geo.Add(p,-1,-1);geo.Add(p,-1,1);geo.Add(p,1,-1);geo.Add(p,1,1);geo.Quad(k,k+1,k+2,k+3);
+  }
+  var m=geo.Mesh();m.bounds=new Bounds(V(0,0,540),V(800,700,1800));
+  var r=Show(transform,m,squall,Vector3.zero,"Tipi").GetComponent<Renderer>();
+  r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+  ridgeWind=Loop(0);ridgeWind.panStereo=-.5f;wind.panStereo=.34f;
+ }
+ void Blow(float dt){
+  float strength=.42f+.58f*gust;
+  driftDistance+=dt*(6.3f+strength*7.4f);
+  squall.SetFloat("_Travel",driftDistance);
+  Shader.SetGlobalFloat("_SnowLoad",strength);
+  spindrift.SetFloat("_Gust",strength);
+  ridgeWind.pitch=.58f+.17f*strength;
+  ridgeWind.volume=(.13f+.17f*strength)*(.72f+.28f*quiet);
+ }
+}

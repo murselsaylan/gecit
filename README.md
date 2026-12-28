@@ -1,6 +1,6 @@
 # GEÇİT • Windows prototipi
 
-Güncel sürüm için Zirve/Gecit.exe dosyasını aç. Windows klasöründe önceki sürüm bulunur. Yanındaki veri klasörlerini koru. İlk açılışta coğrafya, kâğıt harita, sesler ve modeller oluşturulur. Kemerden geç ve kuzey sırtına ulaş. Tamamladığında keşfe devam edebilir veya baştan başlayabilirsin. Hikâye yok.
+Güncel sürüm için Windows/Gecit.exe dosyasını aç. Zirve klasöründe önceki sürüm bulunur. Yanındaki veri klasörlerini koru. İlk açılışta coğrafya, kâğıt harita, sesler ve modeller oluşturulur. Kemerden geç ve kuzey sırtına ulaş. Tamamladığında keşfe devam edebilir veya baştan başlayabilirsin. Hikâye yok.
 
 ## Kontroller
 
@@ -13,11 +13,11 @@ Güncel sürüm için Zirve/Gecit.exe dosyasını aç. Windows klasöründe önc
 
 ## Yeni sürüm
 
-Shift ile düz zeminde hedef koşu hızı 4,18 m/s. Düşman çömelerek ve ağırlığını bir dizden diğerine aktararak koşar. [Sessiz oyun içi örnek](Kosu.mp4). Ayak izleri, tersine savrulan kar, arkadan duyulan nefes ve iki yamaçtan gelen taklitler çevresel etkiler olarak çalışır. [Kaya ve yükselti verileri](KAYNAKLAR.md).
+Shift ile düz zeminde hedef koşu hızı 4,18 m/s. Varlıklar patikanın iki yanındaki kayaların arkasında bekler. Yaklaşırken başlarını sabit tutar, kısa bir an durur ve sonra aniden hızlanırlar. [Sessiz oyun içi örnek](Kosu.mp4). Ayak izleri, tersine savrulan kar, arkadan duyulan nefes ve iki yamaçtan gelen taklitler çevresel etkiler olarak çalışır. [Kaya ve yükselti verileri](KAYNAKLAR.md).
 
 ## Atmosfer
 
-Dinamik bulut gölgeleri, HDR gökyüzü ve yerel kar savruntusu gündüz boyunca değişir. Uzak buz çatlakları ve bazen durduktan sonra arkadan gelen fazladan bir adım ortam sesidir. Yapay zekânın hafızasına girmezler. Otomatik testler ses verisini ve filtreleri doğrular. Ses dengesini kulaklıkla değerlendirmek gerekir.
+Tipi ve rüzgâr sürekli devam eder. Kaya arkasından gelen boğuk heceler, katmanlı uğultular ve sürtünmeler bazen karşı yamaçtan yanıt bulur. Uzak buz çatlakları ve bazen durduktan sonra arkadan gelen fazladan bir adım ortam sesidir. Yapay zekânın hafızasına girmezler. Otomatik testler ses verisini ve filtreleri doğrular. Ses dengesini kulaklıkla değerlendirmek gerekir.
 
 ## Unity
 
@@ -35,11 +35,10 @@ Arazi, modeller, harita, gölgelendirici ve sesler bu proje için prosedürel ü
 
 ## Doğrulama
 
-build.log içinde 8 mantık kontrolü, player.log içinde 23 çalışma zamanı kontrolü geçti. Otomatik hareket, gerçek zemin ve kaya kısıtlarıyla kısa hatta 710,65 saniye, uzun hatta 783,2 saniye simüle etti. Bu test düşmanlardan kaçınma ve dinlenme sürelerini içermez. Başlangıçta görüş hattı, kaya engeli, dürbün uyarısı, ortak hafıza, yana bakarak tehdidi azaltma, beş sonucu doğrudan çağırma, güvenli noktaya dönüş, yanılsama ayrımı ve yeniden başlatma kontrol edildi.
+build.log içinde 8 mantık kontrolü, player.log içinde 30 çalışma zamanı kontrolü geçti. Otomatik hareket, gerçek zemin ve kaya kısıtlarıyla kısa hatta 710,65 saniye, uzun hatta 783,2 saniye simüle etti. Bu test düşmanlardan kaçınma ve dinlenme sürelerini içermez. Başlangıçta görüş hattı, kaya engeli, dürbün uyarısı, ortak hafıza, yana bakarak tehdidi azaltma, beş sonucu doğrudan çağırma, güvenli noktaya dönüş, yanılsama ayrımı ve yeniden başlatma kontrol edildi.
 
 [Önce ve sonra](Karsilastir.html) sayfasında üç sahneyi sürükleyerek karşılaştır. Galeri.html altı sahnelenmiş oyun içi kareyi açar. Gecit-Windows.zip yalnızca çalıştırılabilir paketi içerir. Arşivi önce tamamen çıkar.
 
 Sınırlar — Karşılaşmalarla birlikte kesintisiz insan oynanışı, bütün tetikleyici birleşimleri, işitsel kalite ve farklı donanımlardaki performans doğrulanmadı. Kayalara temas yaklaşık sınırlarla hesaplanır. İp basitleştirilmiş bir mesafe kısıtı ve kayma/düşme desteğidir. Dinamik tüy şeritlerinde ve karda keskin geçişler görülebilir.
 
 Depodaki otomatik kontrol sonuçları [TESTLER.txt](TESTLER.txt) dosyasındadır. Ham günlükler yerel bilgisayarda tutulur.
-

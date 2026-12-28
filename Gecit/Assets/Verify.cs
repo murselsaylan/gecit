@@ -8,10 +8,14 @@ public partial class Pass{
  Verify(sounds[8]!=null&&sounds[8].length>4&&mufflers[0]!=null,"ice and acoustic filters");
  Verify(cfg.run>4&&Sprint(true,.9f,false)&&!Sprint(true,.13f,false)&&Sprint(true,.13f,true),"sprint speed and recovery");
  Verify(crags[0].vertexCount>1000&&crags[1].vertexCount<crags[0].vertexCount&&Resources.Load<TextAsset>("Relief").bytes.Length==6553600,"scanned cliffs and alpine elevation");
- Verify(sounds.Length==12&&sounds[9].samples>0&&sounds[10].samples>0&&sounds[11].samples>0,"spatial fracture breath and reverse wind");
+ Verify(sounds.Length==15&&sounds[9].samples>0&&sounds[10].samples>0&&sounds[11].samples>0,"spatial fracture breath and reverse wind");
+ Blow(.016f);Verify(squall.shader.isSupported&&ridgeWind.volume>.08f&&Shader.GetGlobalFloat("_SnowLoad")>.41f,"permanent squall and wind");
+ Verify(RushRate(.35f,22)==0&&RushRate(1.14f,16)==0&&RushRate(1.5f,16)>26,"interrupted approach");
  var before=shared;int outcome=end;Trace(pos+Vector3.forward*9,Vector3.back);Uncanny(.05f);
  Verify(traceIndex==1&&before==shared&&outcome==end,"phantom steps separate from encounters");
- var target=birds[0];target.root.position=target.home;target.state=0;target.seen=target.heat=target.alarm=target.rest=0;target.warnings=0;target.goal=pos;target.sit=1;
+ foreach(var bird in birds){var l=ledges[bird];Verify(Dist(bird.home.x,bird.home.z)>5&&Dist(l.edge.x,l.edge.z)>4.5f&&Physics.Linecast(l.eye,l.hidden+Vector3.up*2.55f)&&Visible(l.eye,l.edge+Vector3.up*2.55f),"covered flank "+bird.home+" edge "+l.edge);}
+ Verify(sounds[12].samples>0&&sounds[13].samples>0&&sounds[14].samples>0,"nonverbal side cues");
+ var target=birds[0];target.root.position=ledges[target].edge;target.state=0;target.seen=target.heat=target.alarm=target.rest=0;target.warnings=0;target.goal=pos;target.sit=1;
  tool=1;up=true;Pose(target,.1f,53);cam.transform.position=P(0,0,1.51f);cam.transform.LookAt(target.face);
  for(int i=0;i<28;i++)Sense(target,53,.12f);
  Verify(target.alarm>0&&target.trigger==4&&target.warnings==1,"sustained binocular warning");
@@ -31,9 +35,11 @@ public partial class Pass{
  else Verify(birds[0].result==choice,"outcome "+choice);}
  Verify(System.Array.IndexOf(birds,phantom)<0,"phantom isolated");
  Verify(!Visible(P(-14,57,2),P(0,57,2)),"solid rock occlusion");
- Verify(Visible(P(0,0,1.51f),P(3,53,2.32f)),"initial gaze");
+ Verify(!Visible(P(0,0,1.51f),birds[0].home+Vector3.up*2.55f),"initial concealment");
  }
 }
+
+
 
 
 

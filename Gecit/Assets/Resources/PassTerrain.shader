@@ -25,7 +25,7 @@ SubShader {
  TEXTURE2D(_Slate_Base);TEXTURE2D(_Slate_Normal);TEXTURE2D(_Slate_Occlusion);
  TEXTURE2D(_Shelter); SAMPLER(sampler_Shelter);
  #define SAMPLE(t,p) SAMPLE_TEXTURE2D(t,sampler_Firn_Base,p)
- float _Mode, _PrintAge;float4 _PrintData;
+ float _SnowLoad;float _Mode, _PrintAge;float4 _PrintData;
  struct O{float4 clip:SV_POSITION;float3 p:TEXCOORD0;float3 n:TEXCOORD1;float2 uv:TEXCOORD2;};
  O vert(float3 p:POSITION,float3 n:NORMAL,float2 uv:TEXCOORD0){
  O o;o.p=TransformObjectToWorld(p);o.n=TransformObjectToWorldNormal(n);o.uv=uv;
@@ -43,7 +43,7 @@ SubShader {
  sky=lerp(sky,field/(field+.62),.22);
  sky=lerp(sky,float3(.98,.984,.989),cumulus*.95);
  float glare=saturate(dot(v,sun));
- return sqrt(saturate(sky+.14*pow(glare,10)+.65*pow(glare,400)));
+ return sqrt(lerp(saturate(sky+.14*pow(glare,10)+.65*pow(glare,400)),float3(.58,.68,.78),.39*_SnowLoad));
  }
  half4 frag(O i):SV_Target{
  float3 p=i.p, v=_WorldSpaceCameraPos-p;float d=max(.01,length(v));v/=d;
@@ -121,6 +121,9 @@ SubShader {
  float3 air=float3(.405,.568,.737);
  float depth=1-exp(-d*(.000194+.000095*saturate(-v.y+.25)));
  c=lerp(c,air,depth);
+ float front=fb((p.xz+_WorldSpaceCameraPos.xz)*.014-float2(_Time.y*.23,0));
+ float powder=1-exp(-min(d,210)*(.00145+.0059*_SnowLoad*front));
+ c=lerp(c,float3(.55,.66,.78),powder);
  // Gentle shoulder to keep sunlit ridges from clipping.
  c=min(c,.78)+.22*(1-exp(-max(0,c-.78)*4.545));
  return half4(sqrt(max(.0001,c)),1);}
@@ -128,6 +131,7 @@ SubShader {
  }
  UsePass "Universal Render Pipeline/Lit/ShadowCaster"
 }}
+
 
 
 

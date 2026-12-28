@@ -1,0 +1,39 @@
+Shader "Gecit/Squall" {
+ Properties{_Travel("Wind",Float)=0}
+ SubShader{
+ Tags{"Queue"="Transparent+8" "RenderPipeline"="UniversalPipeline" "RenderType"="Transparent"}
+ Pass {
+ Cull Off ZWrite Off Blend SrcAlpha OneMinusSrcAlpha
+ HLSLPROGRAM
+ #pragma target 3.5
+ #pragma vertex vert
+ #pragma fragment frag
+ #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+ float _Travel,_SnowLoad;
+ struct O{float4 p:SV_POSITION;float2 uv:TEXCOORD0;float alpha:TEXCOORD1;};
+ O vert(float3 seed:POSITION,float2 uv:TEXCOORD0,uint id:SV_VertexID){
+ O o;
+ float3 box=float3(42,15,42);
+ float time=_Time.y;
+ float s=frac(seed.y*347.8);
+ float wisp=step(64400.0,(float)id);
+ float swirl=time*2.5+seed.x*37;
+ float3 center=seed*box+float3(_Travel*(.66+.41*s),-time*(.93+1.72*s)+.4*sin(swirl),.92*cos(swirl*.48)+.164*_Travel);
+ float3 rel=(frac((center-_WorldSpaceCameraPos)/box+.5)-.5)*box;
+ float d=length(rel);
+ float3 drift=normalize(float3(1,-.14-.14*s+.085*cos(swirl),.1));
+ float3 wide=normalize(cross(drift,rel)+.000001);
+ float scale=lerp(.44,1.1,s);
+ float3 p=_WorldSpaceCameraPos+rel+scale*(drift*uv.x*lerp(.095,4.6,wisp)+wide*uv.y*lerp(.012,1.52,wisp));
+ o.p=TransformWorldToHClip(p);o.uv=uv;
+ o.alpha=lerp(.67,.10,wisp)*_SnowLoad*smoothstep(.6,2.9,d)*(1-smoothstep(12,21,d))*(1-smoothstep(5.8,7.45,abs(rel.y)));
+ return o;
+ }
+ half4 frag(O i):SV_Target{
+ float a=saturate(1-dot(i.uv,i.uv));
+ return half4(.91,.96,1,i.alpha*a*a);
+ }
+ ENDHLSL
+ }
+ }
+}

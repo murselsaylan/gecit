@@ -55,17 +55,20 @@ public partial class Pass{
  if(b.alarm>2.7f&&b.heat>5&&los){b.state=4;b.alarm=0;b.goal=pos;b.timer=0;}}
  }
  void Think(float dt){
- float closest=1;bool tick=(scan-=dt)<=0;if(tick)scan=.12f;
+ hush=0;float closest=1;bool tick=(scan-=dt)<=0;if(tick)scan=.12f;
  foreach(var b in birds){
  var r=b.root;float d=Vector3.Distance(r.position,pos);
  if(d>115){if(b.fine[0].activeSelf)foreach(var fine in b.fine)fine.SetActive(false);b.los=false;b.state=0;b.alarm=b.heat=b.seen=0;}if(d>115&&b.state==0){if(tick&&shared.Recall(clock,cfg.memory,out var past))b.goal=past;continue;}
+ WatchLedge(b,d,dt);
  if(tick&&!survey&&d<116)Sense(b,d,.12f);
  if(b.los&&d<42)stress+=dt*.012f;
  if(b.state>0&&b.state!=6)closest=Min(closest,Clamp01((d-2)/36-b.heat*.096f));
  b.tilt=Lerp(b.tilt,b.state==5?23:b.heat>1?34:b.seen>1?17:0,dt*2);
  if(b.state==4){
  b.timer+=dt;
- if(b.los)b.goal=pos;else if(b.timer>1){Outcome(b,3);continue;}
+ if(b.timer-dt<.61f&&b.timer>=.61f)Voice(14,r.position,.35f,.57f,0,false);
+ if(b.timer-dt<1.34f&&b.timer>=1.34f)Voice(13,r.position,.24f,.63f,0,false);
+ if(b.los)b.goal=pos;else {Outcome(b,3);continue;}
  if(d<2.85f||b.timer>3&&d<4){
  bool front=Vector3.Dot(cam.transform.forward,(b.face.position-cam.transform.position).normalized)>.55f;
  if(b.warnings>=2&&front&&b.los){
@@ -77,19 +80,19 @@ public partial class Pass{
  if(b.state==5&&b.los)b.goal=pos;
  if(b.state==5&&!survey){b.timer-=dt;if(b.timer<=0||d>6||d<1.55f)Outcome(b,3);}
  if(b.state==6&&clock>b.rest){b.state=0;b.goal=b.home;b.seen=0;}
- if(b.state==6)b.goal=b.home+V(6,0,4);
- if(b.state==6||b.state==4||b.state==1&&clock-b.last<5){
- float pace=b.state==4?RushRate(b.timer,d):b.state==6?1.8f:b.trigger==5?.95f:.29f;
- var dest=b.state==6?b.home+V(6,0,4):b.goal;
+ if(b.state==6)b.goal=b.home;
+ if(b.state==6||b.state==4){
+ float pace=b.state==4?RushRate(b.timer,d):2.1f;
+ var dest=b.state==6?b.home:b.goal;
  var v=dest-r.position;v.y=0;
  if(v.magnitude>(b.state==4?2.55f:b.state==6?.2f:4)){
- var p=r.position+v.normalized*Min(pace*dt,v.magnitude-(b.state==4?2.55f:0));r.position=P(p.x,p.z);float prev=b.step;b.step+=b.state==4?FootPhase(Min(pace*dt,v.magnitude-2.55f),pace):dt*pace*4;
+ var p=r.position+v.normalized*Min(pace*dt,v.magnitude-(b.state==4?2.55f:0));if(b.state==4&&Physics.Linecast(r.position+Vector3.up,p+Vector3.up)){Outcome(b,3);continue;}r.position=P(p.x,p.z);float prev=b.step;if(b.state==6)b.step+=dt*pace*3;
  if(Floor(prev/PI)!=Floor(b.step/PI)&&d<25)Play(1,r.position,.65f);}}
  Locomotion(b,dt,d);
  }
  quiet=MoveTowards(quiet,closest,dt*.57f);stress=Clamp01(stress+dt*(quiet<.68f?.041f:-.007f));
  if(stress>.48f&&clock>murmur){Play(3,pos+V(8*Sin(clock),3,8*Cos(clock)),.38f);murmur=clock+17;}
- if(stress>.76f&&clock>delusion){var p=pos+Quaternion.Euler(0,yaw+18,0)*Vector3.forward*23;phantom.root.position=P(p.x,p.z,-.63f);phantom.goal=pos;Pose(phantom,1,40);delusion=clock+23;}
+ if(stress>.76f&&clock>delusion){var p=pos+Quaternion.Euler(0,yaw+18,0)*Vector3.forward*23;if(Dist(p.x,p.z)<5)p.x=PathX(p.z,pos.x<0)+(Sin(clock)>0?8:-8);phantom.root.position=P(p.x,p.z,-.63f);phantom.goal=pos;Pose(phantom,1,40);delusion=clock+23;}
  phantom.root.gameObject.SetActive(delusion-clock>21.6f);
  }
  void Outcome(Bird b,int choice){
@@ -99,9 +102,11 @@ public partial class Pass{
  }
  void Recover(){
  pos=safe;if(end==4)pos=P(safe.x,safe.z+9);vel=Vector3.zero;fall=0;hurt=rope=up=false;stamina=1;shared=new Memory();
- foreach(var b in birds){b.root.position=b.home;b.state=0;b.goal=b.home;b.los=b.heard=false;b.rest=clock+18;b.alarm=b.heat=b.seen=0;b.warnings=0;}
+ foreach(var b in birds){ResetLedge(b);b.root.position=b.home;b.state=0;b.goal=b.home;b.los=b.heard=false;b.rest=clock+18;b.alarm=b.heat=b.seen=0;b.warnings=0;}
  Say(end==4?"Bilincin geri geldi":"Son güvenli noktadasın");}
 }
+
+
 
 
 
