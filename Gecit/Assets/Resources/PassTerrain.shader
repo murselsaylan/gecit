@@ -15,6 +15,7 @@ SubShader {
  Cull Off
  HLSLPROGRAM
  #pragma target 4.0
+ #pragma multi_compile_fragment _ _SHADOWS_SOFT
  #pragma vertex vert
  #pragma fragment frag
  #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
@@ -25,7 +26,7 @@ SubShader {
  TEXTURE2D(_Slate_Base);TEXTURE2D(_Slate_Normal);TEXTURE2D(_Slate_Occlusion);
  TEXTURE2D(_Shelter); SAMPLER(sampler_Shelter);
  #define SAMPLE(t,p) SAMPLE_TEXTURE2D(t,sampler_Firn_Base,p)
- float _SnowLoad;float _Mode, _PrintAge;float4 _PrintData;
+ float4 _Feet[4];float _SnowLoad;float _Mode, _PrintAge;float4 _PrintData;
  struct O{float4 clip:SV_POSITION;float3 p:TEXCOORD0;float3 n:TEXCOORD1;float2 uv:TEXCOORD2;};
  O vert(float3 p:POSITION,float3 n:NORMAL,float2 uv:TEXCOORD0){
  O o;o.p=TransformObjectToWorld(p);o.n=TransformObjectToWorldNormal(n);o.uv=uv;
@@ -105,25 +106,32 @@ SubShader {
   base*=lerp(float3(1,1,1),float3(.37,.51,.67),depthMask);
   n=normalize(n+float3(rel.x*.02,.0,foot.y*.52)*depthMask);
  }
+ if(_Mode==1&&d<116){
+  [unroll]for(int j=0;j<4;j++){
+   float2 offset=p.xz-_Feet[j].xy;
+   float r2=dot(offset,offset)/max(.01,_Feet[j].z);
+   contact*=1-.52*exp(-r2*2.8)-.13*exp(-r2*.47);
+  }
+ }
  float ndl=saturate(dot(n,l.direction));
  float2 uv=(p.xz-p.y*l.direction.xz/l.direction.y-float2(_Time.y*2.75,0))*.0075;
  float clouds=fb(uv)+.13*noise2(uv*6);
- float transmission=lerp(1,.44,smoothstep(.51,.83,clouds));
+ float transmission=lerp(1,.52,smoothstep(.51,.83,clouds));
  float direct=l.shadowAttenuation*transmission;
  if(_Mode==7){direct=i.uv.x*transmission;cavity*=i.uv.y;}
- float3 ambient=lerp(float3(.068,.102,.159),float3(.142,.238,.37),saturate(.5+n.y*.5));
- float3 c=base*cavity*(ambient*contact+ndl*direct*lerp(.38,1,contact)*float3(1,.918,.81)*1.58);
+ float3 ambient=lerp(float3(.068,.102,.159),float3(.164,.247,.36),saturate(.5+n.y*.5));
+ float3 c=base*cavity*(ambient*contact+ndl*direct*lerp(.38,1,contact)*float3(1,.924,.83)*1.52);
  float3 h=normalize(v+l.direction);
  float spec=pow(saturate(dot(n,h)),lerp(44,170,ice));
  c+=direct*(.043+ice*.34)*spec;
  float spark=rand2(floor(q*550));
  c+=snow*direct*.38*smoothstep(.993,1,spark)*saturate(1-d/7)*saturate(dot(n,h));
  float3 air=float3(.405,.568,.737);
- float depth=1-exp(-d*(.000194+.000095*saturate(-v.y+.25)));
+ float depth=1-exp(-d*(.000164+.000090*saturate(-v.y+.25)));
  c=lerp(c,air,depth);
  float front=fb((p.xz+_WorldSpaceCameraPos.xz)*.014-float2(_Time.y*.23,0));
- float powder=1-exp(-min(d,210)*(.00145+.0059*_SnowLoad*front));
- c=lerp(c,float3(.55,.66,.78),powder);
+ float powder=1-exp(-min(d,210)*(.00135+.0048*_SnowLoad*front));
+ c=lerp(c,float3(.53,.648,.752),powder);
  // Gentle shoulder to keep sunlit ridges from clipping.
  c=min(c,.78)+.22*(1-exp(-max(0,c-.78)*4.545));
  return half4(sqrt(max(.0001,c)),1);}
@@ -131,6 +139,7 @@ SubShader {
  }
  UsePass "Universal Render Pipeline/Lit/ShadowCaster"
 }}
+
 
 
 

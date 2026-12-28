@@ -4,6 +4,7 @@ public partial class Pass {
  AudioSource ridgeWind;
  float driftDistance;
  void BeginSquall(){
+  PowderSetup();
   squall=new Material(Resources.Load<Shader>("Squall"));
   var geo=new Geo();var rng=new System.Random(47);
   for(int i=0;i<16500;i++){
@@ -18,7 +19,8 @@ public partial class Pass {
  }
  void Blow(float dt){
   float strength=.42f+.58f*gust;
-  driftDistance+=dt*(6.3f+strength*7.4f);
+  SurfaceMotion();
+  driftDistance+=dt*AirDirection.x*(6.3f+strength*7.4f);
   squall.SetFloat("_Travel",driftDistance);
   Shader.SetGlobalFloat("_SnowLoad",strength);
   spindrift.SetFloat("_Gust",strength);
@@ -26,3 +28,4 @@ public partial class Pass {
   ridgeWind.volume=(.13f+.17f*strength)*(.72f+.28f*quiet);
  }
 }
+

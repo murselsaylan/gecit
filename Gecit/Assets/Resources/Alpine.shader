@@ -2,53 +2,102 @@ Shader "Pass/Alpine" {
 Properties { _BaseColor("Color",Color)=(1,1,1,1) _Mode("Style",Float)=0 _Cull("Cull",Float)=0 }
 SubShader{
  Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque"}
+ HLSLINCLUDE
+ #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+ float4 _BaseColor,_Spine;float3 _Air,_Trailing;float _Mode,_SnowLoad;
+ float3 deform(float3 p,float2 uv){
+  float3 w=TransformObjectToWorld(p);
+  if(_Mode==3){
+   float t=_Time.y, phase=t*5.2-w.y*3.7+uv.y*9.1-uv.x*1.23;
+   float gust=.88+.18*sin(phase)+.09*sin(2.6*phase+uv.y*66);
+   float tip=uv.x*uv.x;
+   float3 bend=_Air*(.34*gust+.093*sin(phase*.6)) + _Trailing*(1+.23*sin(phase));
+   float volume=lerp(.4,1,smoothstep(0,1.2,_Spine.y+3.56-w.y));
+   w.xz+=bend.xz*tip*volume;
+   w.y+=tip*volume*(.32*dot(bend,bend)+.038*sin(phase+3*uv.y)*length(_Air));
+  }
+  return w;
+ }
+ ENDHLSL
  Pass{
  Cull Off
  HLSLPROGRAM
+ #pragma target 3.5
  #pragma vertex vert
  #pragma fragment frag
  #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
- #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
- float4 _BaseColor;
- float _Mode;
- struct O{float4 clip:SV_POSITION;float3 p:TEXCOORD0;float3 n:TEXCOORD1;float2 uv:TEXCOORD2;};
+ #pragma multi_compile_fragment _ _SHADOWS_SOFT
+ struct O{float4 clip:SV_POSITION;float3 p:TEXCOORD0;float3 n:TEXCOORD1;float2 uv:TEXCOORD2;float3 local:TEXCOORD3;};
  O vert(float3 p:POSITION,float3 n:NORMAL,float2 uv:TEXCOORD0){
- O o;o.p=TransformObjectToWorld(p);o.n=TransformObjectToWorldNormal(n);o.uv=uv;
- if(_Mode==3)o.p.x+=uv.x*uv.x*(.085+.06*sin(_Time.y*3+p.y*4+uv.y*27)+.055*sin(7*_Time.y+uv.y*63))*(uv.y<.08?-1:1);
+ O o;o.local=p;o.p=deform(p,uv);o.n=TransformObjectToWorldNormal(n);o.uv=uv;
  o.clip=TransformWorldToHClip(o.p);return o;}
- float hash(float2 p){float3 t=frac(p.xyx*.1031);t+=dot(t,t.yzx+33.33);return frac((t.x+t.y)*t.z);}
- float noise(float2 p){float2 i=floor(p),f=frac(p);f=f*f*(3-2*f);return lerp(lerp(hash(i),hash(i+float2(1,0)),f.x),lerp(hash(i+float2(0,1)),hash(i+1),f.x),f.y);}
  half4 frag(O i):SV_Target{
- float3 n=normalize(i.n),v=_WorldSpaceCameraPos-i.p;float d=length(v);v/=d;
- float3 col=_BaseColor.rgb;float2 q=i.p.xz+i.p.y*float2(.67,1.24);
- float3 haze=float3(.56,.718,.89);
- if(_Mode==4){
- float t=saturate(-v.y);float3 c=lerp(haze,float3(.034,.19,.43),pow(t,.45));
- float2 s=v.xz/(t+.04);float cloud=noise(s*4)*.6+noise(s*12)*.26+noise(s*33)*.14;
- return half4(lerp(c,1,smoothstep(.59,.86,cloud)*saturate(5*t)*.58),1);}
- float grain=noise(q*5)*.22+noise(q*.75)*.38+noise(q*.17)*.4;
- if(_Mode==1||_Mode==7){
- float snow=smoothstep(.32,.64,n.y+.48*(grain-.5));
- float rip=noise(q*float2(1,9)+grain*4);
- col=lerp(float3(.064,.072,.09)*(.4+grain),col*(.727+.164*grain+.082*rip+.026*hash(floor(q*220))),snow);
- n.xz+=(rip-.5)*.073;
- if(i.uv.x>.5)col*=float3(.54,.75,.94);}
- if(_Mode==2){
- float strata=noise(float2(q.x*.7,i.p.y*4+i.p.z*.92+grain*3));
- float fault=noise(q*14+strata)+.44*noise(q*41);
- float sediment=abs(frac(i.p.y*2.1+i.p.x*.45+grain*2.3+fault*.12)-.5);
- col=lerp(col*(.18+grain*grain*1.6+strata*.5)*(.46+.67*fault)*(.4+.6*smoothstep(0,.095,sediment)),float3(.82,.86,.9),smoothstep(.66,.98,n.y+grain*.25+.14*fault));}
+ float3 n=normalize(i.n),v=_WorldSpaceCameraPos-i.p;float d=max(.001,length(v));v/=d;
+ float3 col=_BaseColor.rgb;
  Light l=GetMainLight(TransformWorldToShadowCoord(i.p));
- float nd=saturate(dot(n,l.direction));float3 amb=float3(.286,.39,.54)*(.68+.32*n.y);
- if(_Mode==3){nd=.45+.49*abs(dot(n,l.direction));col*=.69+.22*i.uv.x+.19*i.uv.y;}
+ float3 L=l.direction;float visibility=l.shadowAttenuation;
+ float3 h=normalize(L+v);
+ float nd=saturate(dot(n,L));
+ float3 amb=float3(.286,.39,.54)*(.68+.32*n.y);
  if(_Mode==6)col*=lerp(float3(1,1,1),float3(.21,.04,.04),i.uv.x);
- float3 c=col*(amb+l.color*nd*l.shadowAttenuation*.79);
- if(_Mode==5||i.uv.x>.5&&_Mode==1)c+=pow(saturate(dot(normalize(l.direction+v),n)),75)*.65;
- return half4(lerp(c,haze,1-exp(-d*.00047)),1);}
+ float3 c=col*(amb+l.color*nd*visibility*.79);
+ if(_Mode==5)c+=pow(saturate(dot(h,n)),75)*.5;
+ if(_Spine.w>.5){
+  float height=i.p.y-_Spine.y;
+  float occlusion=lerp(.55,1,smoothstep(-.1,.84,height));
+  float3 bounce=float3(.146,.209,.308)*(.95+.11*n.y);
+  float3 key=float3(1,.902,.757)*visibility;
+  float3 lit=col*col*(bounce+key*nd*.91);
+  if(_Mode==3){
+   float3 radial=normalize(float3(i.p.x-_Spine.x,.085,i.p.z-_Spine.z));
+   float3 facing=n*(dot(n,v)<0?-1:1);
+   float3 tuft=normalize(facing*.36+radial*.64);
+   float wrap=saturate((dot(tuft,L)+.39)/1.39);
+   float back=pow(saturate(dot(-v,L)),4);
+   float edge=pow(1-abs(dot(tuft,v)),3);
+   float sheen=pow(saturate(1-abs(dot(normalize(float3(.11*_Air.x,-1,.05)),h))),7);
+   float fibers=(.62+.38*i.uv.y)*lerp(.61,1.09,sqrt(i.uv.x));
+   float streak=sin(i.uv.y*675+12*i.uv.x+1.2*sin(i.uv.x*9+i.uv.y*122));
+   fibers*=.96+.055*streak;
+   lit=col*col*fibers*(bounce+key*(wrap*.92+.27*back+.086*sheen));
+   lit+=float3(.094,.128,.16)*edge*(.27+.69*visibility);
+  }
+  if(_Mode==6){
+   float groove=sin(i.local.x*730+i.local.y*20+sin(i.local.z*65)*2)*.034+sin(i.local.x*460+i.local.y*12)*.039;
+   lit*=.90+groove*saturate(1-d*.12);
+   lit+=.08*pow(saturate(dot(n,h)),23)*visibility;
+  }
+  if(_Mode==0&&col.r>.65){
+   float fleck=sin(i.local.x*620+sin(52*i.local.y)+sin(112*i.local.z))*.062;
+   lit*=.87+fleck*saturate(1-d*.1);
+  }
+  if(_Mode==5){
+   float fresnel=pow(1-saturate(dot(n,v)),4);
+   lit+=float3(.38,.51,.63)*(.36*fresnel+.24*pow(saturate(reflect(-v,n).y),7))+pow(saturate(dot(n,h)),130)*.75;
+  }
+  lit*=occlusion;
+  float haze=1-exp(-d*(.00085+.0017*_SnowLoad));
+  lit=lerp(lit,float3(.536,.65,.753),haze);
+  c=sqrt(min(.79,lit)+.21*(1-exp(-max(0,lit-.79)*4.76)));
+ }
+ return half4(c,1);}
  ENDHLSL
  }
- UsePass "Universal Render Pipeline/Lit/ShadowCaster"
+ Pass{
+ Name "ShadowCaster"
+ Tags{"LightMode"="ShadowCaster"}
+ Cull Off ZWrite On ColorMask 0
+ HLSLPROGRAM
+ #pragma vertex cast
+ #pragma fragment depthOnly
+ float3 _LightDirection;
+ float4 cast(float3 p:POSITION,float3 n:NORMAL,float2 uv:TEXCOORD0):SV_POSITION{
+  float3 w=deform(p,uv);
+  float3 normal=TransformObjectToWorldNormal(n);
+  return TransformWorldToHClip(ApplyShadowBias(w,normal,_LightDirection));
+ }
+ half4 depthOnly():SV_Target{return 0;}
+ ENDHLSL
+ }
 }}
-
-
 

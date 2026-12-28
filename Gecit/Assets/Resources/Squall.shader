@@ -24,9 +24,9 @@ Shader "Gecit/Squall" {
  float3 drift=normalize(float3(1,-.14-.14*s+.085*cos(swirl),.1));
  float3 wide=normalize(cross(drift,rel)+.000001);
  float scale=lerp(.44,1.1,s);
- float3 p=_WorldSpaceCameraPos+rel+scale*(drift*uv.x*lerp(.095,4.6,wisp)+wide*uv.y*lerp(.012,1.52,wisp));
+ float3 p=_WorldSpaceCameraPos+rel+scale*(drift*uv.x*lerp(.031+.045*s,4.6,wisp)+wide*uv.y*lerp(.007+.006*s,1.52,wisp));
  o.p=TransformWorldToHClip(p);o.uv=uv;
- o.alpha=lerp(.67,.10,wisp)*_SnowLoad*smoothstep(.6,2.9,d)*(1-smoothstep(12,21,d))*(1-smoothstep(5.8,7.45,abs(rel.y)));
+ o.alpha=lerp(.72,.093,wisp)*_SnowLoad*smoothstep(.6,2.9,d)*(1-smoothstep(12,21,d))*(1-smoothstep(5.8,7.45,abs(rel.y)));
  return o;
  }
  half4 frag(O i):SV_Target{
@@ -37,3 +37,4 @@ Shader "Gecit/Squall" {
  }
  }
 }
+

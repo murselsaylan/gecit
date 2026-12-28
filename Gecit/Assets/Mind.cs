@@ -69,7 +69,7 @@ public partial class Pass{
  if(b.timer-dt<.61f&&b.timer>=.61f)Voice(14,r.position,.35f,.57f,0,false);
  if(b.timer-dt<1.34f&&b.timer>=1.34f)Voice(13,r.position,.24f,.63f,0,false);
  if(b.los)b.goal=pos;else {Outcome(b,3);continue;}
- if(d<2.85f||b.timer>3&&d<4){
+ if((r.position-pos).sqrMagnitude-Pow(r.position.y-pos.y,2)<Pow(Halt+.075f,2)||b.timer>3&&d<4){
  bool front=Vector3.Dot(cam.transform.forward,(b.face.position-cam.transform.position).normalized)>.55f;
  if(b.warnings>=2&&front&&b.los){
  if(b.alarm<4){Play(5,b.face.position,.8f);Say("Keskin çift çağrı • Dur ve bakışını yana kaydır",4);b.alarm=4;}
@@ -82,12 +82,11 @@ public partial class Pass{
  if(b.state==6&&clock>b.rest){b.state=0;b.goal=b.home;b.seen=0;}
  if(b.state==6)b.goal=b.home;
  if(b.state==6||b.state==4){
- float pace=b.state==4?RushRate(b.timer,d):2.1f;
+ float pace=b.state==4?RushRate(b.timer,Vector2.Distance(new Vector2(pos.x,pos.z),new Vector2(r.position.x,r.position.z))):2.1f;
  var dest=b.state==6?b.home:b.goal;
  var v=dest-r.position;v.y=0;
- if(v.magnitude>(b.state==4?2.55f:b.state==6?.2f:4)){
- var p=r.position+v.normalized*Min(pace*dt,v.magnitude-(b.state==4?2.55f:0));if(b.state==4&&Physics.Linecast(r.position+Vector3.up,p+Vector3.up)){Outcome(b,3);continue;}r.position=P(p.x,p.z);float prev=b.step;if(b.state==6)b.step+=dt*pace*3;
- if(Floor(prev/PI)!=Floor(b.step/PI)&&d<25)Play(1,r.position,.65f);}}
+ if(v.magnitude>(b.state==4?Halt:b.state==6?.2f:4)){
+ var p=r.position+v.normalized*Min(pace*dt,v.magnitude-(b.state==4?Halt:0));if(b.state==4&&Physics.Linecast(r.position+Vector3.up,p+Vector3.up)){Outcome(b,3);continue;}r.position=P(p.x,p.z);}}
  Locomotion(b,dt,d);
  }
  quiet=MoveTowards(quiet,closest,dt*.57f);stress=Clamp01(stress+dt*(quiet<.68f?.041f:-.007f));
@@ -105,6 +104,7 @@ public partial class Pass{
  foreach(var b in birds){ResetLedge(b);b.root.position=b.home;b.state=0;b.goal=b.home;b.los=b.heard=false;b.rest=clock+18;b.alarm=b.heat=b.seen=0;b.warnings=0;}
  Say(end==4?"Bilincin geri geldi":"Son güvenli noktadasın");}
 }
+
 
 
 

@@ -6,6 +6,7 @@ PASS memory
 PASS escape
 PASS outcomes
 PASS reset
+PASS head vertical delta 0,181777 wind response 0,895308
 PASS fixed pause and second rush
 PASS surface textures and sky
 PASS environment shaders and contact field
@@ -16,6 +17,8 @@ PASS scanned cliffs and alpine elevation
 PASS spatial fracture breath and reverse wind
 PASS permanent squall and wind
 PASS interrupted approach
+PASS impact snow and stride contacts
+PASS wind shelter behind stone
 PASS phantom steps separate from encounters
 PASS covered flank (8.15, 3.59, 51.90) edge (5.97, 3.82, 51.90)
 PASS covered flank (-61.42, 52.00, 355.90) edge (-59.24, 52.48, 355.90)

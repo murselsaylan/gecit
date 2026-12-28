@@ -11,6 +11,9 @@ public partial class Pass{
  Verify(sounds.Length==15&&sounds[9].samples>0&&sounds[10].samples>0&&sounds[11].samples>0,"spatial fracture breath and reverse wind");
  Blow(.016f);Verify(squall.shader.isSupported&&ridgeWind.volume>.08f&&Shader.GetGlobalFloat("_SnowLoad")>.41f,"permanent squall and wind");
  Verify(RushRate(.35f,22)==0&&RushRate(1.14f,16)==0&&RushRate(1.5f,16)>26,"interrupted approach");
+ Verify(strikes>0&&powder.shader.isSupported,"impact snow and stride contacts");
+ var wall=ledges[birds[0]].stone;
+ Verify(Exposure(P(wall.x+5,wall.z),Vector3.right)<Exposure(P(0,0),Vector3.right),"wind shelter behind stone");
  var before=shared;int outcome=end;Trace(pos+Vector3.forward*9,Vector3.back);Uncanny(.05f);
  Verify(traceIndex==1&&before==shared&&outcome==end,"phantom steps separate from encounters");
  foreach(var bird in birds){var l=ledges[bird];Verify(Dist(bird.home.x,bird.home.z)>5&&Dist(l.edge.x,l.edge.z)>4.5f&&Physics.Linecast(l.eye,l.hidden+Vector3.up*2.55f)&&Visible(l.eye,l.edge+Vector3.up*2.55f),"covered flank "+bird.home+" edge "+l.edge);}
@@ -38,6 +41,7 @@ public partial class Pass{
  Verify(!Visible(P(0,0,1.51f),birds[0].home+Vector3.up*2.55f),"initial concealment");
  }
 }
+
 
 
 
