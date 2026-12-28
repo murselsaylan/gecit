@@ -145,7 +145,8 @@ public partial class Pass {
         float open=Deep(pos)?.71f:1;
         wind.volume=(.11f+windLevel*(.14f+.23f*gust))*open;
         wind.pitch=.86f+.21f*gust;
-        if(!survey&&quiet>.8f&&clock>nextFracture){
+        float dip=WindDip();wind.volume*=1-.78f*dip;ridgeWind.volume*=1-.81f*dip;
+        if(CanUnsettle()&&quiet>.8f&&clock>nextFracture){incidentUntil=clock+5;
             float dir=Sin(clock*27)>0?1:-1;
             var source=pos+V(dir*38,-5,24*Sin(clock));
             Play(8,source,Ice(pos)?.73f:.44f);
@@ -153,8 +154,8 @@ public partial class Pass {
         }
         // A delayed footfall after stopping never enters sensing or memory.
         if(speed>.33f)lastStride=clock;
-        if(!survey&&clock>nextStep&&priorSpeed>.33f&&speed<=.33f&&stress>.18f&&quiet>.65f){
-            loneStep=lastStride+.69f;nextStep=clock+39;
+        if(CanUnsettle()&&clock>nextStep&&priorSpeed>.33f&&speed<=.33f&&stress>.18f&&quiet>.65f){
+            loneStep=lastStride+incidents.Next(46,120)*.01f;nextStep=clock+39;incidentUntil=clock+5;
         }
         priorSpeed=speed;
         if(loneStep>0&&clock>loneStep){
@@ -165,12 +166,9 @@ public partial class Pass {
         drone.pitch=.93f+.07f*windLevel;
         lungs.pitch=1+.44f*stress+.66f*(1-stamina);
         lungs.volume=.04f+.21f*stress+.14f*(1-stamina)+.12f*(1-windLevel);
-        if(stress>.53f&&clock>nextWhisper){
-            nextWhisper=clock+16;
+        if(CanUnsettle()&&stress>.53f&&clock>nextWhisper){incidentUntil=clock+7;
+            nextWhisper=clock+incidents.Next(24,49);
             Play(3,pos+V(17*Sin(clock),4,-17*Cos(clock)),.34f);
         }
     }
 }
-
-
-

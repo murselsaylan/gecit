@@ -25,6 +25,8 @@ public partial class Pass{
  for(int j=0;j<70;j++)Locomotion(b,.025f,5);
  cam.transform.LookAt(b.face);yield return Capture("Listen");b.tilt=0;
  b.root.position=p;b.state=0;
+ yield return EncounterReel(b);
+ b.root.position=p;b.state=0;
  pos=P(PathX(416,true),416);yaw=lag=-24;pitch=11;tool=6;Use();View(.1f);yield return Capture("Rope");
  rope=up=false;pos=P(0,0);tool=1;yaw=lag=0;pitch=-7;View(.1f);
  staging=false;
@@ -42,7 +44,7 @@ public partial class Pass{
  var observer=birds[1];day=5;observer.root.position=P(4,75);var peer=Brain(observer);
  shared.noise=P(1,42);shared.heard=clock;shared.seen=clock-2;speed=0;
  cam.transform.rotation=Quaternion.Euler(0,180,0);Hunt(observer,60,.05f,true);verify(peer.mode==Intent.Coordinate&&peer.last==shared.noise,"shared acoustic position");
- observer.root.position=observer.home;day=1;
+ observer.root.position=observer.home;day=1;UneaseTests(verify);
  fragment=new float[24000];
  for(int i=0;i<fragment.Length;i++)fragment[i]=.001f*Sin(i*.13f);
  Replay(16000,1);verify(voiceMimicking&&echoSource.clip.samples==32000&&gate>clock&&fragment[22]==0,"synthetic RAM mimic and loop gate");

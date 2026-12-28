@@ -6,8 +6,13 @@ PASS memory
 PASS escape
 PASS outcomes
 PASS reset
-PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 75,0 allocated MiB 239 reserved MiB 334
-PASS head vertical delta 0,1810546 wind response 0,8946092
+SHOT 0 Approach 9,100017 (2.48, 1.26, 29.67)
+SHOT 1 Inspect 11,70003 (0.54, 0.62, 19.03)
+SHOT 2 FakeAttack 13,70003 (0.54, 0.62, 19.03)
+SHOT 3 Retreat 17,15002 (4.93, 1.16, 23.22)
+PASS live approach inspection feint withdrawal 4
+PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 71,1 allocated MiB 239 reserved MiB 334
+PASS head vertical delta 0,1810827 wind response 0,8990592
 PASS fixed pause and second rush
 PASS surface textures and sky
 PASS environment shaders and contact field
@@ -63,8 +68,15 @@ PASS checkpoint 7
 PASS checkpoint 8
 PASS checkpoint 9
 PASS checkpoint 10
-PASS continuous first meeting, result 3 at (0.58, 0.63, 19.03) Retreat
+PASS continuous first meeting, result 3 at (0.54, 0.62, 19.03) Retreat
 PASS shared acoustic position
+PASS director avoids previous two events
+PASS wind falls gradually
+PASS wind returns
+PASS lost trail stays cold
+PASS stalker freezes in peripheral gaze
+PASS stalker closes behind back
+PASS variable feint timing
 PASS synthetic RAM mimic and loop gate
 PASS purge on pause
 PASS tool 1

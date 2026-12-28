@@ -96,6 +96,7 @@ public partial class Pass{
  speed=Vector2.Distance(new Vector2(p.x,p.z),new Vector2(pos.x,pos.z))/dt;
  pos=p;float prev=stride;stride+=speed*dt*(running?(deep?3.18f:2.81f):(deep?5:4.3f));slant=Lerp(slant,slope,dt*4);
  if(!test&&Floor(prev/PI)!=Floor(stride/PI)){
+ recentFoot=PI/Max(.1f,speed*(running?(deep?3.18f:2.81f):(deep?5:4.3f)));
  Play(1,pos,(running?.67f:.34f)*(ducked?.33f:1));var a=marks[foot++%marks.Length];var q=pos+Quaternion.Euler(0,yaw,0)*Vector3.right*(foot%2==0?.113f:-.113f);
  a.position=P(q.x,q.z,.009f);a.eulerAngles=V(slope*-46,yaw,0);}
  if((Abs(pos.z-180)<2||Abs(pos.z-618)<2||Abs(pos.z-855)<2||Abs(pos.z-990)<2)&&quiet>.85f)safe=P(PathX(pos.z,pos.x<0),pos.z);

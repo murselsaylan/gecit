@@ -1,8 +1,14 @@
 # GEÇİT • On günlük Windows geliştirme sürümü
 
-[Gecit-Windows.zip](Gecit-Windows.zip) arşivini tamamen çıkar ve **Siper/Gecit.exe** dosyasını aç. Windows ve Zirve eski sürümlerdir. İlk yüklemede arazi, tüyler, kar, harita ve sesler oluşturulur.
+[Gecit-Windows.zip](Gecit-Windows.zip) arşivini tamamen çıkar ve **Yanki/Gecit.exe** dosyasını aç. Windows, Siper ve Zirve eski sürümlerdir. İlk yüklemede arazi, tüyler, kar, harita ve sesler oluşturulur.
 
 [16 oyun içi görüntü](Galeri.html) · [Sessiz hareket örneği](Kosu.mp4) · [Test dökümü](TESTLER.txt) · [Kaynaklar ve lisanslar](KAYNAKLAR.md)
+
+## Takip ve ortam güncellemesi
+
+Yaratığı kısa süre göz ucunda tutmak yaklaşmasını kesebilir. Uzun süre doğrudan bakmak riski artırır. Görüş hattını bir kaya arkasında kesip çömelerek uzaklaşırsan varlık son bildiği yeri araştırır. İz soğuduğunda yeniden hareket etmesi için yeni bir ipucu gerekir. İlk yakın karşılaşma korunur.
+
+Rüzgâr bazen yakında bir tehdit yokken de hafifler. Arkadan gelen ikinci adım dizisi yürüyüş temposunu izler. Sesi aramak için döndüğünde kaynak seninle dönmez. Bunlar çevresel olaylardır ve yapay zekâya konum bildirmez.
 
 ## Oynanış
 
@@ -42,8 +48,12 @@ F8 tanılama ekranını açar. F1–F5 sonuçları doğrudan çağırır. Normal
 
 Günler tek geçitte hedeflere bağlı kısa aşamalardır. Gün testi hedef koşullarını sahneleyerek kayıt/yükleme yapar. İki rota hareket testi tehditleri içermez. Yaklaşma klibi animasyon kontrolüdür. Fiziksel mikrofon, işletim sistemi izin penceresi, gerçekten konuşan oyuncunun kendi sesini tanıması, on günün kesintisiz insan oynanışı ve farklı donanımlar ayrıca denenmelidir. İp mesafe kısıtı kullanır. Kar izleri görsel etkilerdir. Hacimsel bulut, arazi akışı, sinematik yüz animasyonu ve tam fiziksel uçak parçalanması tamamlanmadı.
 
-## Son ölçüm
+## Önceki sürümün ölçümü
 
 Son çalıştırmada 76 PASS satırı kaydedildi. Bu sayıya performans örneği ve ayrı ayrı denenen sentetik ses düzeyleri de dahildir. İlk karşılaşma yürüyüş simülasyonunda öldürmeden geri çekilme ile sonuçlandı. Ortak ses konumu ve son duyulan noktayı arama testleri geçti. Rota testleri 712,25 ve 784,5 saniye simüle etti.
 
 RTX 3050 Laptop, Direct3D 11, pencere modunda 1920 × 1080. Başlangıçtaki 120 karelik örnekte 75 FPS sınırında ortalama 75,0 FPS ölçüldü. Unity 239 MiB ayrılmış ve 334 MiB rezerve edilmiş bellek bildirdi. Bunlar toplam süreç belleğini veya ekran kartı belleğini göstermez. RTX 3060 ve bütün oyun boyunca kare süreleri ölçülmedi.
+
+## Takip testi
+
+Yapay zekâya yürüyüp durma girdisi verildi. Yaratığın konumunu ve davranış geçişlerini av sistemi belirledi. Ölçülen süreler simülasyon zamanıdır. [Yaklaşma 9,1 sn](Hunt0.png) · [İnceleme 11,7 sn](Hunt1.png) · [Hamle 13,7 sn](Hunt2.png) · [Geri çekilme 17,15 sn](Hunt3.png). Bu tek örnek bir insan oyuncunun korku düzeyini ölçmez. Son testin çıktısı TESTLER.txt içindedir.
