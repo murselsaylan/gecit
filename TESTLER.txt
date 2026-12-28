@@ -6,13 +6,13 @@ PASS memory
 PASS escape
 PASS outcomes
 PASS reset
-SHOT 0 Approach 9,100017 (2.48, 1.26, 29.67)
-SHOT 1 Inspect 11,70003 (0.54, 0.62, 19.03)
-SHOT 2 FakeAttack 13,70003 (0.54, 0.62, 19.03)
-SHOT 3 Retreat 17,15002 (4.93, 1.16, 23.22)
-PASS live approach inspection feint withdrawal 4
-PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 71,1 allocated MiB 239 reserved MiB 334
-PASS head vertical delta 0,1810827 wind response 0,8990592
+SHOT 0 Observe 4,449999 (5.99, 3.81, 51.90)
+SHOT 1 Observe 7,600011 (-8.00, 3.80, 53.08)
+SHOT 2 Observe 8,850016 (-8.00, 3.80, 53.08)
+SHOT 3 Retreat 17,05003 (-17.34, 0.33, 57.92)
+PASS walking past observer m 26,02169 off trail m 5,99 switched True
+PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 74,9 allocated MiB 239 reserved MiB 334
+PASS head vertical delta 0,1813116 wind response 0,8931178
 PASS fixed pause and second rush
 PASS surface textures and sky
 PASS environment shaders and contact field
@@ -57,7 +57,7 @@ PASS scream warning
 PASS fixed last sound
 PASS search stale source
 PASS safe inspect to retreat
-PASS hunt resumes
+PASS withdrawal yields to distant watch
 PASS checkpoint 1
 PASS checkpoint 2
 PASS checkpoint 3
@@ -68,7 +68,7 @@ PASS checkpoint 7
 PASS checkpoint 8
 PASS checkpoint 9
 PASS checkpoint 10
-PASS continuous first meeting, result 3 at (0.54, 0.62, 19.03) Retreat
+PASS quiet first watch minimum m 36,35292
 PASS shared acoustic position
 PASS director avoids previous two events
 PASS wind falls gradually
@@ -77,6 +77,12 @@ PASS lost trail stays cold
 PASS stalker freezes in peripheral gaze
 PASS stalker closes behind back
 PASS variable feint timing
+PASS simultaneous rush spacing m 6,1
+PASS swept crossing rejected
+PASS only one close encounter
+PASS recovery after close
+PASS first day protected
+PASS unseen reply leaves tracks without alerting predators
 PASS synthetic RAM mimic and loop gate
 PASS purge on pause
 PASS tool 1

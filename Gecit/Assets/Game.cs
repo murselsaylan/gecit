@@ -88,16 +88,17 @@ public partial class Pass{
  float rate=(1-wake*.18f)*(running?cfg.run:cfg.walk)*(ducked?.47f:1)*(hurt?.56f:1)*(deep?.91f:1)*(rope?.83f:1)*Clamp(1-slope*.87f,.42f,1.17f)*(.83f+.17f*stamina);
  vel=Vector3.MoveTowards(vel,dir*rate,dt*(Ice(pos)&&!rope?2.6f:running?8.7f:12.8f));
  var p=pos+vel*dt;
- if(!test&&(!collected&&p.z>5||!learned&&p.z>74)){p.z=pos.z;if(notice<=0)Say(Goal());}
+ if(!test&&!collected&&p.z>5){p.z=pos.z;if(notice<=0)Say(Goal());}
  if(!Clear(p)){p.x=pos.x;if(!Clear(p)){p.x=pos.x+vel.x*dt;p.z=pos.z;if(!Clear(p))p=pos;}}
  if(rope&&(p-anchor).sqrMagnitude>900&&(p-anchor).sqrMagnitude>(pos-anchor).sqrMagnitude)p=pos;
  float y=H(p.x,p.z);if(y>pos.y+.42f&&!rope){p=pos;y=pos.y;}
  if(y<pos.y-.14f&&!rope){fall+=dt*10;p.y=Max(y,pos.y-fall*dt);}else{if(fall>5){hurt=true;Say("Bileğin incindi • 5");}fall=0;p.y=y;}
+ if(!test&&!Unoccupied(null,pos,p,2.65f))p=pos;
  speed=Vector2.Distance(new Vector2(p.x,p.z),new Vector2(pos.x,pos.z))/dt;
  pos=p;float prev=stride;stride+=speed*dt*(running?(deep?3.18f:2.81f):(deep?5:4.3f));slant=Lerp(slant,slope,dt*4);
  if(!test&&Floor(prev/PI)!=Floor(stride/PI)){
  recentFoot=PI/Max(.1f,speed*(running?(deep?3.18f:2.81f):(deep?5:4.3f)));
- Play(1,pos,(running?.67f:.34f)*(ducked?.33f:1));var a=marks[foot++%marks.Length];var q=pos+Quaternion.Euler(0,yaw,0)*Vector3.right*(foot%2==0?.113f:-.113f);
+ ReplyStep();Play(1,pos,(running?.67f:.34f)*(ducked?.33f:1));var a=marks[foot++%marks.Length];var q=pos+Quaternion.Euler(0,yaw,0)*Vector3.right*(foot%2==0?.113f:-.113f);
  a.position=P(q.x,q.z,.009f);a.eulerAngles=V(slope*-46,yaw,0);}
  if((Abs(pos.z-180)<2||Abs(pos.z-618)<2||Abs(pos.z-855)<2||Abs(pos.z-990)<2)&&quiet>.85f)safe=P(PathX(pos.z,pos.x<0),pos.z);
  }

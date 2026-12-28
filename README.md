@@ -1,19 +1,19 @@
 # GEÇİT • On günlük Windows geliştirme sürümü
 
-[Gecit-Windows.zip](Gecit-Windows.zip) arşivini tamamen çıkar ve **Yanki/Gecit.exe** dosyasını aç. Windows, Siper ve Zirve eski sürümlerdir. İlk yüklemede arazi, tüyler, kar, harita ve sesler oluşturulur.
+[Gecit-Windows.zip](Gecit-Windows.zip) arşivini tamamen çıkar ve **Iz/Gecit.exe** dosyasını aç. Windows, Siper, Yanki ve Zirve eski sürümlerdir. İlk yüklemede arazi, tüyler, kar, harita ve sesler oluşturulur.
 
 [16 oyun içi görüntü](Galeri.html) · [Sessiz hareket örneği](Kosu.mp4) · [Test dökümü](TESTLER.txt) · [Kaynaklar ve lisanslar](KAYNAKLAR.md)
 
 ## Takip ve ortam güncellemesi
 
-Yaratığı kısa süre göz ucunda tutmak yaklaşmasını kesebilir. Uzun süre doğrudan bakmak riski artırır. Görüş hattını bir kaya arkasında kesip çömelerek uzaklaşırsan varlık son bildiği yeri araştırır. İz soğuduğunda yeniden hareket etmesi için yeni bir ipucu gerekir. İlk yakın karşılaşma korunur.
+Yaratığı kısa süre göz ucunda tutmak yaklaşmasını kesebilir. Uzun süre doğrudan bakmak riski artırır. Görüş hattını bir kaya arkasında kesip çömelerek uzaklaşırsan varlık son bildiği yeri araştırır. İz soğuduğunda yeniden hareket etmesi için yeni bir ipucu gerekir. İlk iki günde zorunlu yüz yüze temas yok. Önceki sürümün kayıt dosyası yüklenebilir.
 
 Rüzgâr bazen yakında bir tehdit yokken de hafifler. Arkadan gelen ikinci adım dizisi yürüyüş temposunu izler. Sesi aramak için döndüğünde kaynak seninle dönmez. Bunlar çevresel olaylardır ve yapay zekâya konum bildirmez.
 
 ## Oynanış
 
 - Uçuş 72 saniye sürer. Fareyle bak. Geçmek için boşluk tuşunu bir saniye basılı tut.
-- Karda uyandığında turuncu çantanın yanında E'ye bas. J ile günün hedefini ve kuzey yönünde kalan mesafeyi gör. İlk karşılaşmada durup bakışını yana kaydır. Çığlık gibi güçlü bir ses çıkardıysan sesin çıktığı yerden sessizce ayrıl.
+- Karda uyandığında turuncu çantanın yanında E'ye bas. J ile günün hedefini ve kuzey yönünde kalan mesafeyi gör. İlk gün kuzeye devam etmen yeterli. Çığlık gibi güçlü bir ses çıkardıysan sesin çıktığı yerden sessizce ayrıl.
 - WASD ile hareket et. Shift koşar, Ctrl çömelir. Dinlenmek için dur. Buzda kayma ve yokuşta yorgunluk artar.
 - 1 dürbün, 2 pusula, 3 harita, 4 telsiz, 5 ilk yardım, 6 ip. Sağ tuş kaldırır veya indirir. Sol tuş veya E kullanır. Tekerlek dürbün büyütmesini değiştirir. Batı yamacında kayaya yaklaşıp 6 ve E ile ip bağla. Tekrar E ile çöz.
 - Her yeni gün aynı gündüz ışığında başlar. Çantayı aldığında ve gün değiştiğinde otomatik kayıt yapılır. Esc menüsünde elle kaydedebilirsin. Yeniden açarken kaydı yükleyebilir veya yeni bir sefer seçebilirsin. Yeni seferde çantayı almak önceki kayıt noktasının üzerine yazar.
@@ -54,6 +54,6 @@ Son çalıştırmada 76 PASS satırı kaydedildi. Bu sayıya performans örneği
 
 RTX 3050 Laptop, Direct3D 11, pencere modunda 1920 × 1080. Başlangıçtaki 120 karelik örnekte 75 FPS sınırında ortalama 75,0 FPS ölçüldü. Unity 239 MiB ayrılmış ve 334 MiB rezerve edilmiş bellek bildirdi. Bunlar toplam süreç belleğini veya ekran kartı belleğini göstermez. RTX 3060 ve bütün oyun boyunca kare süreleri ölçülmedi.
 
-## Takip testi
+## Mesafe ve görüş testi
 
-Yapay zekâya yürüyüp durma girdisi verildi. Yaratığın konumunu ve davranış geçişlerini av sistemi belirledi. Ölçülen süreler simülasyon zamanıdır. [Yaklaşma 9,1 sn](Hunt0.png) · [İnceleme 11,7 sn](Hunt1.png) · [Hamle 13,7 sn](Hunt2.png) · [Geri çekilme 17,15 sn](Hunt3.png). Bu tek örnek bir insan oyuncunun korku düzeyini ölçmez. Son testin çıktısı TESTLER.txt içindedir.
+İlk geçişte yapay zekâ, yürüyen ve çevresine bakan oyuncu simülasyonuna tepki verir. Önceki yakın planlar ve koşu klibi animasyon örnekleridir. Yeni sürümde ilk günün akışını temsil etmezler. Test dökümündeki mesafeler yatay düzlemde gövde merkezleri arasındadır. İki varlık aynı hedefe saniyede 26 metre hızla yönlendirilerek çakışma ve yol kesişimi sınanır. Tek test her arazi birleşimini kapsamaz.

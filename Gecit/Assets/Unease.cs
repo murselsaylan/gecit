@@ -49,13 +49,13 @@ public partial class Pass{
  learned=true;h.Set(Intent.Ignore,saved);h.heard=h.seen=clock-18;b.los=false;
  h.age=12;Hunt(b,19,.04f,false);
  verify(b.state==0&&h.mode==Intent.Ignore,"lost trail stays cold");
- b.root.position=P(0,32);pos=P(0,16);yaw=lag=pitch=0;View(.05f);
+ h.departed=false;b.root.position=P(0,42);pos=P(0,2);yaw=lag=pitch=0;View(.05f);
  h.Set(Intent.Stalk,pos);b.los=true;h.seen=clock;h.anger=0;
- Locomotion(b,.05f,16);cam.transform.LookAt(b.face);var from=b.root.position;Hunt(b,16,.05f,false);
+ Locomotion(b,.05f,16);cam.transform.LookAt(b.face);var from=b.root.position;Hunt(b,40,.05f,false);
  verify(b.root.position==from,"stalker freezes in peripheral gaze");
- cam.transform.rotation=Quaternion.Euler(0,180,0);Hunt(b,16,.05f,false);
+ cam.transform.rotation=Quaternion.Euler(0,180,0);Hunt(b,40,.05f,false);
  verify((b.root.position-from).magnitude>.15f,"stalker closes behind back");
  h.Set(Intent.Inspect,pos);float delay=h.hesitate;h.Set(Intent.Retreat,saved);h.Set(Intent.Inspect,pos);
  verify(Abs(delay-h.hesitate)>.4f,"variable feint timing");
- b.root.position=saved;}
+ b.root.position=saved;SpacingTests(verify);}
 }

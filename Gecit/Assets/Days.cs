@@ -40,14 +40,14 @@ public partial class Pass{
  if(speed<.1f&&ptt<=0&&micLevel<2)taskTime+=dt;else taskTime=0;
  if(!objective){
  objective=day switch{
- 1=>learned,2=>pos.z>=117&&ducked&&speed>.25f,3=>ptt>0,4=>taskTime>=3,
+ 1=>collected,2=>pos.z>=117&&ducked&&speed>.25f,3=>ptt>0,4=>taskTime>=3,
  5=>zoomed&&Abs(DeltaAngle(initialYaw,yaw))>12,
  6=>pos.z>=585&&!running,7=>up&&tool==3,8=>arch,9=>pos.z>=905&&taskTime>=4,_=>true};
  if(!zoomed)initialYaw=yaw;
  if(objective&&day!=10)Say(Goal(),4);}
  if(!objective||pos.z<rules.north[day-1])return;
  if(day==10){done=true;SaveDay();Lock();return;}
- day++;taskTime=0;jump=2;objective=false;stamina=1;stress*=.54f;up=false;
+ learned=true;day++;taskTime=0;jump=2;objective=false;stamina=1;stress*=.54f;up=false;
  nextIncident=clock+(day==9?56:day==4?3:9);lastEvent=-1;
  if(SaveDay())Say(Goal(),8);}
  void PressureAudio(){

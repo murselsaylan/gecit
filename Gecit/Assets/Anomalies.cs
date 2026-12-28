@@ -23,7 +23,7 @@ public partial class Pass{
   float reverse=Clamp01(reverseUntil-clock);
   windTime+=dt*(1-1.95f*reverse);
   spindrift.SetFloat("_DriftTime",windTime);
-  EchoTick();if(clock<nextIncident||!CanUnsettle())return;
+  AnswerTick();EchoTick();if(clock<nextIncident||!CanUnsettle())return;
 
   int id=SelectEvent();previousEvent=lastEvent;incidentUntil=clock+9;
   lastEvent=id;nextIncident=clock+incidents.Next(17,35)/rules.pressure[day-1]+Psyche*1.6f;

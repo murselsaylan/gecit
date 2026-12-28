@@ -36,11 +36,11 @@ public partial class Pass{
  var b=birds[0];hunters.Clear();shared=new Memory();fade=0;end=0;learned=false;day=1;collected=true;
  speed=0;pos=P(0,0);yaw=lag=0;pitch=-6;ptt=0;running=ducked=up=false;voicePeak=0;
  b.root.position=b.home;b.state=0;b.rest=0;b.warnings=0;ResetLedge(b);
- for(int i=0;i<820&&!learned&&fade==0;i++){
+ float nearest=999;for(int i=0;i<820&&fade==0;i++){
  clock+=.05f;
- speed=pos.z<16?1.68f:0;pos=P(0,pos.z+.05f*speed);
+ speed=pos.z<16?1.68f:0;nearest=Min(nearest,GroundRange(pos,b.root.position));pos=P(0,pos.z+.05f*speed);
  View(.05f);Hunt(b,Vector3.Distance(pos,b.root.position),.05f,i%2==0);}
- verify(learned&&fade<=0&&end!=4&&end!=5,"continuous first meeting, result "+end+" at "+b.root.position+" "+Brain(b).mode);
+ verify(nearest>29&&end==0&&Brain(b).meetings==0,"quiet first watch minimum m "+nearest);
  var observer=birds[1];day=5;observer.root.position=P(4,75);var peer=Brain(observer);
  shared.noise=P(1,42);shared.heard=clock;shared.seen=clock-2;speed=0;
  cam.transform.rotation=Quaternion.Euler(0,180,0);Hunt(observer,60,.05f,true);verify(peer.mode==Intent.Coordinate&&peer.last==shared.noise,"shared acoustic position");
@@ -60,16 +60,16 @@ public partial class Pass{
  int i=0;foreach(float db in new float[]{-60,-54,-47,-31,-18,-6}){
  var data=new float[320];System.Array.Fill(data,Pow(10,db/20));
  verify(Classify(Decibels(data),-60,db,4)==i,"synthetic level "+i);i++;}
- var b=birds[0];var h=Brain(b);pos=P(0,12);b.root.position=P(0,25);voicePeak=5;Hear(b,h,13,true);
+ var b=birds[0];day=5;learned=true;closeHunter=b;var h=Brain(b);pos=P(0,12);b.root.position=P(0,25);voicePeak=5;Hear(b,h,13,true);
  verify(h.mode==Intent.Intimidate&&h.target==pos,"scream warning");
  pos=P(4,11);voicePeak=0;Hunt(b,14,.5f,false);
  verify(h.mode==Intent.Rush&&h.target==P(0,12),"fixed last sound");
  b.root.position=P(0,12);Hunt(b,4,.05f,false);verify(h.mode==Intent.SearchLastHeardPosition,"search stale source");
  h.Set(Intent.Inspect,pos);h.passes=1;b.los=true;clock+=5;h.quiet=10;speed=0;Hunt(b,4,.05f,false);
  verify(learned&&h.mode==Intent.Retreat,"safe inspect to retreat");
- for(i=0;i<180;i++)Hunt(b,8,.05f,false);
- verify(h.mode!=Intent.Retreat,"hunt resumes");
- pos=P(0,0);day=1;objective=false;arch=false;
+ for(i=0;i<300;i++){clock+=.05f;Hunt(b,GroundRange(pos,b.root.position),.05f,false);}
+ verify(h.mode==Intent.Ignore&&closeHunter==null,"withdrawal yields to distant watch");
+ closeHunter=null;pos=P(0,0);day=1;learned=false;objective=false;arch=false;
  for(i=1;i<=10;i++){pos=P(PathX(rules.north[i-1],true),rules.north[i-1]);objective=false;ducked=i==2;speed=i==2?.7f:0;ptt=i==3?1:0;
  tool=i==7?3:1;up=i==5||i==7;initialYaw=yaw-28;taskTime=i==4||i==9?4:0;
  if(i==8)Route(ref arch,pos);ProgressDay(.1f);

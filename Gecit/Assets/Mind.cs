@@ -58,7 +58,7 @@ public partial class Pass{
  hush=0;float closest=1;bool tick=(scan-=dt)<=0;if(tick)scan=.12f;
  foreach(var b in birds){
  var r=b.root;float d=Vector3.Distance(r.position,pos);
- if(d>115){if(b.fine[0].activeSelf)foreach(var fine in b.fine)fine.SetActive(false);b.los=false;b.state=0;b.alarm=b.heat=b.seen=0;}if(d>115&&b.state==0){if(tick&&shared.Recall(clock,cfg.memory,out var past))b.goal=past;continue;}
+ if(d>115){ReleaseClose(b);if(b.fine[0].activeSelf)foreach(var fine in b.fine)fine.SetActive(false);b.los=false;b.state=0;b.alarm=b.heat=b.seen=0;}if(d>115&&b.state==0){if(tick&&shared.Recall(clock,cfg.memory,out var past))b.goal=past;continue;}
  if(!survey){
  Hunt(b,d,dt,tick);
  if(b.state>0&&b.state!=6)closest=Min(closest,Clamp01((d-2)/36-b.heat*.096f));
@@ -96,7 +96,7 @@ public partial class Pass{
  if(tick)voicePeak=0;
  quiet=MoveTowards(quiet,closest,dt*.57f);stress=Clamp01(stress+dt*(quiet<.68f?.041f:-.007f));
 
- if(stress>.76f&&clock>delusion&&CanUnsettle()){incidentUntil=clock+8;var p=pos+Quaternion.Euler(0,yaw+18,0)*Vector3.forward*23;if(Dist(p.x,p.z)<5)p.x=PathX(p.z,pos.x<0)+(Sin(clock)>0?8:-8);phantom.root.position=P(p.x,p.z,-.63f);phantom.goal=pos;Pose(phantom,1,40);delusion=clock+23;}
+ if(stress>.76f&&clock>delusion&&CanUnsettle()){incidentUntil=clock+8;var p=pos+Quaternion.Euler(0,yaw+18,0)*Vector3.forward*23;if(Dist(p.x,p.z)<5)p.x=PathX(p.z,pos.x<0)+(Sin(clock)>0?8:-8);if(!Unoccupied(phantom,p,p,Space+4)){delusion=clock+7;phantom.root.gameObject.SetActive(false);return;}phantom.root.position=P(p.x,p.z,-.63f);phantom.goal=pos;Pose(phantom,1,40);delusion=clock+23;}
  phantom.root.gameObject.SetActive(delusion-clock>21.6f);
  }
  void Outcome(Bird b,int choice){
@@ -105,7 +105,7 @@ public partial class Pass{
  if(choice==4||choice==5){fade=choice==4?2.4f:3.2f;}
  }
  void Recover(){
- echoAt=-1;lullAt=-100;incidentUntil=clock+9;fade=0;hunters.Clear();pos=safe;if(end==4)pos=P(safe.x,safe.z+9);vel=Vector3.zero;fall=0;hurt=rope=up=false;stamina=1;shared=new Memory();
+ replies=0;echoAt=-1;lullAt=-100;incidentUntil=clock+9;fade=0;closeHunter=null;hunters.Clear();pos=safe;if(end==4)pos=P(safe.x,safe.z+9);vel=Vector3.zero;fall=0;hurt=rope=up=false;stamina=1;shared=new Memory();
  foreach(var b in birds){ResetLedge(b);b.root.position=b.home;b.state=0;b.goal=b.home;b.los=b.heard=false;b.rest=clock+18;b.alarm=b.heat=b.seen=0;b.warnings=0;}
  Say(end==4?"Bilincin geri geldi":"Son güvenli noktadasın");}
 }

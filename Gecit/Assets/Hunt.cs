@@ -4,10 +4,11 @@ public partial class Pass{
  enum Intent{Idle,Observe,Listen,Investigate,Stalk,Mimic,Approach,Inspect,Intimidate,FakeAttack,Rush,SearchLastHeardPosition,CirclePlayer,Retreat,Reposition,Coordinate,Ignore,LoseInterest}
  class Hunter{
   public Intent mode;public float age,heard=-100,seen=-100,confidence,range,anger,quiet,blocked,respond,side,patience,sensitivity,reach;
-  public float release,hesitate,still;public int meetings;public bool startled;
+  public bool departed,vanished;public float witness,blind;
+  public float release,hesitate,still;public int meetings;
   public Vector3 target,last,direction,source;public int level,passes;public bool active;
   public void Set(Intent next,Vector3 q){if(next==Intent.Inspect&&mode!=Intent.FakeAttack){
-   meetings++;quiet=0;passes=0;startled=false;
+   meetings++;quiet=0;passes=0;
    hesitate=1.18f+1.92f*Repeat(meetings*.618f+sensitivity*2.16f,1);}
    if(next==Intent.Retreat)release=2+patience*.42f;
    mode=next;target=q;age=blocked=0;active=true;}
@@ -32,10 +33,12 @@ public partial class Pass{
  h.range=d;h.direction=(pos-b.root.position).normalized;
  h.source=pos+V(Sin(clock),0,Cos(clock))*(los?0:2*(1-h.confidence));
  h.heard=shared.heard=clock;h.last=shared.noise=h.source;
+ if(h.departed&&level<4)return;
  if(h.mode==Intent.Intimidate||h.mode==Intent.Inspect||h.mode==Intent.FakeAttack||h.mode==Intent.Rush||clock<h.respond)return;
  if((h.mode==Intent.Retreat||h.mode==Intent.Ignore)&&level<4)return;
  if(level<=2&&h.active&&h.mode!=Intent.Observe&&h.mode!=Intent.SearchLastHeardPosition&&voicePeak<2)return;
  if(h.mode==Intent.Investigate&&level<=h.level)return;
+ if(day<3&&level>2)level=2;
  if(level==3&&ptt>0&&clock-radio<4)h.anger=Max(h.anger,3);
  h.level=level;h.respond=clock+(level>=4?2.4f:1.7f);
  h.Set(level>=4?Intent.Intimidate:level<=2?Intent.Listen:Intent.Investigate,h.source);
@@ -51,13 +54,15 @@ public partial class Pass{
  float step=Min(pace*dt,v.magnitude-stop);
  for(int i=0;i<9;i++){
  var q=p+Quaternion.Euler(0,h.side*((i+1)/2)*(i%2==1?24:-24),0)*v.normalized*step;
- if(!Clear(q)||Physics.Linecast(p+Vector3.up,q+Vector3.up))continue;
+ float limit=closeHunter==b?2.74f:Spacing;
+ if(h.departed&&Dist(p.x,p.z)>5&&Dist(q.x,q.z)<5)continue;
+ if(!SweepFree(p,q,pos,limit)||!Unoccupied(b,p,q,Space)||!Standable(q)||Physics.Linecast(p+Vector3.up,q+Vector3.up))continue;
  b.root.position=P(q.x,q.z);h.blocked=i==0?0:h.blocked+dt;return false;}
  h.blocked+=dt;return false;}
  void Hunt(Bird b,float d,float dt,bool tick){
  var h=Brain(b);var r=b.root;h.age+=dt;
  h.still=speed<.18f&&micLevel<2&&ptt<=0?h.still+dt:0;
- bool intro=b==birds[0]&&!learned;
+
  float dot=Vector3.Dot(cam.transform.forward,(b.face.position-cam.transform.position).normalized);
  if(tick){
  bool open=Visible(cam.transform.position,b.face.position);
@@ -76,8 +81,7 @@ public partial class Pass{
  if(voiceMimicking&&d<55&&(int)h.mode<=2)h.Set(Intent.Mimic,voiceOrigin);
  }
  if(!h.active){
- WatchLedge(b,d,dt);
- if(intro&&pos.z>6||b.los&&(d<32||b.seen>.85f)){
+ if(d<54&&clock>=b.rest&&clock>=ledges[b].next||b.los&&b.seen>.85f){
  h.last=b.los?pos:ledges[b].eye;h.Set(Intent.Observe,ledges[b].edge);}
  else {Locomotion(b,dt,d);return;}
  }
@@ -86,14 +90,15 @@ public partial class Pass{
  h.anger=Clamp(h.anger+dt*(danger?rules.pressure[day-1]*(1+.18f*b.id+.2f*cfg.profiles[b.id].weights[zoomed?4:2]):-1.05f),0,9);
  b.heat=h.anger;b.goal=h.last;b.state=1;
 
- if(h.blocked>1.3f){h.side*=-1;h.Set(Intent.Reposition,Flank(h,4));}
- if(intro&&pos.z>9&&h.mode!=Intent.Inspect&&h.mode!=Intent.FakeAttack&&h.mode!=Intent.Approach&&h.mode!=Intent.Rush&&h.mode!=Intent.Intimidate){
- h.Set(Intent.Approach,h.last);}
+ if(h.mode!=Intent.Retreat&&h.mode!=Intent.LoseInterest&&h.mode!=Intent.Intimidate&&h.mode!=Intent.Inspect&&h.mode!=Intent.FakeAttack&&h.mode!=Intent.Rush&&closeHunter!=b&&CloseAllowed(b,h)){
+ h.departed=false;h.level=3;h.Set(Intent.Intimidate,h.last);}
+ if(Remote(b,h,dt,d,dot)){Locomotion(b,dt,d);return;}
+ if(h.blocked>1.3f){h.side*=-1;h.Set(Intent.Reposition,Flank(h,Spacing));}
  float age=h.age;
  switch(h.mode){
  case Intent.Observe:
  if((r.position-b.home).magnitude<3)Advance(b,h,1.65f,.1f,dt);
- if(!intro&&!b.los&&clock-Max(h.heard,h.seen)>h.patience)h.Set(Intent.LoseInterest,Flank(h,-7));
+ if(!b.los&&clock-Max(h.heard,h.seen)>h.patience)h.Set(Intent.LoseInterest,Flank(h,-7));
  else if(age>h.patience||h.anger>1.5f)h.Set(Intent.Stalk,h.last);break;
  case Intent.Listen:
  b.goal=h.target;b.tilt=h.side*33*SmoothStep(0,1,age/.37f);
@@ -105,7 +110,7 @@ public partial class Pass{
  b.goal=h.target;
  if(h.mode==Intent.Rush){b.state=4;b.timer=age+.58f;}
  if(Advance(b,h,b.state==4?26:4.6f,b.los&&d<4?h.reach:.52f,dt)||age>10){
- if(b.los&&d<4){h.quiet=0;h.Set(Intent.Inspect,pos);}else h.Set(Intent.SearchLastHeardPosition,h.target);}
+ if(closeHunter==b&&b.los&&d<4){h.quiet=0;h.Set(Intent.Inspect,pos);}else h.Set(Intent.SearchLastHeardPosition,h.target);}
  break;
  case Intent.SearchLastHeardPosition:
  b.goal=h.target+V(4*Sin(age*1.86f),0,4*Cos(age*1.86f));
@@ -121,16 +126,10 @@ public partial class Pass{
  if(Advance(b,h,b.los&&dot<.18f?4.35f:2.08f,9,dt)||age>7||h.anger>2)h.Set(Intent.Approach,h.last);break;
  case Intent.Approach:
  if(b.los)h.target=pos;
- else if(intro&&(r.position-b.home).magnitude<2.6f)h.target=ledges[b].edge;
- else if(intro&&clock-h.seen>2)h.target=P(0,Clamp(r.position.z-5,6,46));
- if(intro&&b.los&&d>6&&d<15&&!h.startled){
- h.startled=true;h.release=clock+.64f+.32f*Clamp01(dot);
- Voice(14,b.face.position,.21f,.63f,0,false);}
- if(intro&&h.startled&&clock<h.release){b.tilt=-19;break;}
- if(Advance(b,h,intro?(h.startled?10.7f:6.1f):3.8f,b.los?h.reach:.1f,dt)){
- if(b.los&&d<4.5f){h.Set(Intent.Inspect,pos);h.quiet=0;Play(10,b.face.position,.49f);}
+ if(Advance(b,h,3.8f,b.los?h.reach:.1f,dt)){
+ if(closeHunter==b&&b.los&&d<4.5f){h.Set(Intent.Inspect,pos);h.quiet=0;Play(10,b.face.position,.49f);}
  else h.Set(Intent.SearchLastHeardPosition,h.target);}
- else if(!intro&&h.anger>3&&d>6){h.level=3;h.Set(Intent.Intimidate,h.last);}
+ else if(closeHunter==b&&h.anger>3&&d>6){h.level=3;h.Set(Intent.Intimidate,h.last);}
  break;
  case Intent.Intimidate:
  b.state=3;
@@ -149,10 +148,10 @@ public partial class Pass{
  if(h.mode==Intent.FakeAttack){
  if(age>.65f){h.Set(Intent.Inspect,h.last);h.passes++;}break;}
  bool flinch=b.los&&(speed>.62f||d<2.35f||b.seen>1.05f)||clock-h.heard<.4f;
- if(h.passes==0&&age>(flinch?.82f:h.hesitate)&&(flinch||intro||h.meetings%3==0)){Play(14,b.face.position,.44f);h.Set(Intent.FakeAttack,h.last);break;}
- if(!intro&&h.anger>3.5f&&danger){h.level=3;h.Set(Intent.Intimidate,h.last);break;}
+ if(h.passes==0&&age>(flinch?.82f:h.hesitate)&&(flinch||h.meetings%3==0)){Play(14,b.face.position,.44f);h.Set(Intent.FakeAttack,h.last);break;}
+ if(h.anger>3.5f&&danger){h.level=3;h.Set(Intent.Intimidate,h.last);break;}
  if(h.quiet>h.patience+(day>=7&&habits[2]>5?1.6f:0)||age>8||d>6||!b.los&&age>1){
- if(intro&&(h.passes>0||age>1)){learned=true;Say("İlk karşılaşma   •   Kuzeye ilerle   /   J hedef");}
+ ReleaseClose(b);
  Outcome(b,h.anger>2?1:3);h.side*=-1;h.Set(Intent.Retreat,Flank(h,12));}
  break;
  case Intent.Retreat:case Intent.LoseInterest:
@@ -163,7 +162,7 @@ public partial class Pass{
  case Intent.Ignore:
  if(!b.los&&clock-Max(h.seen,h.heard)>h.patience){
  b.state=0;h.anger=0;b.warnings=0;b.goal=h.target;break;}
- if(b.los&&age>h.release){
+ if(b.los&&age>h.release&&d>Spacing+5&&!h.departed){
  if(h.still>2&&d>9&&h.anger<1&&age<h.release+h.patience){b.state=2;b.mimic=true;break;}
  h.side*=-1;h.Set(Intent.CirclePlayer,Flank(h,habits[0]>5||habits[4]>5?16:9));}
  break;

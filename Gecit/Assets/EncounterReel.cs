@@ -1,26 +1,46 @@
 using UnityEngine;
 using System.Collections;
+using static UnityEngine.Mathf;
 public partial class Pass{
  IEnumerator EncounterReel(Bird b){
  float start=clock;
  var initialMemory=shared;
  shared=new Memory();hunters.Clear();learned=false;
- pos=P(0,0);yaw=lag=0;pitch=-7;
+ pos=P(0,0);yaw=lag=0;pitch=-6;
  int shot=0;
- for(int i=0;i<700&&shot<4;i++){
+ float nearest=999,offTrail=999;
+ for(int i=0;i<1160;i++){
  clock+=.05f;
- speed=pos.z<16?1.68f:0;pos=P(0,pos.z+.05f*speed);
+ speed=i<120||i>=228?1.68f:0;pos=P(0,pos.z+.05f*speed);
+ yaw=lag=i>=130&&i<164?161:0;
  View(.05f);Hunt(b,Vector3.Distance(pos,b.root.position),.05f,i%2==0);
- var h=Brain(b);
- if(shot==0&&h.startled&&h.mode==Intent.Approach||
- shot==1&&h.mode==Intent.Inspect&&h.age>.54f||
- shot==2&&h.mode==Intent.FakeAttack&&h.age>.15f||
- shot==3&&h.mode==Intent.Retreat&&h.age>2.1f){
+ var h=Brain(b);offTrail=Min(offTrail,Dist(b.root.position.x,b.root.position.z));nearest=Min(nearest,GroundRange(pos,b.root.position));
+ if(i==88||i==151||i==176||i==340){
  Debug.Log("SHOT "+shot+" "+h.mode+" "+(clock-start)+" "+b.root.position);
- yield return Capture("Hunt"+shot++);}
+ yield return Capture("Ridge"+shot++);}
  }
- Debug.Log((shot==4?"PASS ":"FAIL ")+"live approach inspection feint withdrawal "+shot);
- speed=0;shared=initialMemory;clock=start;learned=false;hunters.Clear();lastMeeting=-100;
+ Debug.Log((offTrail>=4.95f&&nearest>16&&Brain(b).meetings==0&&pos.z>80?"PASS ":"FAIL ")+"walking past observer m "+nearest+" off trail m "+offTrail+" switched "+Brain(b).vanished);
+ replies=0;incidentUntil=0;lullAt=-100;speed=0;shared=initialMemory;clock=start;learned=false;hunters.Clear();lastMeeting=-100;
  b.warnings=b.state=end=0;b.seen=b.heat=b.rest=stress=0;b.los=false;b.tilt=0;b.sit=1;
+ }
+ void SpacingTests(System.Action<bool,string> verify){
+ var a=birds[0];var b=birds[1];var pa=a.root.position;var pb=b.root.position;
+ a.root.position=P(-5,31);b.root.position=P(5,31);pos=P(0,-12);
+ var ha=Brain(a);var hb=Brain(b);ha.target=hb.target=P(0,31);
+ float nearest=100;
+ for(int i=0;i<100;i++){
+ Advance(a,ha,26,.1f,.075f);Advance(b,hb,26,.1f,.075f);
+ nearest=Min(nearest,GroundRange(a.root.position,b.root.position));}
+ verify(nearest>=Space-.001f&&nearest<9,"simultaneous rush spacing m "+nearest);
+ verify(!SweepFree(P(-7,31),P(7,31),P(0,31),Space),"swept crossing rejected");
+ day=6;nextClose=0;ha.anger=hb.anger=7;a.seen=b.seen=6;a.los=b.los=true;
+ verify(CloseAllowed(a,ha)&&!CloseAllowed(b,hb),"only one close encounter");
+ ReleaseClose(a);verify(!CloseAllowed(b,hb),"recovery after close");
+ day=1;nextClose=0;verify(!CloseAllowed(a,ha),"first day protected");
+ a.root.position=pa;b.root.position=pb;
+ incidentUntil=0;replies=0;speed=0;fade=jump=0;traceStart=-100;
+ BeginReply(pos+V(20,0,30));var before=shared.heard;
+ for(int j=0;j<100;j++){clock+=.1f;AnswerTick();}
+ verify(replies==0&&traceStart>clock-10&&before==shared.heard,"unseen reply leaves tracks without alerting predators");
  }
 }
