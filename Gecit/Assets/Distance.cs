@@ -33,6 +33,7 @@ public partial class Pass{
  replyAt=-1;
  }
  const float Space=5.8f;
+ float hideAt=-50,rearWhisperUntil=-50;
  Bird closeHunter;
  float nextClose;
  static float GroundRange(Vector3 a,Vector3 b){
@@ -85,6 +86,10 @@ public partial class Pass{
  else {
  // Slide behind the same occluder and ease back out without snapping the root.
  float tuck=SmoothStep(0,1,(h.age-6.8f)/1.35f)*(1-SmoothStep(0,1,(h.age-9.1f)/1.65f));
+ if(zoomed&&b.los&&dot>.969f&&h.witness>.66f&&clock-hideAt>32){
+ hideAt=clock;rearWhisperUntil=clock+6;
+ if(!voiceMimicking)Voice(10,pos-cam.transform.forward*3,.24f,.74f,1.43f,false);}
+ if(zoomed&&dot>.91f)tuck=Max(tuck,SmoothStep(0,1,(clock-hideAt)/1.26f)*(1-SmoothStep(0,1,(clock-hideAt-3)/2)));
  if(caller==b)tuck=0;
  var dest=Vector3.Lerp(ledge.edge,b.home,tuck*.84f);
  if(GroundRange(r.position,b.home)<4){

@@ -15,11 +15,13 @@ public partial class Pass:MonoBehaviour {
  float d=Dist(x,z),s=Split(z);
  float baseH=.084f*z+1.65f*Sin(z*.043f)+1.2f*Sin(x*.16f+z*.025f)+.54f*N(x*.22f,z*.22f)+.14f*N(x*.72f,z*.72f);
  float flank=Max(0,d-11+3.4f*Sin(.083f*z)+1.3f*Sin(.27f*z));
+ baseH+=.18f*N(x*.58f,z*.37f);
  // Cornice above the western drop.
  if(z>378&&z<463)baseH-=3.2f*SmoothStep(0,1,(-x+PathX(z,true)-7)*.75f)*Sin((z-378)*PI/85);
  baseH=Lerp(.069f*z-.76f*Sin(PI*z/52)+.32f*Sin(x*.19f)+.19f*N(x*.25f,z*.25f),baseH,SmoothStep(0,1,(z-55)/64));
  baseH+=.44f*N(x*.13f,z*.09f)+.17f*N(x*.25f,z*.45f)+.44f*Sin(z*.29f+x*.14f)*SmoothStep(0,1,(d-3)/9);
  baseH+=SmoothStep(0,1,(d-2)/7)*(.9f*N(x*.081f,z*.065f)+.27f*Sin(x*.65f+z*.218f));
+ baseH+=.31f*N(x*.34f+z*.11f,z*.17f)+.14f*N(x*.4f,z*.76f)*SmoothStep(0,1,d/4);
  if(z>578&&z<622)baseH=Lerp(baseH,50.4f+.015f*N(x,z),SmoothStep(0,1,Min(z-578,622-z)/10));
  return baseH+(Lerp(26,4,SmoothStep(0,1,(x+30)/60))*s*s)+flank*(N(x*.022f,z*.022f)*.37f+.10f*N(x*.059f,z*.059f)+(x>PathX(z,false)+11?.53f:x<PathX(z,true)-11?-1.65f:-.53f));
  }

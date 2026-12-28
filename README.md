@@ -1,8 +1,14 @@
-# GEÇİT 2 · Siluet
+# GEÇİT 2 · Rota
 
-[Windows arşivi](Gecit-Windows.zip) · [32 saniyelik stereo çekim](Gecit-Siluet.mp4) · [Testler](TESTLER.txt)
+[Windows arşivi](Gecit-Windows.zip) · [30 saniyelik yürüyüş](Gecit-Rota.mp4) · [Önceki stereo çekim](Gecit-Siluet.mp4) · [Testler](TESTLER.txt)
 
-Arşivi çıkarıp **Siluet/Gecit.exe** dosyasını çalıştır. Önceki kayıtlar aynı konumda kalır. Esc menüsündeki Lens ve Sarsıntı ayarlarıyla görüntüyü düzenleyebilirsin.
+Arşivi çıkarıp **Rota/Gecit.exe** dosyasını çalıştır. Önceki kayıtlar aynı konumda kalır. Esc menüsündeki Lens ve Sarsıntı ayarlarıyla görüntüyü düzenleyebilirsin.
+
+## Rota
+
+Kask kamerası ayak basışlarını, rüzgârı, eğimi, baş dönüşünü ve ani yavaşlamaları izler. Hareket bulanıklığı başlangıçta açık. Lens ayarı damlaları, kenar buzlanmasını, nefes buğusunu ve sensör efektlerini de kontrol eder. Gölgede görüntü gürültüsü artar. Görüntü efektleri gerçek bir cihaz profiline göre kalibre edilmedi.
+
+Çekim için -survey -walk -screen-width 1920 -screen-height 1080 -screen-fullscreen 0 kullanılır. TraverseB klasörüne 900 kare ile oyun sesi yazılır. Yaratıklar bu kamera testinde gizlenir. Yürüyüş ve bakış yönleri programlıdır. Normal oyunda karşılaşmalar açıktır.
 
 ## Siluet
 
@@ -24,7 +30,7 @@ Kadraj için [GoPro sensör ve görüş açısı açıklaması](https://gopro.co
 
 İki yeni olayda kayaya bakma, telsiz kullanma ve izin verilmişse mikrofon düzeyi sesin yerini veya karakterini değiştirir. Karın altındaki hareket kaldırıldı. Kayadan kopan 17 küçük taş eğime göre farklı yüksekliklerde kara düşer. Ayrı bir olayda sağdan ve soldan gelen boğuk seslere kısa bir sessizlik ve yakından duyulan nefes karşılık verir. Tipi yerde sürekli sürer. Görüş şiddetli hamlelerde daha da düşer. Olaylar doğrudan zarar vermez. [Gizem Şimşek Kaya’nın sahne analizi](https://dergipark.org.tr/en/download/article-file/3975485#page=14) ve [Dabbe ile Siccin üzerine ses araştırması](https://dergipark.org.tr/tr/pub/etnomuzikoloji/article/2074877) incelendi. Film sesleri kullanılmadı.
 
-Çekimi üretmek için Siluet/Gecit.exe -survey -field -force-d3d11 -screen-width 1280 -screen-height 720 -screen-fullscreen 0 kullanılır. Bu test Cliff klasörüne kareleri ve Unity stereo miksini yazar. İlk bölüm Tanık videosunun yürüyüş rotasını tekrarlar. Bakış yönleri ve iki olayın başlama anları test için programlıdır. Kamera normal oyundaki ayarları kullanır. Mikrofon kapalıdır.
+Çekimi üretmek için Rota/Gecit.exe -survey -field -force-d3d11 -screen-width 1280 -screen-height 720 -screen-fullscreen 0 kullanılır. Bu test Cliff klasörüne kareleri ve Unity stereo miksini yazar. İlk bölüm Tanık videosunun yürüyüş rotasını tekrarlar. Bakış yönleri ve iki olayın başlama anları test için programlıdır. Kamera normal oyundaki ayarları kullanır. Mikrofon kapalıdır.
 
 ## Karşılaşmalar
 

@@ -6,7 +6,7 @@ using System;
 public partial class Pass{
  static bool surveyReset;Camera cam;Bird[] birds;Bird phantom;Vector3 pos,safe,vel,anchor;
  bool zoomed=>tool==1&&up;
- bool up,ducked,running,paused,done,free,arch,hurt,rope,subs=true,dev,first,survey,blur;
+ bool up,ducked,running,paused,done,free,arch,hurt,rope,subs=true,dev,first,survey,blur=true;
  int tool=1,end,foot;float yaw,pitch=-7,lag,zoom=9,stamina=1,stress,clock,stride,speed,fade,notice,fall,ptt,radio=-90,nextSignal=12,delusion,quiet=1,breath,slant;
  string message="",soundEvent="";Transform torso,hand,line;Transform[] marks=new Transform[64],items=new Transform[7];
  static bool Key(KeyCode k)=>Input.GetKey(k);
@@ -18,10 +18,13 @@ public partial class Pass{
  World();pos=safe=P(0,0);birds=new[]{Ambush(0,0,1.08f),Ambush(1,1,1.18f),Ambush(2,2,.94f),Ambush(3,2,1.1f)};
  phantom=Make(0,0,0,.9f);phantom.root.gameObject.SetActive(false);
  foreach(var b in birds){b.root.eulerAngles=V(0,180,0);Pose(b,.01f,100);}
- for(int i=0;i<marks.Length;i++)marks[i]=Oval(transform,traceMat,V(0,-300,0),.094f,.016f,.18f,8);
+ for(int i=0;i<marks.Length;i++)marks[i]=NewTread();
  line=Oval(transform,red,Vector3.zero,.014f,.5f,.014f);
- Gear();SetupExhale();Optics();SoundSetup();survey=Array.IndexOf(Environment.GetCommandLineArgs(),"-survey")>=0;
+ Gear();
+ foreach(var part in hand.GetComponentsInChildren<Renderer>(true))part.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+ SetupExhale();Optics();SoundSetup();survey=Array.IndexOf(Environment.GetCommandLineArgs(),"-survey")>=0;
  StartDay();Lock();
+ if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-walk")>=0){StartCoroutine(WalkFilm());return;}
  if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-helmet")>=0){StartCoroutine(HeadFilm());return;}
  if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-field")>=0){StartCoroutine(FieldFilm());return;}
  if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-massif")>=0){StartCoroutine(MassifReel());return;}
@@ -103,8 +106,7 @@ public partial class Pass{
  pos=p;float prev=stride;stride+=speed*dt*(running?(deep?2.23f:2.02f):(deep?3.54f:3.14f));slant=Lerp(slant,slope,dt*4);
  if(!test&&Floor(prev/PI)!=Floor(stride/PI)){
  recentFoot=PI/Max(.1f,speed*(running?(deep?2.23f:2.02f):(deep?3.54f:3.14f)));
- ReplyStep();Play(1,pos,(running?.67f:.34f)*(ducked?.33f:1));var a=marks[foot++%marks.Length];var q=pos+Quaternion.Euler(0,yaw,0)*Vector3.right*(foot%2==0?.113f:-.113f);
- a.position=P(q.x,q.z,.009f);a.eulerAngles=V(slope*-46,yaw,0);}
+ ReplyStep();Play(1,pos,(running?.67f:.34f)*(ducked?.33f:1));Stamp();}
  if((Abs(pos.z-180)<2||Abs(pos.z-618)<2||Abs(pos.z-855)<2||Abs(pos.z-990)<2)&&quiet>.85f)safe=P(PathX(pos.z,pos.x<0),pos.z);
  }
  void View(float dt){

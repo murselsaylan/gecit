@@ -29,10 +29,11 @@ Shader "Gecit/Squall" {
  float d=length(rel);
  float3 drift=normalize(float3(_Flow.x,-.14-.14*s+.085*cos(swirl)+.63*field.b,.1));
  float3 wide=normalize(cross(drift,rel)+.000001);
- float scale=lerp(.44,1.1,s);
+ float closeFlake=(1-smoothstep(.22,1.9,d))*(1-wisp);
+ float scale=lerp(.44,1.1,s)*(1+closeFlake*1.67);
  float3 p=_WorldSpaceCameraPos+rel+scale*(drift*uv.x*lerp(.031+.045*s,4.6,wisp)+wide*uv.y*lerp(.007+.006*s,1.52,wisp));
  o.p=TransformWorldToHClip(p);o.uv=uv;
- o.alpha=lerp(.72,.093,wisp)*_SnowLoad*smoothstep(.6,2.9,d)*(1-smoothstep(12,21,d))*(1-smoothstep(5.8,7.45,abs(rel.y)));
+ o.alpha=lerp(.72,.093,wisp)*_SnowLoad*smoothstep(.19,1.94,d)*(1-.72*closeFlake)*(1-smoothstep(12,21,d))*(1-smoothstep(5.8,7.45,abs(rel.y)));
  o.alpha*=(1-.82*wake)*(1+_Veil*1.5);
  o.alpha*=.82+.68*pow(saturate(dot(normalize(rel),float3(.71,.438,-.54))),5);
  return o;

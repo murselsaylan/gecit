@@ -85,12 +85,18 @@ SubShader {
  float2 drift=SAMPLE(_Firn_Normal,b).rg-.5;
  float shade=SAMPLE(_Firn_Occlusion,a).r;
  float wave=fb(q*float2(.22,1.38)+mass*5);
- float2 bump=fine*1.48+drift*1.02+float2(.06,.17)*(wave-.5);
+ float blend=smoothstep(.27,.72,wave+.44*(mass-.5));
+ float2 alt=float2(-a.y,a.x)*.773+float2(.38,.31);
+ float2 other=SAMPLE(_Firn_Normal,alt).rg-.5;
+ fine=lerp(fine,float2(other.y,-other.x),blend);
+ shade=lerp(shade,SAMPLE(_Firn_Occlusion,alt).r,blend);
+ s1=lerp(s1,SAMPLE(_Firn_Base,alt).r,blend);
+ float2 bump=fine*.91+drift*.65+float2(.06,.17)*(wave-.5);
  if(d<16){
  float detailFade=1-smoothstep(4,16,d);
  float2 sub=float2(q.x*.89+.46*q.y,q.y*.89-.46*q.x)*1.37;
  float grain=SAMPLE(_Firn_Occlusion,sub).r;
- bump+=(SAMPLE(_Firn_Normal,sub).rg-.5)*.76*detailFade;
+ bump+=(SAMPLE(_Firn_Normal,sub).rg-.5)*.54*detailFade;
  shade+=detailFade*(grain-.65)*.35;
  }
  n=normalize(n+float3(bump.x,0,bump.y)*snow*(1-ice*.79));
@@ -202,7 +208,28 @@ SubShader {
  float head=1-smoothstep(.12,.21,length(float2(width,along-2.21)));
  transmission*=1-.69*max(body,head)*_After.z*saturate(1-abs(_After.w-p.y)*.6);
  }
- float direct=l.shadowAttenuation*transmission;
+ if(_Mode==1&&d<50){
+ float2 slip=float2(p.x*.82+p.z*.2,p.z*3.84-p.x*.86);
+ float crust=fb(slip+mass*5);
+ float windLip=smoothstep(.46,.78,crust)*(1-smoothstep(13,50,d));
+ base*=1+.105*(crust-.5)-.12*windLip;
+ n=normalize(n+float3(.032,0,-.103)*windLip);
+ base*=lerp(float3(.71,.79,.91),float3(1,1,1),smoothstep(.19,.91,contact));
+ }
+ ndl=saturate(dot(n,l.direction));
+ float shadow=l.shadowAttenuation;
+ #if defined(_MAIN_LIGHT_SHADOWS) || defined(_MAIN_LIGHT_SHADOWS_CASCADE)
+ if(d<46&&_Mode==1){
+ float radius=.056+min(.21,.008*d);
+ float3 e=float3(radius,0,radius);
+ float surround=GetMainLight(TransformWorldToShadowCoord(p+e)).shadowAttenuation+
+ GetMainLight(TransformWorldToShadowCoord(p-e)).shadowAttenuation+
+ GetMainLight(TransformWorldToShadowCoord(p+e*float3(-1,0,1))).shadowAttenuation+
+ GetMainLight(TransformWorldToShadowCoord(p-e*float3(-1,0,1))).shadowAttenuation;
+ shadow=lerp(shadow,.25*surround,.56*(1-smoothstep(27,46,d)));}
+ #endif
+ float direct=shadow*transmission;
+ direct=lerp(direct,.48*transmission,.71*smoothstep(.14,.84,_Veil));
  if(_Mode==7){direct=i.uv.x*transmission;cavity*=i.uv.y;}
  float3 ambient=lerp(float3(.068,.102,.159),float3(.129,.197,.301),saturate(.5+n.y*.5));
  float skyView=saturate(.5+.5*n.y);

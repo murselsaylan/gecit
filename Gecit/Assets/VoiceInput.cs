@@ -88,7 +88,9 @@ public partial class Pass{
  System.Array.Clear(data,0,data.Length);System.Array.Clear(fragment,0,fragment.Length);
  voiceOrigin=pos+Quaternion.Euler(0,yaw+(variant==0?122:variant==1?-81:163),0)*V(0,2,variant==2?6:12);
  bool handset=tool==4&&up;
- caller=handset?null:FindCaller();
+ bool behind=!handset&&clock<rearWhisperUntil;
+ caller=handset||behind?null:FindCaller();
+ if(behind){voiceOrigin=pos+Quaternion.Euler(0,yaw+165,0)*V(0,1.55f,4);rearWhisperUntil=-50;}
  mimicAt=clock;
  if(caller!=null){
  voiceOrigin=caller.face.position;

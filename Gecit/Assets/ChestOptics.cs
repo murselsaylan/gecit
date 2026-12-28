@@ -7,6 +7,7 @@ public partial class Pass{
  FilmGrain sensor;
  float iris,meterAt,targetEV,shoulder,settle,oldSpeed,roll,cameraYaw;
  Vector3 keyDirection;
+ float wetGlass,fogGlass,stepLoad,previousStride,blinkEV;
  float spineHeading,neckRoll,lastPitch,turnShock;
  void HeadView(float dt){
  float lead=Clamp(DeltaAngle(spineHeading,lag),-53,53);
@@ -28,17 +29,33 @@ public partial class Pass{
  rig.position=pivot+offset;
  rig.position+=horizontal*V(.019f*shoulder,-.014f*move*Abs(Cos(stride)),.041f*move)*shake;
  rig.rotation*=Quaternion.Euler(shake*(settle*.49f+.18f*Sin(2*stride+.7f)*move+.19f*Sin(clock*2.17f)),shake*.38f*shoulder,shake*(-roll*.64f+.54f*shoulder));
+ // Ground impulse and recovery depend on the planted side and the actual grade.
+ if(Floor(stride/PI)!=Floor(previousStride/PI))
+ stepLoad=Clamp((Cos(stride)>0?1.16f:.86f)+.48f*N(pos.x,pos.z)+Abs(slant)*.63f,.53f,1.57f);
+ previousStride=stride;
  float energy=cfg.sway*move;
+ float windHit=localWind*gust*(N(clock*1.5f,31)+.42f*N(clock*3.91f,12));
+ float flinch=stress*stress*N(clock*3.6f,18);
+ float plant=Repeat(stride,PI);
+ float strike=stepLoad*(Bell((plant-.36f)*3.6f)-.52f*Bell((plant-1.24f)*2.5f));
+ rig.position+=horizontal*V(.022f*shoulder,-.031f*strike*move,-.014f*settle)*shake;
+ rig.rotation*=Quaternion.Euler(shake*V(.76f*strike*move-.59f*settle+windHit*.8f,flinch*2.6f+.51f*windHit,windHit*1.8f+.59f*shoulder));
  float impulse=Pow(Max(0,Cos(2*stride-.4f)),6);
  shakePitch=Lerp(shakePitch,impulse,Ease(dt,.062f));
  pitchFollow=LerpAngle(pitchFollow,pitch,Ease(dt,.035f));
  float turn=Clamp01((Abs(yawSpeed)+Abs(DeltaAngle(lastPitch,pitch))/Max(.001f,dt))/221);
+ float pitchRate=Clamp(DeltaAngle(lastPitch,pitch)/Max(.001f,dt),-220,220);
  lastPitch=pitch;turnShock=Lerp(turnShock,turn,Ease(dt,.088f));
  neckRoll=Lerp(neckRoll,-lead*.042f,Ease(dt,.11f));
  if(!zoomed){
  float residual=Clamp(DeltaAngle(pitch,pitchFollow),-6,6)*.46f;
  rig.rotation*=Quaternion.Euler(cfg.sway*residual+energy*(shakePitch-.29f)*.81f,-roll*.34f*cfg.sway+neckRoll*cfg.sway,energy*(.46f*Sin(.5f*stride+.62f)+.22f*Sin(clock*4.5f)));
- cam.fieldOfView=Lerp(72,96,intensity)+1.3f*move;
+ cam.fieldOfView=Lerp(72,91,intensity)+1.06f*move+turnShock*intensity*1.5f;
+ float moist=Bell((lungs.time/4.5f-.779f)*10);
+ fogGlass=Lerp(fogGlass,moist,Ease(dt,moist>fogGlass?.12f:.53f));
+ wetGlass=Lerp(wetGlass,Clamp01(localWind*stormDensity+.21f*gust),Ease(dt,2.3f));
+ optical.glass.SetVector("_WeatherLens",new Vector4(clock,wetGlass,fogGlass,stormDensity));
+ optical.glass.SetVector("_Readout",new Vector4(yawSpeed,pitchRate,blur?1:0,strike*move)*intensity);
  optical.glass.SetVector("_LensState",new Vector4(intensity,Clamp(yawSpeed*.000056f,-.012f,.012f)*cfg.sway,Vector3.Dot(rig.forward,keyDirection),turnShock*cfg.sway*intensity));}
  lens.intensity.Override(zoomed?-.035f*intensity:0);
  lens.scale.Override(zoomed?1:1.015f);
@@ -56,8 +73,11 @@ public partial class Pass{
  targetEV=Clamp(.12f+.37f*shade-.27f*glare-.13f*Max(0,-rig.forward.y),-.25f,.48f);
  }
  if(readings>0&&!zoomed)targetEV=Clamp(measuredEV+.085f*Max(0,-rig.forward.y),-.25f,.48f);
- iris=Lerp(iris,targetEV,Ease(dt,targetEV>iris?.67f:.19f));
- cameraColour.postExposure.Override(iris);
+ float echoAge=clock-mimicAt;
+ float lost=Bell((clock-hideAt-.32f)*4);
+ blinkEV=Lerp(blinkEV,lost*.61f+(caller!=null?.39f*Bell((echoAge-.23f)*6):0),Ease(dt,.115f));
+ iris=Lerp(iris,targetEV,Ease(dt,targetEV>iris?.82f:.28f));
+ cameraColour.postExposure.Override(iris-blinkEV*intensity);
  dispersion.intensity.Override(zoomed?.016f:intensity*.079f);
  sensor.intensity.Override(intensity*(.047f+.095f*Max(0,iris)));
  }

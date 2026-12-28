@@ -1,22 +1,22 @@
-PASS route True m 1103,295
-PASS route False m 1145,952
+PASS route True m 1104,469
+PASS route False m 1147,053
 PASS blocked gaze
 PASS footfall
 PASS memory
 PASS escape
 PASS outcomes
 PASS reset
-SHOT 0 Observe 4,449999 (5.68, 3.82, 51.90)
-SHOT 1 Retreat 7,600011 (6.16, 3.80, 51.90)
-SHOT 2 Retreat 8,850016 (8.41, 3.57, 52.00)
-SHOT 3 Retreat 9,800019 (10.09, 3.62, 52.98)
-SHOT 4 Retreat 17,05003 (21.07, 8.30, 62.35)
+SHOT 0 Observe 4,449999 (5.68, 3.81, 51.90)
+SHOT 1 Retreat 7,600011 (6.16, 3.81, 51.90)
+SHOT 2 Retreat 8,850016 (8.41, 3.56, 52.00)
+SHOT 3 Retreat 9,800019 (10.09, 3.61, 52.98)
+SHOT 4 Retreat 17,05003 (21.07, 8.27, 62.35)
 PASS walking past observer m 23,91335 off trail m 5,675
 PASS continuous actor max horizontal step (50 ms) 0,2100007 snow gap 0
-PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 74,9 allocated MiB 251 reserved MiB 334
-PASS head vertical delta 0,1694951 wind response 0,7131632
+PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 74,4 allocated MiB 251 reserved MiB 332
+PASS head vertical delta 0,2029476 wind response 0,7080429
 PASS fixed pause and second rush
-PASS action sensor frames 1936 luminance reads 228
+PASS action sensor frames 1933 luminance reads 228
 PASS surface textures and sky
 PASS environment shaders and contact field
 PASS open arch
@@ -34,17 +34,17 @@ PASS wind wake swaps sides at main outcrop
 PASS bounded exposure and wind filtering
 PASS phantom steps separate from encounters
 PASS covered flank (8.30, 3.58, 51.90) edge (5.65, 3.83, 51.90)
-PASS covered flank (-61.89, 51.92, 355.90) edge (-59.24, 52.48, 355.90)
-PASS covered flank (92.05, 46.53, 489.90) edge (89.40, 46.80, 489.90)
-PASS covered flank (-10.63, 63.83, 759.90) edge (-7.97, 63.80, 759.90)
+PASS covered flank (-61.89, 51.93, 355.90) edge (-59.24, 52.54, 355.90)
+PASS covered flank (92.05, 46.54, 489.90) edge (89.40, 46.70, 489.90)
+PASS covered flank (-10.63, 63.94, 759.90) edge (-7.97, 63.63, 759.90)
 PASS nonverbal side cues
 PASS sustained binocular warning
 PASS observer memory
 PASS look aside de-escalates
-PASS walk True 425 seconds (0.00, 92.72, 1080.07)
-PASS walk False 454,6 seconds (0.00, 92.72, 1080.07)
-PASS sprint True 244,8 seconds (0.00, 92.72, 1080.03)
-PASS sprint False 271,75 seconds (0.00, 92.72, 1080.06)
+PASS walk True 425,35 seconds (0.00, 92.56, 1080.03)
+PASS walk False 454,95 seconds (0.00, 92.56, 1080.14)
+PASS sprint True 245,55 seconds (0.00, 92.56, 1080.08)
+PASS sprint False 272,35 seconds (0.00, 92.56, 1080.04)
 PASS outcome 1
 PASS outcome 2
 PASS outcome 3
@@ -115,4 +115,4 @@ PASS tool 4
 PASS tool 5
 PASS tool 6
 PASS restart
-PASS helmet stereo 0,6695095 speaker True puffs 194 EV -0,1211749 to 0,4598071
+PASS walk stereo 0,3252636 distance 77,24638 steps 77 puffs 277 EV -0,1465144 to 0,4580221

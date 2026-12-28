@@ -29,7 +29,7 @@ public partial class Pass {
  void Blow(float dt){
   float strength=.73f+.27f*gust;
  float baseline=.33f+.27f*gust+.055f*Mathf.Sin(.27f*clock+.019f*pos.z);
- stormDensity=Mathf.Lerp(stormDensity,Mathf.Lerp(baseline,1,veil),1-Mathf.Exp(-dt*3.4f));
+ stormDensity=Mathf.Lerp(stormDensity,Mathf.Lerp(baseline,1,Mathf.Max(veil,.92f*Bell((Mathf.Repeat(clock+21,43)-39)*.73f)*localWind)),1-Mathf.Exp(-dt*3.4f));
  Shader.SetGlobalFloat(airIdVeil,stormDensity);
   SurfaceMotion();
   driftDistance+=dt*AirDirection.x*(6.3f+strength*7.4f);

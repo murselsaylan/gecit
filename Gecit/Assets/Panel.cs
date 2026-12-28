@@ -15,7 +15,7 @@ public partial class Pass{
  colour.contrast.Override(10);colour.saturation.Override(1);
  var vignette=volume.profile.Add<Vignette>(true);
  vignette.intensity.Override(.085f);vignette.smoothness.Override(.38f);
- motion=volume.profile.Add<MotionBlur>(true);motion.intensity.Override(0);
+ motion=volume.profile.Add<MotionBlur>(true);motion.intensity.Override(blur?.22f:0);
  mask=new Texture2D(1024,512,TextureFormat.RGBA32,false);
  var pix=new Color32[1024*512];for(int y=0;y<512;y++)for(int x=0;x<1024;x++){
  float r=Sqrt(Pow(Abs(x-512)-131,2)+(y-256)*(y-256));pix[y*1024+x]=new Color(0,0,0,Clamp01((r-180)/72)*.55f+.45f*Clamp01((r-248)/3));}

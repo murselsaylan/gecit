@@ -25,7 +25,7 @@ public partial class Pass {
  float bed=p.y+.31f*p.x-.2f*p.z+.032f*N(u*4,p.y*7);
  float cleft=Abs(Sin(14*bed+1.6f*N(p.z*2,p.x*2)));
  float depth=.021f*N(u*7,p.y*9)+.011f*N(p.z*26,p.x*26)-.014f*Bell(5*cleft);
- pts[i]=p+norms[i]*depth;
+ pts[i]=p+norms[i]*(depth+.051f*N(u*1.72f,p.y*2.6f)-.037f*Bell(cleft*2.2f));
  }
  mesh.SetVertices(pts);mesh.RecalculateNormals();mesh.RecalculateBounds();
  return mesh;
