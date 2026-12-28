@@ -6,6 +6,11 @@ public partial class Pass{
  Verify(snow.shader.isSupported&&spindrift.shader.isSupported&&snow.GetTexture("_Shelter")!=null&&snow.GetTexture("_Shelter").width==720,"environment shaders and contact field");
  Verify(Visible(P(0,815,1.5f),P(0,825,1.5f)),"open arch");
  Verify(sounds[8]!=null&&sounds[8].length>4&&mufflers[0]!=null,"ice and acoustic filters");
+ Verify(cfg.run>4&&Sprint(true,.9f,false)&&!Sprint(true,.13f,false)&&Sprint(true,.13f,true),"sprint speed and recovery");
+ Verify(crags[0].vertexCount>1000&&crags[1].vertexCount<crags[0].vertexCount&&Resources.Load<TextAsset>("Relief").bytes.Length==6553600,"scanned cliffs and alpine elevation");
+ Verify(sounds.Length==12&&sounds[9].samples>0&&sounds[10].samples>0&&sounds[11].samples>0,"spatial fracture breath and reverse wind");
+ var before=shared;int outcome=end;Trace(pos+Vector3.forward*9,Vector3.back);Uncanny(.05f);
+ Verify(traceIndex==1&&before==shared&&outcome==end,"phantom steps separate from encounters");
  var target=birds[0];target.root.position=target.home;target.state=0;target.seen=target.heat=target.alarm=target.rest=0;target.warnings=0;target.goal=pos;target.sit=1;
  tool=1;up=true;Pose(target,.1f,53);cam.transform.position=P(0,0,1.51f);cam.transform.LookAt(target.face);
  for(int i=0;i<28;i++)Sense(target,53,.12f);
@@ -29,4 +34,6 @@ public partial class Pass{
  Verify(Visible(P(0,0,1.51f),P(3,53,2.32f)),"initial gaze");
  }
 }
+
+
 

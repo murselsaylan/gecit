@@ -18,3 +18,4 @@
 *.sln
 Thumbs.db
 .DS_Store
+/Zirve/*DoNotShip*/

@@ -14,12 +14,13 @@ public partial class Pass:MonoBehaviour {
  public static float H(float x,float z){
  float d=Dist(x,z),s=Split(z);
  float baseH=.084f*z+1.65f*Sin(z*.043f)+1.2f*Sin(x*.16f+z*.025f)+.54f*N(x*.22f,z*.22f)+.14f*N(x*.72f,z*.72f);
- float flank=Max(0,d-11);
+ float flank=Max(0,d-11+3.4f*Sin(.083f*z)+1.3f*Sin(.27f*z));
  // Cornice above the western drop.
  if(z>378&&z<463)baseH-=3.2f*SmoothStep(0,1,(-x+PathX(z,true)-7)*.75f)*Sin((z-378)*PI/85);
  baseH=Lerp(.069f*z-.76f*Sin(PI*z/52)+.32f*Sin(x*.19f)+.19f*N(x*.25f,z*.25f),baseH,SmoothStep(0,1,(z-55)/64));
  baseH+=.44f*N(x*.13f,z*.09f)+.17f*N(x*.25f,z*.45f)+.44f*Sin(z*.29f+x*.14f)*SmoothStep(0,1,(d-3)/9);
- return baseH+(Lerp(26,4,SmoothStep(0,1,(x+30)/60))*s*s)+flank*(N(x*.052f,z*.052f)*.62f+.26f*N(x*.15f,z*.15f)+(x>PathX(z,false)+11?.68f:x<PathX(z,true)-11?-1.65f:-.53f));
+ baseH+=SmoothStep(0,1,(d-2)/7)*(.9f*N(x*.081f,z*.065f)+.27f*Sin(x*.65f+z*.218f));
+ return baseH+(Lerp(26,4,SmoothStep(0,1,(x+30)/60))*s*s)+flank*(N(x*.022f,z*.022f)*.37f+.10f*N(x*.059f,z*.059f)+(x>PathX(z,false)+11?.53f:x<PathX(z,true)-11?-1.65f:-.53f));
  }
  static Vector3 P(float x,float z,float up=0)=>V(x,H(x,z)+up,z);
  static bool Deep(Vector3 p)=>p.x>0&&Split(p.z)>.13f;
@@ -50,28 +51,6 @@ public partial class Pass:MonoBehaviour {
  var rings=new Vector3[11];for(int j=0;j<=10;j++){float a=j*PI/10;rings[j]=V(x*Sin(a),-y*Cos(a),z*Sin(a));}
  return Show(parent,Loft(rings,n).Mesh(),m,pos);}
  List<Vector3> blocks=new();
- void Rock(float x,float z,float w,float h,float lean=0,bool block=true){
- var g=Loft(new[]{V(w,-Max(h*.76f,w*2.6f),w*.84f),V(w,0,w*.77f),V(w*.81f,h*.65f,w*.68f),V(w*.53f,h,w*.6f),V(.01f,h*1.07f,.01f)},10,.29f);
- // Split each face into contiguous weathered strata, preserving edge positions.
- var detail=new Geo();int cuts=w>2?5:2;
- Vector3 Erode(Vector3 p){
- float seam=p.y+.37f*p.x-.19f*p.z;
- float f=N(p.x*1.4f+z,p.z+seam*.58f);
- float k=1+.20f*f+.09f*N(p.z*4+seam*2,p.x*4)+.04f*Sin(seam*7);
- return V(p.x*k,p.y+.19f*f*w,p.z*k);}
- for(int j=0;j<g.t.Count;j+=3){
- var u=g.v[g.t[j]];var v=g.v[g.t[j+1]];var c=g.v[g.t[j+2]];
- for(int a1=0;a1<=cuts;a1++)for(int a2=0;a2<=cuts-a1;a2++){
- int index=detail.v.Count;detail.Add(Erode(u+(v-u)*((float)a1/cuts)+(c-u)*((float)a2/cuts)));
- if(a1==0)continue;int old=index-(cuts-a1+2);
- detail.t.Add(old);detail.t.Add(index);detail.t.Add(old+1);
- if(a2>0){detail.t.Add(old);detail.t.Add(index-1);detail.t.Add(index);}
- }}
- var a=Show(transform,detail.Mesh(),stone,P(x,z),"Gnays");a.localEulerAngles=V(0,R.Range(-10,10),lean);
- if(block){blocks.Add(V(x,w*1.18f+.45f,z));a.gameObject.AddComponent<MeshCollider>();}}
- static float Ridge(float x,float z){
- float sum=0;for(float f=1;f<100;f*=2.13f)sum+=(.32f-Abs(N(x*f/660,z*f/660)))*720/f;
- return sum;}
  void World(){
  snow=Landscape(1);stone=Landscape(2);fur=Mat("fff9e8",3);skin=Mat("e6dfcc");black=Mat("171118",5);bone=Mat("baa99b",6);cloth=Mat("273645");leather=Mat("352e2b");red=Mat("d45b24");metal=Mat("85939a");traceMat=Mat("92acc4");sky=Landscape(4);
  for(int tile=-1;tile<12;tile++){
@@ -79,19 +58,25 @@ public partial class Pass:MonoBehaviour {
  float z=tile*100+j;int k=g.v.Count;g.Add(P(i,z),Ice(V(i,0,z))?1:0);
  if(i>-160&&j>0)g.Quad(k-362,k-1,k-361,k);}
  Show(transform,g.Mesh(),snow,Vector3.zero,"Firn");}
- for(int band=0;band<3;band++){
- var g=new Geo();for(int j=0;j<=76;j++)for(int i=0;i<=680;i++){
- float a=i*PI/340,r=320+band*1120+j*15,x=r*Cos(a),z=r*Sin(a)*1.95f+520;
- float y=-460+Min(1,j/28f)*(305+band*247+Ridge(x,z)*(1+band*.48f)+114*Sin(a*13+band)+63*Sin(7*a));
- int k=g.v.Count;g.Add(V(x,y,z));if(i>0&&j>0)g.Quad(k-682,k-681,k-1,k);}
- Show(transform,g.Mesh(),Landscape(7),Vector3.zero,"Masif").GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;}
- Rock(-9,57,3,11,13);Rock(-6,57,2,10,-9);Rock(11,89,4,5);
+ MountainRange(); Rock(-9,57,3,11,13);Rock(-6,57,2,10,-9);Rock(11,89,4,5);
  for(int i=0;i<570;i++){float z=R.Range(-20,1140);bool left=i%3==0;float x=PathX(z,left)+(R.value<.5f?-1:1)*R.Range(left?12:9,46);float w=R.Range(.35f,5.7f);if(Dist(x,z)>w*1.6f+4&&Abs(x)>w+4)Rock(x,z,w,w*R.Range(.6f,2.8f),R.Range(-18,18));}
  for(int i=-1;i<=1;i+=2)Rock(i*12,820,7,32,i*10);
  NaturalSpan();
+ var savedStones=R.state;
+ for(int j=0;j<124;j++){
+  float z=R.Range(4,1110),side=j%2==0?1:-1;
+  float x=PathX(z,j%3==0)+side*(6+R.Range(0,4));
+  if(Dist(x,z)<5||Abs(z-820)<20||Abs(z-57)<8)continue;
+  float w=R.Range(.36f,1.45f);
+  Rock(x,z,w,w*R.Range(.51f,1.23f),R.Range(-17,17));
+ }
+ R.state=savedStones;
  Rock(PathX(416,true)-4,416,1.8f,4);Rock(8,1078,4,8);
  SurfaceDetail();
  var dome=Oval(cam.transform,sky,Vector3.zero,7000,7000,7000,64);dome.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
- var sun=Node("Güneş",transform,Vector3.zero).gameObject.AddComponent<Light>();sun.type=LightType.Directional;sun.transform.eulerAngles=V(48,58,0);sun.intensity=1.05f;sun.color=new Color(1,.94f,.83f);sun.shadows=LightShadows.Hard;sun.shadowBias=.15f;
+ var sun=Node("Güneş",transform,Vector3.zero).gameObject.AddComponent<Light>();sun.type=LightType.Directional;sun.transform.eulerAngles=V(32,-58,0);sun.intensity=1.19f;sun.color=new Color(1,.94f,.83f);sun.shadows=LightShadows.Hard;sun.shadowBias=.075f;sun.shadowNormalBias=.32f;
  }
 }
+
+
+

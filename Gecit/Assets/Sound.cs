@@ -2,14 +2,14 @@ using UnityEngine;
 using static UnityEngine.Mathf;
 
 public partial class Pass {
-    AudioClip[] sounds=new AudioClip[9];
+    AudioClip[] sounds=new AudioClip[12];
     AudioSource[] channels=new AudioSource[18];
     AudioSource wind, drone, lungs;
     AudioLowPassFilter[] mufflers=new AudioLowPassFilter[18];
     float nextFracture=27, lastStride, loneStep, nextStep=42, priorSpeed;
     float windLevel=1, nextWhisper;
     int channel;
-    static readonly string[] captions={"Rüzgâr","Kar eziliyor","İnce, derin bir çağrı","Boğuk insan sesi","Telsiz sinyali","Kesik, sert bir çağrı","Uğultu","Nefes","Uzakta buz çatırdıyor"};
+    static readonly string[] captions={"Rüzgâr","Kar eziliyor","İnce, derin bir çağrı","Boğuk insan sesi","Telsiz sinyali","Kesik, sert bir çağrı","Uğultu","Nefes","Uzakta buz çatırdıyor","Taşlar yuvarlanıyor","Yakında bir nefes","Rüzgâr tersine döndü"};
     static float Bell(float x)=>Exp(-x*x);
     static AudioClip Synthesize(int id,float seconds){
         const int sr=22050;
@@ -48,6 +48,20 @@ public partial class Pass {
                   +.12f*mid*Bell((u-.1f)*12)+.05f*low; break;
             case 4:
                 s=.2f*mid+.11f*r+.22f*Sin(2*PI*940*t)*(Bell((u-.21f)*20)+Bell((u-.54f)*20));break;
+            case 9:
+                // Damped clusters of stone impacts with decreasing intervals.
+                for(int j=0;j<12;j++){
+                    float elapsed=t-.09f-3.4f*(1-Pow(.84f,j));
+                    if(elapsed>=0)s+=Exp(-elapsed*(15+j))*(.7f*mid+low+.17f*Sin(elapsed*(1120+j*431)))*(.97f-.049f*j);
+                }break;
+            case 10:
+                phase+=2*PI*(118+8*Sin(t*4))/sr;
+                s=(mid-low)*(.5f*Bell((u-.23f)*9)+.68f*Bell((u-.67f)*5))+
+                   (.23f*low+.043f*Sin(phase))*Bell((u-.61f)*6);
+                break;
+            case 11:
+                phase+=2*PI*(182+67*Sin(PI*u)+12*Sin(t*2.8f))/sr;
+                s=(low*1.4f+.14f*mid+.04f*Sin(phase)+.018f*Sin(2.02f*phase))*Pow(Sin(PI*u),2);break;
             case 8:
                 // Ice stress release: a brief fracture and a dispersing tail.
                 float burst=Bell((t-.12f)*60)+.58f*Bell((t-.28f)*35)+.37f*Bell((t-.71f)*26);
@@ -74,7 +88,7 @@ public partial class Pass {
     }
     void SoundSetup(){
         AirborneSnow();
-        float[] lengths={8,.41f,3.8f,1.18f,.56f,2,4,4.5f,4.2f};
+        float[] lengths={8,.41f,3.8f,1.18f,.56f,2,4,4.5f,4.2f,3.9f,2.76f,5.6f};
         for(int i=0;i<lengths.Length;i++)sounds[i]=Synthesize(i,lengths[i]);
         wind=Loop(0);drone=Loop(6);lungs=Loop(7);
         for(int i=0;i<channels.Length;i++){
@@ -106,6 +120,7 @@ public partial class Pass {
         if(subs&&notice<=0&&volume>.13f)Say(captions[id],1.8f);
     }
     void Mix(float dt){
+        Uncanny(dt);
         windLevel=MoveTowards(windLevel,Clamp01(quiet),.37f*dt);
         gust=Clamp01(.52f+.27f*Sin(clock*.45f)+.25f*Sin(.177f*clock+pos.z*.07f)+.12f*Sin(.88f*clock));
         spindrift.SetFloat("_Gust",gust);
@@ -121,7 +136,7 @@ public partial class Pass {
         // A delayed footfall after stopping never enters sensing or memory.
         if(speed>.33f)lastStride=clock;
         if(!survey&&clock>nextStep&&priorSpeed>.33f&&speed<=.33f&&stress>.18f&&quiet>.65f){
-            loneStep=lastStride+.69f;nextStep=clock+63;
+            loneStep=lastStride+.69f;nextStep=clock+39;
         }
         priorSpeed=speed;
         if(loneStep>0&&clock>loneStep){
@@ -138,3 +153,4 @@ public partial class Pass {
         }
     }
 }
+

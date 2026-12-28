@@ -77,11 +77,11 @@ public partial class Pass {
   const int sections=92,sides=48;
   for(int i=0;i<=sections;i++){
    float t=i/(float)sections,a=Lerp(-1.61f,1.61f,t);
-   var center=V(13.2f*Sin(a),14.7f+14*Cos(a)+1.6f*Sin(2*a),1.6f*Sin(a*3));
+   var center=V(13.2f*Sin(a),14.7f+14*Cos(a)+2.5f*Sin(2*a)+.71f*Cos(7*a),1.6f*Sin(a*3));
    var radial=V(Sin(a),Cos(a),0);
    for(int j=0;j<sides;j++){
     float b=j*2*PI/sides;
-    float radius=5.2f+1.28f*Sin(3*a+.77f)+1.04f*Cos(6*a)+1.57f*Abs(Sin(a));
+    float radius=5.2f+1.28f*Sin(3*a+.77f)+1.16f*Cos(6*a)+.63f*Sin(9*a)+1.57f*Abs(Sin(a));
     var p=center+radial*(Cos(b)*radius)+Vector3.forward*(Sin(b)*6);
     float stratum=p.y+.32f*p.x;
     float fracture=N(p.x*.25f+p.z*.14f,stratum*.64f)*1.67f+.45f*N(p.z*1.86f,p.x*.8f+stratum)+N(p.x*.36f,p.z*.35f);
@@ -98,4 +98,5 @@ public partial class Pass {
   if(field)field.GetComponent<Renderer>().sharedMaterial=new Material(Resources.Load<Shader>("SnowDust"));
  }
 }
+
 

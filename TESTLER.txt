@@ -6,15 +6,20 @@ PASS memory
 PASS escape
 PASS outcomes
 PASS reset
+PASS alternating crouch pursuit
 PASS surface textures and sky
 PASS environment shaders and contact field
 PASS open arch
 PASS ice and acoustic filters
+PASS sprint speed and recovery
+PASS scanned cliffs and alpine elevation
+PASS spatial fracture breath and reverse wind
+PASS phantom steps separate from encounters
 PASS sustained binocular warning
 PASS observer memory
 PASS look aside de-escalates
-PASS walk True 710,4 seconds (0.00, 92.72, 1080.01)
-PASS walk False 783,1 seconds (0.00, 92.72, 1080.02)
+PASS walk True 710,65 seconds (0.00, 92.72, 1080.07)
+PASS walk False 783,2 seconds (0.00, 92.71, 1080.01)
 PASS outcome 1
 PASS outcome 2
 PASS outcome 3

@@ -33,7 +33,7 @@ public partial class Pass{
  if(i==5){pos=P(0,0);tool=4;up=false;pitch=-9;yaw=0;birds[0].state=1;birds[0].root.position=P(0,6.7f);birds[0].goal=pos;birds[0].last=-99;birds[0].seen=4;}
  yield return new WaitForSeconds(i==5?2.7f:1.7f);yield return new WaitForEndOfFrame();
  ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../View"+i+".png");yield return new WaitForSeconds(.42f);}
- RuntimeChecks();surveyReset=true;Restart();}
+ yield return RushCheck();RuntimeChecks();surveyReset=true;Restart();}
  void Lock(){Cursor.lockState=paused||done?CursorLockMode.None:CursorLockMode.Locked;Cursor.visible=paused||done;Time.timeScale=paused||done?0:1;}
  void Say(string s,float t=3){message=s;notice=t;}
  void Restart(){Time.timeScale=1;SceneManager.LoadScene(0);}
@@ -71,18 +71,18 @@ public partial class Pass{
  ducked=Key(KeyCode.LeftControl)||Key(KeyCode.RightControl);
  Vector3 input=V((Key(KeyCode.D)?1:0)-(Key(KeyCode.A)?1:0),0,(Key(KeyCode.W)?1:0)-(Key(KeyCode.S)?1:0)).normalized;
  if(test)input=V(PathX(pos.z+1,left)-pos.x,0,1).normalized;var dir=Quaternion.Euler(0,yaw,0)*input;
- running=Key(KeyCode.LeftShift)&&!ducked&&!up&&stamina>.09f&&input.sqrMagnitude>0;
+ running=Sprint(Key(KeyCode.LeftShift)&&!test&&!ducked&&!up&&input.sqrMagnitude>0,stamina,running);
  bool deep=Deep(pos);float slope=H(pos.x+dir.x,pos.z+dir.z)-H(pos.x,pos.z);
- stamina=Clamp01(stamina+dt*(input.sqrMagnitude==0?.16f:running?-.084f:.043f-Max(0,slope)*.1f-(deep?.033f:0)));
+ stamina=Clamp01(stamina+dt*(input.sqrMagnitude==0?.16f:running?-.073f-Max(0,slope)*.042f-(deep?.017f:0):.043f-Max(0,slope)*.1f-(deep?.033f:0)));
  float rate=(running?cfg.run:cfg.walk)*(ducked?.47f:1)*(hurt?.56f:1)*(deep?.91f:1)*(rope?.83f:1)*Clamp(1-slope*.87f,.42f,1.17f)*(.83f+.17f*stamina);
- vel=Vector3.Lerp(vel,dir*rate,dt*(Ice(pos)&&!rope?1.42f:13));
+ vel=Vector3.MoveTowards(vel,dir*rate,dt*(Ice(pos)&&!rope?2.6f:running?8.7f:12.8f));
  var p=pos+vel*dt;
  if(!Clear(p)){p.x=pos.x;if(!Clear(p)){p.x=pos.x+vel.x*dt;p.z=pos.z;if(!Clear(p))p=pos;}}
  if(rope&&(p-anchor).sqrMagnitude>900&&(p-anchor).sqrMagnitude>(pos-anchor).sqrMagnitude)p=pos;
  float y=H(p.x,p.z);if(y>pos.y+.42f&&!rope){p=pos;y=pos.y;}
  if(y<pos.y-.14f&&!rope){fall+=dt*10;p.y=Max(y,pos.y-fall*dt);}else{if(fall>5){hurt=true;Say("Bileğin incindi • 5");}fall=0;p.y=y;}
  speed=Vector2.Distance(new Vector2(p.x,p.z),new Vector2(pos.x,pos.z))/dt;
- pos=p;float prev=stride;stride+=speed*dt*(deep?5:4.3f);slant=Lerp(slant,slope,dt*4);
+ pos=p;float prev=stride;stride+=speed*dt*(running?(deep?3.18f:2.81f):(deep?5:4.3f));slant=Lerp(slant,slope,dt*4);
  if(!test&&Floor(prev/PI)!=Floor(stride/PI)){
  Play(1,pos,(running?.67f:.34f)*(ducked?.33f:1));var a=marks[foot++%marks.Length];var q=pos+Quaternion.Euler(0,yaw,0)*Vector3.right*(foot%2==0?.113f:-.113f);
  a.position=P(q.x,q.z,.009f);a.eulerAngles=V(slope*-46,yaw,0);}
@@ -100,6 +100,8 @@ public partial class Pass{
  line.gameObject.SetActive(rope);if(rope){var v=anchor-hand.position;line.position=hand.position+v*.5f;line.up=v.normalized;line.localScale=V(1,v.magnitude,1);}
  }
 }
+
+
 
 
 

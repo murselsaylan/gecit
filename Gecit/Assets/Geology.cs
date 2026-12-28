@@ -1,0 +1,56 @@
+using UnityEngine;
+using System.IO;
+using static UnityEngine.Mathf;
+using R=UnityEngine.Random;
+public partial class Pass {
+ readonly Mesh[] crags=new Mesh[8];
+ void MountainRange(){
+  using(var input=new BinaryReader(new MemoryStream(Resources.Load<TextAsset>("Crags").bytes))){
+   for(int j=0;j<crags.Length;j++){
+    var points=new Vector3[input.ReadInt32()];var tris=new int[input.ReadInt32()];
+    for(int i=0;i<points.Length;i++)points[i]=V(input.ReadSingle(),input.ReadSingle(),input.ReadSingle());
+    for(int i=0;i<tris.Length;i++)tris[i]=input.ReadInt32();
+    Mesh m=crags[j]=new Mesh{name="Granit "+j,vertices=points,triangles=tris};
+    m.RecalculateNormals();m.RecalculateBounds();
+   }
+  }
+  var relief=Resources.Load<TextAsset>("Relief").bytes;
+  var material=Landscape(7);
+  const int side=1280;
+  float Height(int i,int j){
+   int k=4*(Clamp(i,0,side-1)+side*Clamp(j,0,side-1));return (short)(relief[k]+256*relief[k+1])/16f;
+  }
+  // Shared central differences across the patch boundaries preserve continuous ridge lighting.
+  for(int z=0;z<side-1;z+=160)for(int x=0;x<side-1;x+=160){
+   int w=Min(161,side-x),h=Min(161,side-z);
+   var pts=new Vector3[w*h];var normals=new Vector3[w*h];var uv=new Vector2[w*h];var tri=new int[6*(w-1)*(h-1)];
+   int index=0;
+   for(int j=0;j<h;j++)for(int i=0;i<w;i++){
+    int u=x+i,v=z+j,k=j*w+i,t=4*(u+v*side);
+    pts[k]=V((u-804)*8,Height(u,v),(780-v)*8+510);
+    normals[k]=V(Height(u-1,v)-Height(u+1,v),16,Height(u,v+1)-Height(u,v-1)).normalized;
+    uv[k]=new Vector2(relief[t+2]/255f,relief[t+3]/255f);
+    if(i*j==0)continue;
+    tri[index++]=k-w-1;tri[index++]=k-w;tri[index++]=k-1;
+    tri[index++]=k-1;tri[index++]=k-w;tri[index++]=k;
+   }
+   var m=new Mesh{vertices=pts,normals=normals,uv=uv,triangles=tri};
+   var part=Show(transform,m,material,Vector3.zero,"Alp masifi");
+   part.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+  }
+ }
+ void Rock(float x,float z,float w,float h,float lean=0,bool block=true){
+  int shape=R.Range(0,4)*2;
+  var parent=Node("Gnays",transform,P(x,z));
+  parent.localEulerAngles=V(R.Range(-7,7),R.Range(-38,38),lean);
+  // Pin the base below the local surface even on scree slopes.
+  parent.localScale=V(w*1.02f,h*.755f,w*R.Range(.81f,1.04f));
+  var center=V(0,.33f,0);
+  var fine=Show(parent,crags[shape],stone,center);
+  var coarse=Show(parent,crags[shape+1],stone,center);
+  var lod=parent.gameObject.AddComponent<LODGroup>();
+  lod.SetLODs(new[]{new LOD(.073f,new Renderer[]{fine.GetComponent<Renderer>()}),new LOD(.002f,new Renderer[]{coarse.GetComponent<Renderer>()})});
+  lod.RecalculateBounds();
+  if(block){blocks.Add(V(x,w*1.18f+.45f,z));coarse.gameObject.AddComponent<MeshCollider>().sharedMesh=crags[shape+1];}
+ }
+}

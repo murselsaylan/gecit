@@ -23,6 +23,7 @@ public static class Forge{
  AssetDatabase.SaveAssets();}
  [MenuItem("Geçit/Windows")]
  public static void Build(){Setup();Pass.Check();
- var report=BuildPipeline.BuildPlayer(new[]{path},"../Windows/Gecit.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);
+ var report=BuildPipeline.BuildPlayer(new[]{path},System.Environment.GetEnvironmentVariable("GECIT_BUILD")??"../Windows/Gecit.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);
  if(report.summary.result!=BuildResult.Succeeded)throw new System.Exception(report.summary.result.ToString());}
 }
+

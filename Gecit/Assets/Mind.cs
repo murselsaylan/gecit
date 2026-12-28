@@ -69,7 +69,7 @@ public partial class Pass{
  if(d<2.85f||b.timer>3&&d<4){
  bool front=Vector3.Dot(cam.transform.forward,(b.face.position-cam.transform.position).normalized)>.55f;
  if(b.warnings>=2&&front&&b.los){
- if(b.alarm<4){Play(5,b.face.position,.8f);Say("Keskin çift çağrı • Dur ve bakışını yana kaydır",4);b.alarm=4;b.timer=0;}
+ if(b.alarm<4){Play(5,b.face.position,.8f);Say("Keskin çift çağrı • Dur ve bakışını yana kaydır",4);b.alarm=4;}
  b.alarm+=dt;
  if(Exit(running,Vector3.Dot(cam.transform.forward,(b.face.position-cam.transform.position).normalized),speed,ptt>0))Outcome(b,3);
  else if(b.alarm>8)Outcome(b,5);}
@@ -79,13 +79,13 @@ public partial class Pass{
  if(b.state==6&&clock>b.rest){b.state=0;b.goal=b.home;b.seen=0;}
  if(b.state==6)b.goal=b.home+V(6,0,4);
  if(b.state==6||b.state==4||b.state==1&&clock-b.last<5){
- float pace=b.state==4?38:b.state==6?1.8f:b.trigger==5?.95f:.29f;
+ float pace=b.state==4?RushRate(b.timer,d):b.state==6?1.8f:b.trigger==5?.95f:.29f;
  var dest=b.state==6?b.home+V(6,0,4):b.goal;
  var v=dest-r.position;v.y=0;
  if(v.magnitude>(b.state==4?2.55f:b.state==6?.2f:4)){
- var p=r.position+v.normalized*Min(pace*dt,v.magnitude-(b.state==4?2.55f:0));r.position=P(p.x,p.z);float prev=b.step;b.step+=dt*pace*4;
+ var p=r.position+v.normalized*Min(pace*dt,v.magnitude-(b.state==4?2.55f:0));r.position=P(p.x,p.z);float prev=b.step;b.step+=b.state==4?FootPhase(Min(pace*dt,v.magnitude-2.55f),pace):dt*pace*4;
  if(Floor(prev/PI)!=Floor(b.step/PI)&&d<25)Play(1,r.position,.65f);}}
- Pose(b,dt,d);
+ Locomotion(b,dt,d);
  }
  quiet=MoveTowards(quiet,closest,dt*.57f);stress=Clamp01(stress+dt*(quiet<.68f?.041f:-.007f));
  if(stress>.48f&&clock>murmur){Play(3,pos+V(8*Sin(clock),3,8*Cos(clock)),.38f);murmur=clock+17;}
@@ -102,6 +102,7 @@ public partial class Pass{
  foreach(var b in birds){b.root.position=b.home;b.state=0;b.goal=b.home;b.los=b.heard=false;b.rest=clock+18;b.alarm=b.heat=b.seen=0;b.warnings=0;}
  Say(end==4?"Bilincin geri geldi":"Son güvenli noktadasın");}
 }
+
 
 
 
