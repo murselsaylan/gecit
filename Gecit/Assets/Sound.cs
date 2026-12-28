@@ -116,6 +116,7 @@ public partial class Pass {
         }
     }
     void Voice(int id,Vector3 p,float volume,float pitch,float delay,bool local){
+        Cue(id,p,volume,pitch,delay,local);
         int slot=channel++%channels.Length;var src=channels[slot];src.Stop();
         float dist=(p-pos).magnitude;
         bool obstructed=!local&&Physics.Linecast(pos+Vector3.up,p+Vector3.up);

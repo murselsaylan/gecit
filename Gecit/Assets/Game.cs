@@ -22,7 +22,7 @@ public partial class Pass{
  line=Oval(transform,red,Vector3.zero,.014f,.5f,.014f);
  Gear();Optics();SoundSetup();survey=Array.IndexOf(Environment.GetCommandLineArgs(),"-survey")>=0;
  StartDay();Lock();
- if(survey&&surveyReset){Debug.Log(!arch&&clock==0&&stress==0&&end==0&&shared.Age(clock)>155&&birds[0].warnings==0?"PASS restart":"FAIL restart");Application.Quit();return;}if(survey)Application.runInBackground=true;if(survey)StartCoroutine(Array.IndexOf(Environment.GetCommandLineArgs(),"-take")>=0?Take():Survey());
+ if(survey&&surveyReset){Debug.Log(!arch&&clock==0&&stress==0&&end==0&&shared.Age(clock)>155&&birds[0].warnings==0?"PASS restart":"FAIL restart");Application.Quit();return;}if(survey)Application.runInBackground=true;if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-showcase")>=0){StartCoroutine(Showcase());return;}if(survey)StartCoroutine(Array.IndexOf(Environment.GetCommandLineArgs(),"-take")>=0?Take():Survey());
  }
  IEnumerator Survey(){
  subs=false;notice=0;yield return Trial();for(int i=0;i<6;i++){
