@@ -2,12 +2,14 @@ using UnityEngine;
 using static UnityEngine.Mathf;
 
 public partial class Pass {
-    AudioClip[] sounds=new AudioClip[8];
+    AudioClip[] sounds=new AudioClip[9];
     AudioSource[] channels=new AudioSource[18];
     AudioSource wind, drone, lungs;
+    AudioLowPassFilter[] mufflers=new AudioLowPassFilter[18];
+    float nextFracture=27, lastStride, loneStep, nextStep=42, priorSpeed;
     float windLevel=1, nextWhisper;
     int channel;
-    static readonly string[] captions={"Rüzgâr","Kar eziliyor","İnce, derin bir çağrı","Boğuk insan sesi","Telsiz sinyali","Kesik, sert bir çağrı","Uğultu","Nefes"};
+    static readonly string[] captions={"Rüzgâr","Kar eziliyor","İnce, derin bir çağrı","Boğuk insan sesi","Telsiz sinyali","Kesik, sert bir çağrı","Uğultu","Nefes","Uzakta buz çatırdıyor"};
     static float Bell(float x)=>Exp(-x*x);
     static AudioClip Synthesize(int id,float seconds){
         const int sr=22050;
@@ -46,6 +48,12 @@ public partial class Pass {
                   +.12f*mid*Bell((u-.1f)*12)+.05f*low; break;
             case 4:
                 s=.2f*mid+.11f*r+.22f*Sin(2*PI*940*t)*(Bell((u-.21f)*20)+Bell((u-.54f)*20));break;
+            case 8:
+                // Ice stress release: a brief fracture and a dispersing tail.
+                float burst=Bell((t-.12f)*60)+.58f*Bell((t-.28f)*35)+.37f*Bell((t-.71f)*26);
+                phase+=2*PI*(58+410*Exp(-4*t)+3*Sin(11*t))/sr;
+                s=burst*(mid+.7f*low)+(.7f*low+.052f*Sin(phase)+.028f*Sin(phase*1.713f))*Exp(-1.14f*t)*Clamp01(t*8);
+                break;
             case 6:
                 s=.42f*Sin(2*PI*56*t)+.32f*Sin(2*PI*56.5f*t)+.18f*Sin(2*PI*112*t+Sin(PI*t))+.18f*low;
                 break;
@@ -65,16 +73,21 @@ public partial class Pass {
         src.clip=sounds[id];src.volume=0;src.loop=true;src.Play();return src;
     }
     void SoundSetup(){
-        float[] lengths={8,.41f,3.8f,1.18f,.56f,2,4,4.5f};
+        AirborneSnow();
+        float[] lengths={8,.41f,3.8f,1.18f,.56f,2,4,4.5f,4.2f};
         for(int i=0;i<lengths.Length;i++)sounds[i]=Synthesize(i,lengths[i]);
         wind=Loop(0);drone=Loop(6);lungs=Loop(7);
         for(int i=0;i<channels.Length;i++){
             var s=channels[i]=Node("Yankı",transform,Vector3.zero).gameObject.AddComponent<AudioSource>();
+            mufflers[i]=s.gameObject.AddComponent<AudioLowPassFilter>();
             s.dopplerLevel=0;s.rolloffMode=AudioRolloffMode.Linear;s.maxDistance=130;s.minDistance=2;
         }
     }
     void Voice(int id,Vector3 p,float volume,float pitch,float delay,bool local){
-        var src=channels[channel++%channels.Length];src.Stop();
+        int slot=channel++%channels.Length;var src=channels[slot];src.Stop();
+        float dist=(p-pos).magnitude;
+        bool obstructed=!local&&Physics.Linecast(pos+Vector3.up,p+Vector3.up);
+        mufflers[slot].cutoffFrequency=local?20000:obstructed?1050:delay>0?2380:Max(2850,15000-dist*112);
         src.transform.position=p;src.spatialBlend=local?0:1;src.clip=sounds[id];src.pitch=pitch;
         src.volume=Clamp01(volume);src.PlayDelayed(delay);
     }
@@ -94,7 +107,27 @@ public partial class Pass {
     }
     void Mix(float dt){
         windLevel=MoveTowards(windLevel,Clamp01(quiet),.37f*dt);
-        wind.volume=windLevel*(.26f+.06f*Sin(.61f*clock));
+        gust=Clamp01(.52f+.27f*Sin(clock*.45f)+.25f*Sin(.177f*clock+pos.z*.07f)+.12f*Sin(.88f*clock));
+        spindrift.SetFloat("_Gust",gust);
+        float open=Deep(pos)?.71f:1;
+        wind.volume=windLevel*(.14f+.22f*gust)*open;
+        wind.pitch=.86f+.21f*gust;
+        if(!survey&&quiet>.8f&&clock>nextFracture){
+            float dir=Sin(clock*27)>0?1:-1;
+            var source=pos+V(dir*38,-5,24*Sin(clock));
+            Play(8,source,Ice(pos)?.73f:.44f);
+            nextFracture=clock+49+29*(1+Sin(pos.z*.23f));
+        }
+        // A delayed footfall after stopping never enters sensing or memory.
+        if(speed>.33f)lastStride=clock;
+        if(!survey&&clock>nextStep&&priorSpeed>.33f&&speed<=.33f&&stress>.18f&&quiet>.65f){
+            loneStep=lastStride+.69f;nextStep=clock+63;
+        }
+        priorSpeed=speed;
+        if(loneStep>0&&clock>loneStep){
+            if(speed<.1f&&quiet>.65f)Play(1,pos+Quaternion.Euler(0,yaw,0)*V(3,.25f,-7),.35f);
+            loneStep=0;
+        }
         drone.volume=(.031f+.045f*stress)*(.34f+.66f*windLevel);
         drone.pitch=.93f+.07f*windLevel;
         lungs.pitch=1+.44f*stress+.66f*(1-stamina);

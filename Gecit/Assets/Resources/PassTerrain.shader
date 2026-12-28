@@ -1,0 +1,118 @@
+Shader "Gecit/Weathered" {
+Properties {
+ _Clouds("Clouds",2D)="white"{}
+ _Firn_Base("Snow",2D)="gray"{}
+ _Firn_Normal("Snow relief",2D)="gray"{}
+ _Firn_Occlusion("Snow AO",2D)="white"{}
+ _Slate_Base("Stone",2D)="gray"{}
+ _Slate_Normal("Stone relief",2D)="gray"{}
+ _Slate_Occlusion("Stone AO",2D)="white"{}
+ _Shelter("Contact",2D)="white"{}
+  _Mode("Layer", Float)=1 _Cull("Cull",Float)=0 _BaseColor("Color",Color)=(1,1,1,1) }
+SubShader {
+ Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque"}
+ Pass{
+ Cull Off
+ HLSLPROGRAM
+ #pragma target 4.0
+ #pragma vertex vert
+ #pragma fragment frag
+ #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
+ #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+ TEXTURE2D(_Clouds); SAMPLER(sampler_Clouds);
+ TEXTURE2D(_Firn_Base); SAMPLER(sampler_Firn_Base);
+ TEXTURE2D(_Firn_Normal);TEXTURE2D(_Firn_Occlusion);
+ TEXTURE2D(_Slate_Base);TEXTURE2D(_Slate_Normal);TEXTURE2D(_Slate_Occlusion);
+ TEXTURE2D(_Shelter); SAMPLER(sampler_Shelter);
+ #define SAMPLE(t,p) SAMPLE_TEXTURE2D(t,sampler_Firn_Base,p)
+ float _Mode, _Gale;
+ struct O{float4 clip:SV_POSITION;float3 p:TEXCOORD0;float3 n:TEXCOORD1;float2 uv:TEXCOORD2;};
+ O vert(float3 p:POSITION,float3 n:NORMAL,float2 uv:TEXCOORD0){
+ O o;o.p=TransformObjectToWorld(p);o.n=TransformObjectToWorldNormal(n);o.uv=uv;
+ o.clip=TransformWorldToHClip(o.p);return o;}
+ float rand2(float2 p){float3 t=frac(p.xyx*.1031);t+=dot(t,t.yzx+33.33);return frac((t.x+t.y)*t.z);}
+ float noise2(float2 p){float2 i=floor(p),f=frac(p);f=f*f*(3-2*f);return lerp(lerp(rand2(i),rand2(i+float2(1,0)),f.x),lerp(rand2(i+float2(0,1)),rand2(i+1),f.x),f.y);}
+ float fb(float2 p){return .56*noise2(p)+.28*noise2(p*2.1)+.16*noise2(p*5.12);}
+ float3 atmosphere(float3 v, float3 sun){
+ float t=saturate(v.y);
+ float2 uv=float2(atan2(v.x,v.z)/6.283185+.934,asin(t)/3.141593+.5);
+ uv.x+=.001*sin(_Time.y*.034);
+ float3 field=SAMPLE_TEXTURE2D_LOD(_Clouds,sampler_Clouds,uv,0).rgb;
+ float cumulus=smoothstep(.32,1.8,field.r);
+ float3 sky=lerp(float3(.54,.731,.93),float3(.013,.103,.286),pow(t,.285));
+ sky=lerp(sky,field/(field+.62),.22);
+ sky=lerp(sky,float3(.98,.984,.989),cumulus*.95);
+ float glare=saturate(dot(v,sun));
+ return sqrt(saturate(sky+.14*pow(glare,10)+.65*pow(glare,400)));
+ }
+ half4 frag(O i):SV_Target{
+ float3 p=i.p, v=_WorldSpaceCameraPos-p;float d=max(.01,length(v));v/=d;
+ Light l=GetMainLight(TransformWorldToShadowCoord(p));
+ if(_Mode==4)return half4(atmosphere(-v,l.direction),1);
+ float3 n=normalize(i.n);
+ float2 q=p.xz+float2(.39,.76)*p.y;
+ float mass=fb(q*.049);
+ float mountain=_Mode==7?1:0;
+ float ridges=fb(q*(mountain>.5?.092:1.88));
+ float fracture=fb(float2(q.x*.85,p.y*2.1+p.z*.4+mass*4));
+ float snow=smoothstep(.40,.71,n.y+(ridges-.5)*.52+mass*.24);
+ if(_Mode==2)snow=smoothstep(.69,.96,n.y+.29*(ridges-.5)+.15*(fracture-.55));
+ if(_Mode==7)snow=smoothstep(.36,.64,n.y+.45*(ridges-.5)+.42*(mass-.48)+.13*fracture);
+ float2 windUV=p.xz+float2(.3,-.11)*mass;
+ float ice=smoothstep(.38,.7,i.uv.x+mass*.25-.1);
+ float3 base=0;float cavity=1;
+ if(snow>.001){
+ float2 a=windUV*.24;float2 b=float2(.83*a.x-.54*a.y,.54*a.x+.83*a.y)*.346;
+ float s1=SAMPLE(_Firn_Base,a).r,s2=SAMPLE(_Firn_Base,b).r;
+ float2 fine=SAMPLE(_Firn_Normal,a).rg-.575;
+ float2 drift=SAMPLE(_Firn_Normal,b).rg-.575;
+ float shade=SAMPLE(_Firn_Occlusion,a).r;
+ float wave=fb(q*float2(.22,1.38)+mass*5);
+ float2 bump=fine*1.48+drift*1.02+float2(.06,.17)*(wave-.5);
+ n=normalize(n+float3(bump.x,0,bump.y)*snow*(1-ice*.79));
+ float albedo=clamp(.77+.48*(s1-.65)+.42*(s2-.65)+.13*(mass-.5)+.09*(wave-.5),.45,.92);
+ base=albedo*lerp(float3(.975,.997,1),float3(.28,.51,.68),ice);
+ cavity=clamp(1+(shade-.56)*1.18,.51,1);
+ }
+ if(snow<.999){
+ // World-space triplanar projection across vertical faces and glacial slabs.
+ float3 scale=pow(abs(n),3);scale/=max(.001,dot(scale,1.0.xxx));
+ float3 r=p*(_Mode==7?.036:.19);
+ r.y+=r.x*.26+r.z*.15;
+ float2 a=r.zy,b=r.xz,c=r.xy;
+ float3 rock=SAMPLE(_Slate_Base,a).rgb*scale.x+SAMPLE(_Slate_Base,b).rgb*scale.y+SAMPLE(_Slate_Base,c).rgb*scale.z;
+ float2 x=SAMPLE(_Slate_Normal,a).rg-.5,y=SAMPLE(_Slate_Normal,b).rg-.5,z=SAMPLE(_Slate_Normal,c).rg-.5;
+ float3 delta=float3(0,x.y,x.x)*scale.x+float3(y.x,0,y.y)*scale.y+float3(z,0)*scale.z;
+ n=normalize(n+delta*1.9*(1-snow));
+ float ao=SAMPLE(_Slate_Occlusion,a).r*scale.x+SAMPLE(_Slate_Occlusion,b).r*scale.y+SAMPLE(_Slate_Occlusion,c).r*scale.z;
+ float gray=dot(rock,float3(.28,.53,.19));
+ float band=.63+.57*mass+.38*(fracture-.5);
+ float3 slate=lerp(gray.xxx,rock,.17)*float3(.85,.9,.96);
+ base=lerp(slate*slate*band*.68,base,snow);
+ cavity*=lerp(ao,1,snow);
+ }
+ float contact=1;
+ if(_Mode==1)contact=SAMPLE_TEXTURE2D(_Shelter,sampler_Shelter,(p.xz+float2(160,100))/float2(360,1300)).r;
+ float ndl=saturate(dot(n,l.direction));
+ float2 uv=(p.xz-p.y*l.direction.xz/l.direction.y-float2(_Time.y*2.75,0))*.0075;
+ float clouds=fb(uv)+.13*noise2(uv*6);
+ float transmission=lerp(1,.44,smoothstep(.51,.83,clouds));
+ float direct=l.shadowAttenuation*transmission;
+ float3 ambient=lerp(float3(.068,.102,.159),float3(.182,.289,.448),saturate(.5+n.y*.5));
+ float3 c=base*cavity*(ambient*contact+ndl*direct*lerp(.38,1,contact)*float3(1,.918,.78)*1.08);
+ float3 h=normalize(v+l.direction);
+ float spec=pow(saturate(dot(n,h)),lerp(44,170,ice));
+ c+=direct*(.043+ice*.34)*spec;
+ float spark=rand2(floor(q*550));
+ c+=snow*direct*.38*smoothstep(.993,1,spark)*saturate(1-d/7)*saturate(dot(n,h));
+ float3 air=float3(.461,.613,.806);
+ float depth=1-exp(-d*(.000315+.00016*saturate(-v.y+.25)));
+ c=lerp(c,air,depth);
+ // Gentle shoulder to keep sunlit ridges from clipping.
+ c=min(c,.78)+.22*(1-exp(-max(0,c-.78)*4.545));
+ return half4(sqrt(max(.0001,c)),1);}
+ ENDHLSL
+ }
+ UsePass "Universal Render Pipeline/Lit/ShadowCaster"
+}}
+

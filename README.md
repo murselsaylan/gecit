@@ -11,6 +11,10 @@ Windows klasöründeki Gecit.exe dosyasını aç. Yanındaki veri klasörlerini 
 - Esc ile yardım, duraklatma, lens, sarsıntı, hareket bulanıklığı, ses altyazıları ve yeniden başlatmaya eriş.
 - Tedirgin olduğunda koşmayı ve yayını kes, bakışını yana kaydır ve bekle. Dürbün zorunlu değil.
 
+## Atmosfer
+
+Dinamik bulut gölgeleri, HDR gökyüzü ve yerel kar savruntusu gündüz boyunca değişir. Uzak buz çatlakları ve bazen durduktan sonra arkadan gelen fazladan bir adım ortam sesidir. Yapay zekânın hafızasına girmezler. Otomatik testler ses verisini ve filtreleri doğrular. Ses dengesini kulaklıkla değerlendirmek gerekir.
+
 ## Unity
 
 Unity 6000.3.27f1 LTS, URP 17.3.0, C#. Unity Hub ile Gecit klasörünü aç. Assets/Gecit.unity sahnesini Play ile çalıştır. Dünyayı Pass başlangıçta kurar. Geçit > Sahneyi hazırla sahneyi yoksa oluşturur ve başlangıca alır. Geçit > Windows mantık testlerini çalıştırıp Windows/Gecit.exe üretir. Sahne veya yapılandırma düzenlemelerini önce kaydet.
@@ -23,13 +27,13 @@ Gecit.exe -survey -force-d3d11 için oyun penceresini açık bırak. Sahneleme i
 
 ## Kaynaklar
 
-Arazi, modeller, harita, gölgelendirici ve sesler bu proje için prosedürel üretildi. Unity ve URP kendi Unity lisanslarına tabidir. Harici model, kayıt, müzik veya doku alınmadı. Kullanıcının yedi WebP referansı derleme dışında tutuldu. Anlaşılır Türkçe “Buradayım” kaydı yok. Geçici ses, insan ünlülerini taklit eden sentez ve telsiz sinyalidir.
+Arazi, modeller, harita, gölgelendirici ve sesler bu proje için prosedürel üretildi. Unity ve URP kendi Unity lisanslarına tabidir. Harici model, ses kaydı veya müzik alınmadı. Kar, kaya ve gökyüzü için Poly Haven CC0 varlıkları kullanıldı. [Kaynak listesi](KAYNAKLAR.md) Kullanıcının yedi WebP referansı derleme dışında tutuldu. Anlaşılır Türkçe “Buradayım” kaydı yok. Geçici ses, insan ünlülerini taklit eden sentez ve telsiz sinyalidir.
 
 ## Doğrulama
 
-build.log içinde 8 mantık kontrolü, player.log içinde 14 çalışma zamanı kontrolü geçti. Otomatik hareket, gerçek zemin ve kaya kısıtlarıyla kısa hatta 709,45 saniye, uzun hatta 779,8 saniye simüle etti. Bu test düşmanlardan kaçınma ve dinlenme sürelerini içermez. Başlangıçta görüş hattı, kaya engeli, dürbün uyarısı, ortak hafıza, yana bakarak tehdidi azaltma, beş sonucu doğrudan çağırma, güvenli noktaya dönüş, yanılsama ayrımı ve yeniden başlatma kontrol edildi.
+build.log içinde 8 mantık kontrolü, player.log içinde 18 çalışma zamanı kontrolü geçti. Otomatik hareket, gerçek zemin ve kaya kısıtlarıyla kısa hatta 710,4 saniye, uzun hatta 783,1 saniye simüle etti. Bu test düşmanlardan kaçınma ve dinlenme sürelerini içermez. Başlangıçta görüş hattı, kaya engeli, dürbün uyarısı, ortak hafıza, yana bakarak tehdidi azaltma, beş sonucu doğrudan çağırma, güvenli noktaya dönüş, yanılsama ayrımı ve yeniden başlatma kontrol edildi.
 
-Galeri.html altı sahnelenmiş oyun içi kareyi açar. Gecit-Windows.zip yalnızca çalıştırılabilir paketi içerir. Arşivi önce tamamen çıkar.
+[Önce ve sonra](Karsilastir.html) sayfasında üç sahneyi sürükleyerek karşılaştır. Galeri.html altı sahnelenmiş oyun içi kareyi açar. Gecit-Windows.zip yalnızca çalıştırılabilir paketi içerir. Arşivi önce tamamen çıkar.
 
 Sınırlar — Karşılaşmalarla birlikte kesintisiz insan oynanışı, bütün tetikleyici birleşimleri, işitsel kalite ve farklı donanımlardaki performans doğrulanmadı. Kayalara temas yaklaşık sınırlarla hesaplanır. İp basitleştirilmiş bir mesafe kısıtı ve kayma/düşme desteğidir. Dinamik tüy şeritlerinde ve karda keskin geçişler görülebilir.
 

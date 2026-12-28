@@ -2,6 +2,10 @@ using UnityEngine;
 public partial class Pass{
  void RuntimeChecks(){
  void Verify(bool ok,string name){Debug.Log((ok?"PASS ":"FAIL ")+name);}
+ Verify(snow.GetTexture("_Firn_Normal")!=null&&stone.GetTexture("_Slate_Base")!=null&&sky.GetTexture("_Clouds").width==4096,"surface textures and sky");
+ Verify(snow.shader.isSupported&&spindrift.shader.isSupported&&snow.GetTexture("_Shelter")!=null&&snow.GetTexture("_Shelter").width==720,"environment shaders and contact field");
+ Verify(Visible(P(0,815,1.5f),P(0,825,1.5f)),"open arch");
+ Verify(sounds[8]!=null&&sounds[8].length>4&&mufflers[0]!=null,"ice and acoustic filters");
  var target=birds[0];target.root.position=target.home;target.state=0;target.seen=target.heat=target.alarm=target.rest=0;target.warnings=0;target.goal=pos;target.sit=1;
  tool=1;up=true;Pose(target,.1f,53);cam.transform.position=P(0,0,1.51f);cam.transform.LookAt(target.face);
  for(int i=0;i<28;i++)Sense(target,53,.12f);
