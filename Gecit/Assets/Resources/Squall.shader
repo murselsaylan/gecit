@@ -10,7 +10,7 @@ Shader "Gecit/Squall" {
  #pragma fragment frag
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
  TEXTURE2D(_WindMap);SAMPLER(sampler_WindMap);float3 _Flow;
- float _Travel,_SnowLoad;float4 _Disturbance;
+ float _Veil,_Travel,_SnowLoad;float4 _Disturbance;
  struct O{float4 p:SV_POSITION;float2 uv:TEXCOORD0;float alpha:TEXCOORD1;};
  O vert(float3 seed:POSITION,float2 uv:TEXCOORD0,uint id:SV_VertexID){
  O o;
@@ -33,7 +33,7 @@ Shader "Gecit/Squall" {
  float3 p=_WorldSpaceCameraPos+rel+scale*(drift*uv.x*lerp(.031+.045*s,4.6,wisp)+wide*uv.y*lerp(.007+.006*s,1.52,wisp));
  o.p=TransformWorldToHClip(p);o.uv=uv;
  o.alpha=lerp(.72,.093,wisp)*_SnowLoad*smoothstep(.6,2.9,d)*(1-smoothstep(12,21,d))*(1-smoothstep(5.8,7.45,abs(rel.y)));
- o.alpha*=1-.82*wake;
+ o.alpha*=(1-.82*wake)*(1+_Veil*1.5);
  o.alpha*=.82+.68*pow(saturate(dot(normalize(rel),float3(.71,.438,-.54))),5);
  return o;
  }

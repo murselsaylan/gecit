@@ -2,13 +2,14 @@ using UnityEngine;
 public partial class Pass{
  void RuntimeChecks(){
  void Verify(bool ok,string name){Debug.Log((ok?"PASS ":"FAIL ")+name);}
+ Verify(optical.frames>0&&readings>0&&optical.glass.shader.isSupported,"action sensor frames "+optical.frames+" luminance reads "+readings);
  Verify(snow.GetTexture("_Firn_Normal")!=null&&stone.GetTexture("_Slate_Base")!=null&&sky.GetTexture("_Clouds").width==4096,"surface textures and sky");
  Verify(snow.shader.isSupported&&spindrift.shader.isSupported&&snow.GetTexture("_Shelter")!=null&&snow.GetTexture("_Shelter").width==720,"environment shaders and contact field");
  Verify(Visible(P(0,815,1.5f),P(0,825,1.5f)),"open arch");
  Verify(sounds[8]!=null&&sounds[8].length>4&&mufflers[0]!=null,"ice and acoustic filters");
  Verify(cfg.run>4&&Sprint(true,.9f,false)&&!Sprint(true,.13f,false)&&Sprint(true,.13f,true),"sprint speed and recovery");
  Verify(crags[0].vertexCount>1000&&crags[1].vertexCount<crags[0].vertexCount&&Resources.Load<TextAsset>("Relief").bytes.Length==6553600,"scanned cliffs and alpine elevation");
- Verify(sounds.Length==16&&sounds[15].length>13&&sounds[9].samples>0&&sounds[10].samples>0&&sounds[11].samples>0,"spatial fracture breath and reverse wind");
+ Verify(sounds.Length==18&&sounds[17].samples>0&&sounds[15].length>13&&sounds[9].samples>0&&sounds[10].samples>0&&sounds[11].samples>0,"spatial fracture breath and reverse wind");
  Blow(.016f);Verify(squall.shader.isSupported&&ridgeWind.volume>.08f&&Shader.GetGlobalFloat("_SnowLoad")>.41f,"permanent squall and wind");
  Verify(RushRate(.35f,22)==0&&RushRate(1.14f,16)==0&&RushRate(1.5f,16)>26,"interrupted approach");
  Verify(strikes>0&&powder.shader.isSupported,"impact snow and stride contacts");

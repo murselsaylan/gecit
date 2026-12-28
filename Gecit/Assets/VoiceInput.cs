@@ -30,7 +30,7 @@ public partial class Pass{
  frame=fragment=null;cursor=continuous=calibration=micLevel=voicePeak=0;floorDB=0;previousDB=-95;}
  void OnApplicationFocus(bool focus){if(!focus&&!survey){SilenceMic();if(cam){paused=true;Lock();}}}
  void OnApplicationPause(bool stop){if(stop)SilenceMic();}
- void OnDestroy(){SilenceMic();}
+ void OnDestroy(){ReleaseSensor();SilenceMic();}
  void OnApplicationQuit(){SilenceMic();}
  void Denied(){SilenceMic();micEnabled=mimicEnabled=false;inputStatus="Giriş kullanılamıyor. Oyun mikrofon olmadan devam ediyor.";}
  void VoiceTick(){

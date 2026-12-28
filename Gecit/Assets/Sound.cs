@@ -2,14 +2,14 @@ using UnityEngine;
 using static UnityEngine.Mathf;
 
 public partial class Pass {
-    AudioClip[] sounds=new AudioClip[16];
+    AudioClip[] sounds=new AudioClip[18];
     AudioSource[] channels=new AudioSource[18];
     AudioSource wind, drone, lungs;
     AudioLowPassFilter[] mufflers=new AudioLowPassFilter[18];
     float nextFracture=27, lastStride, loneStep, nextStep=42, priorSpeed;
     float windLevel=1, nextWhisper;
     int channel;
-    static readonly string[] captions={"Rüzgâr","Kar eziliyor","İnce, derin bir çağrı","Boğuk insan sesi","Telsiz sinyali","Kesik, sert bir çağrı","Uğultu","Nefes","Uzakta buz çatırdıyor","Taşlar yuvarlanıyor","Yakında bir nefes","Rüzgâr tersine döndü","Kesik, boğuk heceler","İç içe geçen iki ses","Taşa sürtünen kuru bir ses","Çatallanan soluk"};
+    static readonly string[] captions={"Rüzgâr","Kar eziliyor","İnce, derin bir çağrı","Boğuk insan sesi","Telsiz sinyali","Kesik, sert bir çağrı","Uğultu","Nefes","Uzakta buz çatırdıyor","Taşlar yuvarlanıyor","Yakında bir nefes","Rüzgâr tersine döndü","Kesik, boğuk heceler","İç içe geçen iki ses","Taşa sürtünen kuru bir ses","Çatallanan soluk","Boşlukta üç vuruş","Boğuk bir ses"};
     static float Bell(float x)=>Exp(-x*x);
     static AudioClip Synthesize(int id,float seconds){
         const int sr=22050;
@@ -21,6 +21,18 @@ public partial class Pass {
             low+=(r-low)*.024f;mid+=(r-mid)*.31f;
             float s=0;
             switch(id){
+            case 16:
+                for(int knock=0;knock<3;knock++){
+                 float at=t-(knock==0?.035f:knock==1?.269f:.873f);
+                 if(at>=0)s+=(knock==1?.62f:1)*(.47f*mid*Exp(-at*155)+Exp(-at*24)*(.37f*Sin(809*at)+.16f*Sin(1512*at)+.08f*Sin(2481*at))+.19f*Exp(-at*9)*Sin(454*at));}
+                break;
+            case 17:
+                float tremor=Sin(29*t+.75f*Sin(17*t));
+                float mouth=Bell((t-.35f)*5)+.56f*Bell((t-.84f)*12)+Bell((t-1.51f)*3.3f);
+                phase+=(176-29*t+23*mouth+6*tremor)/sr;phase-=Floor(phase);
+                float elapsedPulse=phase*.0062f;
+                s=mouth*(Exp(-elapsedPulse*510)*(.48f*Sin(2*PI*(465+165*mouth)*elapsedPulse)+.23f*Sin(2*PI*(1302-277*mouth)*elapsedPulse))+.13f*mid+.29f*low);
+                break;
             case 15:
                 float pull=Bell((t-4)*.49f)+.76f*Bell((t-9.3f)*.32f);
                 phase+=2*PI*(39+9*pull+2*Sin(.78f*t)+.62f*low)/sr;
@@ -113,7 +125,7 @@ public partial class Pass {
     }
     void SoundSetup(){
         AirborneSnow();
-        float[] lengths={8,.41f,3.8f,1.18f,.56f,2,4,4.5f,4.2f,3.9f,2.76f,5.6f,2.45f,3.64f,2.7f,13.8f};
+        float[] lengths={8,.41f,3.8f,1.18f,.56f,2,4,4.5f,4.2f,3.9f,2.76f,5.6f,2.45f,3.64f,2.7f,13.8f,1.49f,2.06f};
         for(int i=0;i<lengths.Length;i++)sounds[i]=Synthesize(i,lengths[i]);
         wind=Loop(0);drone=Loop(6);lungs=Loop(7);BeginSquall();WindMap();
         for(int i=0;i<channels.Length;i++){
@@ -128,7 +140,7 @@ public partial class Pass {
         float dist=(p-pos).magnitude;
         bool obstructed=!local&&Physics.Linecast(pos+Vector3.up,p+Vector3.up);
         mufflers[slot].cutoffFrequency=local?20000:obstructed?1050:delay>0?2380:Max(2850,15000-dist*112);
-        if(id==3||id==12)mufflers[slot].cutoffFrequency=Min(mufflers[slot].cutoffFrequency,local?1650:1350+210*Sin(clock));
+        if(id==3||id==12||id==17)mufflers[slot].cutoffFrequency=Min(mufflers[slot].cutoffFrequency,local?1650:1350+210*Sin(clock));
         src.transform.position=p;src.spatialBlend=local?0:1;src.clip=sounds[id];src.pitch=pitch;
         src.volume=Clamp01(volume);src.PlayDelayed(delay);
     }
@@ -173,6 +185,7 @@ public partial class Pass {
             loneStep=0;
         }
         drone.volume=(.031f+.045f*stress+.044f*hush)*(.34f+.66f*windLevel);
+        if(sequence==5&&beat==3){wind.volume*=.043f;ridgeWind.volume*=.038f;drone.volume*=.08f;}
         drone.pitch=.93f+.07f*windLevel;
         lungs.pitch=1+.44f*stress+.66f*(1-stamina);
         lungs.volume=.04f+.21f*stress+.14f*(1-stamina)+.12f*(1-windLevel);

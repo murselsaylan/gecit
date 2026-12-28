@@ -8,7 +8,7 @@ public partial class Pass{
  static readonly int dentsId=Shader.PropertyToID("_Crossing");
  static readonly int anomalyId=Shader.PropertyToID("_Disturbance");
  void EndStrange(){
- beat=-1;Shader.SetGlobalVector(anomalyId,Vector4.zero);
+ ClearHollow();beat=-1;Shader.SetGlobalVector(anomalyId,Vector4.zero);
  System.Array.Clear(dents,0,dents.Length);snow.SetVectorArray(dentsId,dents);}
  void StartStrange(int kind){
  sequence=kind;series++;beat=0;beatTime=clock;origin=pos;
@@ -17,6 +17,7 @@ public partial class Pass{
  lullAt=clock;lullLength=kind==0?8:6;incidentUntil=clock+11;
  runTime=restTime=travelled=0;stress=Clamp01(stress+.11f);
  pulseDue=clock+incidents.Next(21,33);
+ if(kind>=4)OpenHollow();
  if(kind==0){
  // The chase crosses the projected path. Its world-space course is fixed at the first sound.
  origin+=axis*(running?19:8)-across*8;
@@ -34,12 +35,13 @@ public partial class Pass{
  if(beat<0&&clock>=pulseDue&&clock-lastMeeting>7&&quiet>.36f&&replies==0){
  bool firstEvent=series==0;
  if((firstEvent||clock>=incidentUntil)&&(travelled>(firstEvent?9:28)||runTime>2.1f||restTime>3.5f||clock>pulseDue+7)){
- int next=firstEvent?0:running?0:restTime>2?3:tool==4||up?1:2;
- if(next==sequence)next=(next+incidents.Next(1,4))%4;
+ int next=firstEvent?4:series==1?5:running?0:restTime>2?3:tool==4||up?1:day%2==0?5:2;
+ if(next==sequence)next=(next+incidents.Next(1,6))%6;
  StartStrange(next);}}
  if(beat<0)return;
  float age=clock-beatTime;
  if(age>10){EndStrange();return;}
+ if(sequence>=4){Hollow(age);return;}
  if(sequence==0){
  if(beat<16&&age>=.92f+beat*.244f-.0063f*beat*beat){
  var p=origin+across*(beat*1.14f)+axis*(.22f*(beat%2==0?1:-1)+Sin(beat*.37f)*.85f);
@@ -71,10 +73,10 @@ public partial class Pass{
  }
  void PressureChecks(System.Action<bool,string> verify){
  int previous=end;var memory=shared;day=2;quiet=1;replies=0;fade=jump=0;
- for(int k=0;k<4;k++){
+ for(int k=0;k<6;k++){
  StartStrange(k);
- for(int j=0;j<165;j++){clock+=.04f;PressureTick(.04f);}
- verify(beat==(k==0?17:k==1?2:1)&&end==previous&&memory==shared,"nonlethal sequence "+k);
+ for(int j=0;j<190;j++){clock+=.04f;PressureTick(.04f);}
+ verify(beat==(k==0?17:k==1?2:k==4?18:k==5?4:1)&&end==previous&&memory==shared,"nonlethal sequence "+k);
  EndStrange();}
  }
 }

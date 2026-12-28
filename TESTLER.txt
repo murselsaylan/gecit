@@ -13,9 +13,10 @@ SHOT 3 Stalk 9,800019 (5.79, 3.82, 51.90)
 SHOT 4 Retreat 17,05003 (12.71, 3.93, 54.51)
 PASS walking past observer m 26,06671 off trail m 5,788006
 PASS continuous actor max horizontal step (50 ms) 0,194271 snow gap 0
-PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 74,9 allocated MiB 247 reserved MiB 336
-PASS head vertical delta 0,1695266 wind response 0,713648
+PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 74,9 allocated MiB 248 reserved MiB 334
+PASS head vertical delta 0,1691127 wind response 0,7079439
 PASS fixed pause and second rush
+PASS action sensor frames 1935 luminance reads 228
 PASS surface textures and sky
 PASS environment shaders and contact field
 PASS open arch
@@ -102,6 +103,8 @@ PASS nonlethal sequence 0
 PASS nonlethal sequence 1
 PASS nonlethal sequence 2
 PASS nonlethal sequence 3
+PASS nonlethal sequence 4
+PASS nonlethal sequence 5
 PASS tool 1
 PASS tool 2
 PASS tool 3
@@ -109,4 +112,4 @@ PASS tool 4
 PASS tool 5
 PASS tool 6
 PASS restart
-PASS Massif peak 0,538278 lock True ritual 5,208334 nearest 3,053972
+PASS field stereo 0,4626561 cut 18 veil 4 EV 0,004441912 to 0,4799997 meter 269

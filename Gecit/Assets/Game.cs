@@ -22,6 +22,7 @@ public partial class Pass{
  line=Oval(transform,red,Vector3.zero,.014f,.5f,.014f);
  Gear();Optics();SoundSetup();survey=Array.IndexOf(Environment.GetCommandLineArgs(),"-survey")>=0;
  StartDay();Lock();
+ if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-field")>=0){StartCoroutine(FieldFilm());return;}
  if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-massif")>=0){StartCoroutine(MassifReel());return;}
  if(survey&&surveyReset){Debug.Log(!arch&&clock==0&&stress==0&&end==0&&shared.Age(clock)>155&&birds[0].warnings==0?"PASS restart":"FAIL restart");Application.Quit();return;}if(survey)Application.runInBackground=true;if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-showcase")>=0){StartCoroutine(Showcase());return;}if(survey)StartCoroutine(Array.IndexOf(Environment.GetCommandLineArgs(),"-take")>=0?Take():Survey());
  }
@@ -113,7 +114,7 @@ public partial class Pass{
  cam.fieldOfView=zoomed?67/zoom:69+cfg.lens*Clamp01((stress-.78f)*5)*3*Sin(clock*.83f);
  ChestView(dt);
  torso.position=pos+Quaternion.Euler(0,lag,0)*V(0,ducked?.68f:1,-.215f);torso.eulerAngles=V(0,lag,0);
- hand.localPosition=Vector3.Lerp(hand.localPosition,up?V(.185f,-.15f,.42f):V(.26f,-.285f-.1f*Clamp01((gearNoise-clock)*3)+stress*.004f*Sin(clock*37),.39f),dt*10);
+ hand.localPosition=Vector3.Lerp(hand.localPosition,up?V(.185f,-.15f,.42f):V(.245f,-.464f-.057f*Clamp01(speed*.25f)-.1f*Clamp01((gearNoise-clock)*3)+stress*.004f*Sin(clock*37),.39f),dt*10);
  hand.gameObject.SetActive(!zoomed);for(int i=1;i<=6;i++)items[i].gameObject.SetActive(collected&&tool==i);
  line.gameObject.SetActive(rope);if(rope){var v=anchor-hand.position;line.position=hand.position+v*.5f;line.up=v.normalized;line.localScale=V(1,v.magnitude,1);}
  }

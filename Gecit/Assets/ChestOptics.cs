@@ -21,11 +21,19 @@ public partial class Pass{
  var horizontal=Quaternion.Euler(0,lag,0);
  rig.position+=horizontal*V(.029f*shoulder,-.023f*move*Abs(Cos(stride)),.041f*move)*shake;
  rig.rotation*=Quaternion.Euler(shake*(settle+.28f*Sin(2*stride+.7f)*move+.19f*Sin(clock*2.17f)),shake*.67f*shoulder,shake*(-roll+.91f*shoulder));
- if(!zoomed)cam.fieldOfView=72+5*intensity+1.3f*move;
- lens.intensity.Override(zoomed?-.035f*intensity:-cfg.lens*.79f);
+ float energy=cfg.sway*move;
+ float impulse=Pow(Max(0,Cos(2*stride-.4f)),6);
+ shakePitch=Lerp(shakePitch,impulse,Ease(dt,.062f));
+ pitchFollow=LerpAngle(pitchFollow,pitch,Ease(dt,.053f));
+ if(!zoomed){
+ float residual=Clamp(DeltaAngle(pitch,pitchFollow),-6,6)*.46f;
+ rig.rotation*=Quaternion.Euler(cfg.sway*residual+energy*(shakePitch-.29f)*1.32f,-roll*.56f*cfg.sway,energy*(.46f*Sin(.5f*stride+.62f)+.22f*Sin(clock*4.5f)));
+ cam.fieldOfView=Lerp(72,94,intensity)+1.3f*move;
+ optical.glass.SetVector("_LensState",new Vector4(intensity,Clamp(yawSpeed*.000056f,-.012f,.012f)*cfg.sway,Vector3.Dot(rig.forward,keyDirection),0));}
+ lens.intensity.Override(zoomed?-.035f*intensity:0);
  lens.scale.Override(zoomed?1:1.015f);
- if(clock>=meterAt){
- meterAt=clock+.105f;
+ if(clock>=meterAt||meterAt>clock+.2f){
+ meterAt=clock+.105f;ReadLight();
  // Weight the centre and lower frame. Shadow probes run independently of the frame rate.
  float shade=0;
  for(int j=-1;j<=1;j++){
@@ -37,9 +45,10 @@ public partial class Pass{
  float glare=Pow(Clamp01(Vector3.Dot(rig.forward,keyDirection)),6);
  targetEV=Clamp(.12f+.37f*shade-.27f*glare-.13f*Max(0,-rig.forward.y),-.25f,.48f);
  }
+ if(readings>0&&!zoomed)targetEV=Clamp(measuredEV+.085f*Max(0,-rig.forward.y),-.25f,.48f);
  iris=Lerp(iris,targetEV,Ease(dt,targetEV>iris?.67f:.19f));
  cameraColour.postExposure.Override(iris);
  dispersion.intensity.Override(zoomed?.016f:intensity*.079f);
- sensor.intensity.Override(intensity*(.073f+.095f*Max(0,iris)));
+ sensor.intensity.Override(intensity*(.047f+.095f*Max(0,iris)));
  }
 }

@@ -5,15 +5,16 @@ using static UnityEngine.Mathf;
 public partial class Pass{
  Texture2D crystal,mask;GUIStyle title,label; LensDistortion lens;MotionBlur motion;
  void Optics(){
+ SetupSensor();
  cam.GetUniversalAdditionalCameraData().renderPostProcessing=true;
  var volume=gameObject.AddComponent<Volume>();volume.isGlobal=true;volume.profile=ScriptableObject.CreateInstance<VolumeProfile>();
  lens=volume.profile.Add<LensDistortion>(true);lens.intensity.Override(-cfg.lens);
  var colour=cameraColour=volume.profile.Add<ColorAdjustments>(true);
  dispersion=volume.profile.Add<ChromaticAberration>(true);
  sensor=volume.profile.Add<FilmGrain>(true);sensor.type.Override(FilmGrainLookup.Thin1);sensor.response.Override(.84f);
- colour.contrast.Override(13);colour.saturation.Override(-7);
+ colour.contrast.Override(10);colour.saturation.Override(1);
  var vignette=volume.profile.Add<Vignette>(true);
- vignette.intensity.Override(.142f);vignette.smoothness.Override(.34f);
+ vignette.intensity.Override(.085f);vignette.smoothness.Override(.38f);
  motion=volume.profile.Add<MotionBlur>(true);motion.intensity.Override(0);
  mask=new Texture2D(1024,512,TextureFormat.RGBA32,false);
  var pix=new Color32[1024*512];for(int y=0;y<512;y++)for(int x=0;x<1024;x++){

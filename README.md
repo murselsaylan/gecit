@@ -1,12 +1,26 @@
-# GEÇİT 2 · Tanık
+# GEÇİT 2 · Kıraç
 
-[Windows sürümünü indir](Gecit-Windows.zip) ve arşivi çıkardıktan sonra **Tanik/Gecit.exe** dosyasını aç. [46 saniyelik sesli çekim](Gecit-Tanik.mp4) ve [test dökümü](TESTLER.txt) bu sürüme aittir. Eski galeride önceki sürümler de yer alır.
+[Windows arşivi](Gecit-Windows.zip) · [36 saniyelik stereo çekim](Gecit-Kirac.mp4) · [Testler](TESTLER.txt)
+
+Arşivi çıkarıp **Kirac/Gecit.exe** dosyasını çalıştır. Önceki kayıtlar aynı konumda kalır. Esc menüsündeki Lens ve Sarsıntı ayarlarıyla görüntüyü düzenleyebilirsin.
+
+## Kamera
+
+URP Render Graph üzerinde özel geniş açı dönüşümü, kenara bağlı keskinlik, ışığa göre değişen parlama ve dönüşte satır kayması uygulandı. Kamera göğsün adımlara ve bakışa gecikmeli tepkisini izler. Parlaklık 32 × 18 örnek üzerinden, arayüz çizilmeden önce okunur. GPU okuması yoksa ışık ve gölge tahmini kullanılır. Dürbün kendi optiğini kullanır.
+
+Kadraj için [GoPro sensör ve görüş açısı açıklaması](https://gopro.com/en/us/news/hero11-black-guide-to-new-sensor) ve [karlı arazide kamera konumlandırma rehberi](https://gopro.com/en/us/news/how-to-use-gopro-as-a-skiing-and-snowboarding-camera) incelendi. Bu yaklaşım belirli bir fiziksel lensin kalibrasyonunu taklit etmez.
+
+## Ses ve çevre
+
+İki yeni olayda kayaya bakma, telsiz kullanma ve izin verilmişse mikrofon düzeyi sesin yerini veya karakterini değiştirir. Karın üzerinde ilerleyen oluk yüzey gölgelendirmesi ile kar parçacıklarını kullanır. Diğer olayda sesler aniden kesilir ve tipi uzak görüşü geçici olarak örter. Olaylar doğrudan zarar vermez. [Gizem Şimşek Kaya’nın sahne analizi](https://dergipark.org.tr/en/download/article-file/3975485#page=14) ve [Dabbe ile Siccin üzerine ses araştırması](https://dergipark.org.tr/tr/pub/etnomuzikoloji/article/2074877) incelendi. Film sesleri kullanılmadı.
+
+Çekimi üretmek için Kirac/Gecit.exe -survey -field -force-d3d11 -screen-width 1280 -screen-height 720 -screen-fullscreen 0 kullanılır. Bu test Field klasörüne kareleri ve Unity stereo miksini yazar. İlk bölüm Tanık videosunun yürüyüş rotasını tekrarlar. Bakış yönleri ve iki olayın başlama anları test için programlıdır. Kamera normal oyundaki ayarları kullanır. Mikrofon kapalıdır.
 
 ## Karşılaşmalar
 
 Kayadan çıkan varlık sabit bakışını bir süre korur. Boyun ve baş farklı zamanlarda döner. Boğuk sesin geldiği taraf ile baktığın yer çelişebilir. Bakışını çevirmen yaratığa hareket fırsatı verir. Duyabildiği bir karşılık ilgisini artırır. Sessizlik ona geri çekilme fırsatı verir. Geri çekilen gözlemci görüş veya ses üzerinden tekrar iz sürebilir. İlk günlerde mesafe korunur. Yakın hamle çekimi daha ileri bir günü gösterir. Dev yaratık yok.
 
-## Görüntü ve ses
+## Önceki Tanık sürümünde görüntü ve ses
 
 Kamera göğüsteki yük aktarımını, durma ivmesini ve dönüşü izler. Pozlama merkezi görüş alanındaki üç gölge örneği ve ışığa bakış açısıyla tahmin edilir. Donanımdan ölçülen kamera pozlaması değildir. Esc menüsünden lens, sarsıntı ve hareket bulanıklığını ayarlayabilirsin.
 

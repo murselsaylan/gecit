@@ -7,6 +7,7 @@ public partial class Pass{
  if(closeHunter!=null||d<Spacing+1||day==9||h.mode==Intent.Intimidate||h.mode==Intent.Rush||voiceMimicking){
  h.rite=-1;return false;}
  if(h.rite<0){
+ if(beat>=0&&sequence>=4)return false;
  if(h.mode==Intent.Observe&&GroundRange(b.root.position,ledges[b].edge)>.19f)return false;
  if(clock<Max(anotherLure,h.again)||!b.los||dot<.94f||d>78||h.departed||h.age<2.8f||
  (h.mode!=Intent.Observe&&h.mode!=Intent.Stalk&&h.mode!=Intent.Approach))return false;

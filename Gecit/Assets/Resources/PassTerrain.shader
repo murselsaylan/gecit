@@ -27,6 +27,7 @@ SubShader {
  TEXTURE2D(_Shelter); SAMPLER(sampler_Shelter);
  #define SAMPLE(t,p) SAMPLE_TEXTURE2D(t,sampler_Firn_Base,p)
  TEXTURE2D(_WindMap);SAMPLER(sampler_WindMap);float3 _Flow;
+ float _Veil;float4 _SnowCut,_Course;
  float4 _Massif,_After;
  float4 _Disturbance,_Crossing[16];
  float4 _Feet[4];float _SnowLoad;float _Mode, _PrintAge;float4 _PrintData;
@@ -53,7 +54,7 @@ SubShader {
  half4 frag(O i):SV_Target{
  float3 p=i.p, v=_WorldSpaceCameraPos-p;float d=max(.01,length(v));v/=d;
  Light l=GetMainLight(TransformWorldToShadowCoord(p));
- if(_Mode==4)return half4(atmosphere(-v,l.direction),1);
+ if(_Mode==4)return half4(lerp(atmosphere(-v,l.direction),float3(.76,.814,.862),_Veil*.87),1);
  float3 n=normalize(i.n);
  float2 q=p.xz+float2(.39,.76)*p.y;
  float mass=fb(q*.049);
@@ -64,6 +65,10 @@ SubShader {
  if(_Mode==2)snow=smoothstep(.57,.86,n.y+.35*(ridges-.5)+.15*(fracture-.55));
  if(_Mode==7)snow=smoothstep(.57,.77,n.y+.42*(ridges-.5)+.36*(mass-.48)+.14*(fracture-.5)+clamp(p.y*.00021,-.11,.15));
  float2 windUV=p.xz+float2(.3,-.11)*mass;
+ if(_Mode==1){
+ float drift=fb(float2(q.x*.095+q.y*.04,q.y*.68+mass*.94));
+ windUV+=float2(.042,.084)*(drift-.5);
+ }
  float ice=_Mode==1?smoothstep(.38,.7,i.uv.x+mass*.25-.1):0;
  float3 base=0;float cavity=1;
  if(snow>.001){
@@ -142,6 +147,20 @@ SubShader {
  leeMist=drift.b*_SnowLoad*smoothstep(.44,.73,scour)*(1-cover);
  base*=1+.064*cover-.093*drift.b;
  }
+ if(_Mode==1&&_SnowCut.y>0&&d<36){
+ float2 rel=p.xz-_Course.xy;
+ float along=dot(rel,_Course.zw);
+ float2 side=float2(-_Course.w,_Course.z);
+ float off=dot(rel,side)-.54*sin(along*1.16);
+ float end=smoothstep(-.13,.16,along)*(1-smoothstep(_SnowCut.x-.25,_SnowCut.x+.17,along));
+ float border=abs(off)+.068*(fracture-.5)+.04*sin(along*17);
+ float scrape=(1-smoothstep(.11,.24,border))*end*_SnowCut.y;
+ float ridge=exp(-abs(border-.24)*23)*end*_SnowCut.y;
+ float scoring=.5+.5*sin(off*164+2*sin(along*7));
+ contact*=1-.67*scrape;
+ base*=1-.21*scrape*scoring+.21*ridge;
+ n=normalize(n+float3(side.x,0,side.y)*sign(off)*(.74*scrape-.42*ridge));
+ }
  float ndl=saturate(dot(n,l.direction));
  float2 uv=(p.xz-p.y*l.direction.xz/l.direction.y-float2(_Time.y*2.75,0))*.0075;
  float clouds=fb(uv)+.13*noise2(uv*6);
@@ -161,7 +180,7 @@ SubShader {
  }
  float direct=l.shadowAttenuation*transmission;
  if(_Mode==7){direct=i.uv.x*transmission;cavity*=i.uv.y;}
- float3 ambient=lerp(float3(.068,.102,.159),float3(.155,.222,.315),saturate(.5+n.y*.5));
+ float3 ambient=lerp(float3(.068,.102,.159),float3(.129,.197,.301),saturate(.5+n.y*.5));
  float skyView=saturate(.5+.5*n.y);
  ambient+=float3(.093,.119,.15)*(1-skyView)*(.51+.49*transmission);
  float3 c=base*cavity*(ambient*contact+ndl*direct*lerp(.38,1,contact)*float3(1,.926,.834)*1.24);
@@ -171,9 +190,9 @@ SubShader {
  float spec=pow(saturate(dot(n,h)),lerp(44,170,ice));
  c+=direct*(.043+ice*.34)*spec+ice*float3(.13,.18,.23)*pow(1-saturate(dot(n,v)),3);
  float spark=rand2(floor(q*550));
- c+=snow*direct*.38*smoothstep(.993,1,spark)*saturate(1-d/7)*saturate(dot(n,h));
+ c+=snow*direct*.54*smoothstep(.989,1,spark)*saturate(1-d/7)*saturate(dot(n,h));
  float intoSun=pow(saturate(dot(-v,l.direction)),5);
- float3 air=lerp(float3(.319,.474,.64),float3(.88,.81,.715),intoSun);
+ float3 air=lerp(float3(.298,.444,.64),float3(.88,.81,.715),intoSun);
  if(_Mode==7){
   float gully=smoothstep(.3,.66,fracture+.14*(ridges-.5));
   float relief=lerp(.62,1.08,gully);
@@ -190,6 +209,8 @@ SubShader {
  float sheet=fb(p.xz*.006-float2(_Time.y*.071,_Time.y*.012));
  float mist=(1-exp(-max(0,d-21)*.0036))*valley*(.23+.55*sheet)*(.53+.47*_SnowLoad);
  c=lerp(c,lerp(float3(.46,.588,.73),float3(.97,.87,.76),intoSun),saturate(mist));
+ float swell=1-exp(-max(0,d-3)*.074*_Veil*(.6+.8*sheet));
+ c=lerp(c,float3(.57,.657,.748),swell);
  // Gentle shoulder to keep sunlit ridges from clipping.
  c=min(c,.67)+.33*(1-exp(-max(0,c-.67)*3.03));
  return half4(sqrt(max(.0001,c)),1);}
