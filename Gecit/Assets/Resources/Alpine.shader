@@ -41,6 +41,13 @@ SubShader{
  float3 amb=float3(.286,.39,.54)*(.68+.32*n.y);
  if(_Mode==6)col*=lerp(float3(1,1,1),float3(.21,.04,.04),i.uv.x);
  float3 c=col*(amb+l.color*nd*visibility*.79);
+ if(_Mode==0){
+  float wear=frac(sin(dot(floor(i.local*221),float3(12.12,79.35,6.77)))*43758.54);
+  float brushing=sin(i.local.x*1711+i.local.y*891+sin(i.local.z*45));
+  c*=.93+(.12*wear+.037*brushing)*saturate(1-d*.1);
+  c+=.087*pow(saturate(dot(n,h)),21)*visibility+.052*pow(1-saturate(abs(dot(n,v))),4);
+  c+=.048*col;
+ }
  if(_Mode==5)c+=pow(saturate(dot(h,n)),75)*.5;
  if(_Spine.w>.5){
   float height=i.p.y-_Spine.y;
@@ -58,7 +65,9 @@ SubShader{
    float sheen=pow(saturate(1-abs(dot(normalize(float3(.11*_Air.x,-1,.05)),h))),7);
    float fibers=(.62+.38*i.uv.y)*lerp(.61,1.09,sqrt(i.uv.x));
    float streak=sin(i.uv.y*675+12*i.uv.x+1.2*sin(i.uv.x*9+i.uv.y*122));
-   fibers*=.96+.055*streak;
+   float strand=.5+.5*sin(i.uv.y*1311+sin(i.uv.x*14)*3.8);
+   fibers*=.94+.065*streak+.12*(strand-.5)*saturate(1-d*.09);
+   bounce*=lerp(.77,1.08,smoothstep(.05,.87,i.uv.x));
    lit=col*col*fibers*(bounce+key*(wrap*.92+.27*back+.086*sheen));
    lit+=float3(.094,.128,.16)*edge*(.27+.69*visibility);
   }
@@ -100,4 +109,3 @@ SubShader{
  ENDHLSL
  }
 }}
-

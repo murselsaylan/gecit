@@ -1,12 +1,13 @@
-PASS route True m 1102,351
-PASS route False m 1145,453
+PASS route True m 1103,295
+PASS route False m 1145,952
 PASS blocked gaze
 PASS footfall
 PASS memory
 PASS escape
 PASS outcomes
 PASS reset
-PASS head vertical delta 0,181777 wind response 0,895308
+PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 75,0 allocated MiB 239 reserved MiB 334
+PASS head vertical delta 0,1810546 wind response 0,8946092
 PASS fixed pause and second rush
 PASS surface textures and sky
 PASS environment shaders and contact field
@@ -28,8 +29,8 @@ PASS nonverbal side cues
 PASS sustained binocular warning
 PASS observer memory
 PASS look aside de-escalates
-PASS walk True 710,65 seconds (0.00, 92.72, 1080.07)
-PASS walk False 783,2 seconds (0.00, 92.71, 1080.01)
+PASS walk True 712,25 seconds (0.00, 92.72, 1080.05)
+PASS walk False 784,5 seconds (0.00, 92.72, 1080.04)
 PASS outcome 1
 PASS outcome 2
 PASS outcome 3
@@ -38,4 +39,38 @@ PASS recovery 5
 PASS phantom isolated
 PASS solid rock occlusion
 PASS initial concealment
+PASS crash transition
+PASS mic off
+PASS denial fallback
+PASS synthetic level 0
+PASS synthetic level 1
+PASS synthetic level 2
+PASS synthetic level 3
+PASS synthetic level 4
+PASS synthetic level 5
+PASS scream warning
+PASS fixed last sound
+PASS search stale source
+PASS safe inspect to retreat
+PASS hunt resumes
+PASS checkpoint 1
+PASS checkpoint 2
+PASS checkpoint 3
+PASS checkpoint 4
+PASS checkpoint 5
+PASS checkpoint 6
+PASS checkpoint 7
+PASS checkpoint 8
+PASS checkpoint 9
+PASS checkpoint 10
+PASS continuous first meeting, result 3 at (0.58, 0.63, 19.03) Retreat
+PASS shared acoustic position
+PASS synthetic RAM mimic and loop gate
+PASS purge on pause
+PASS tool 1
+PASS tool 2
+PASS tool 3
+PASS tool 4
+PASS tool 5
+PASS tool 6
 PASS restart

@@ -20,11 +20,12 @@ public partial class Pass:MonoBehaviour {
  baseH=Lerp(.069f*z-.76f*Sin(PI*z/52)+.32f*Sin(x*.19f)+.19f*N(x*.25f,z*.25f),baseH,SmoothStep(0,1,(z-55)/64));
  baseH+=.44f*N(x*.13f,z*.09f)+.17f*N(x*.25f,z*.45f)+.44f*Sin(z*.29f+x*.14f)*SmoothStep(0,1,(d-3)/9);
  baseH+=SmoothStep(0,1,(d-2)/7)*(.9f*N(x*.081f,z*.065f)+.27f*Sin(x*.65f+z*.218f));
+ if(z>578&&z<622)baseH=Lerp(baseH,50.4f+.015f*N(x,z),SmoothStep(0,1,Min(z-578,622-z)/10));
  return baseH+(Lerp(26,4,SmoothStep(0,1,(x+30)/60))*s*s)+flank*(N(x*.022f,z*.022f)*.37f+.10f*N(x*.059f,z*.059f)+(x>PathX(z,false)+11?.53f:x<PathX(z,true)-11?-1.65f:-.53f));
  }
  static Vector3 P(float x,float z,float up=0)=>V(x,H(x,z)+up,z);
  static bool Deep(Vector3 p)=>p.x>0&&Split(p.z)>.13f;
- static bool Ice(Vector3 p)=>p.z>235&&p.z<279&&p.x<0;
+ static bool Ice(Vector3 p)=>Lake(p)||p.z>235&&p.z<279&&p.x<0;
  Material snow,stone,fur,skin,black,bone,cloth,leather,red,sky,traceMat,metal;
  Material Mat(string hex,float mode=0){
  ColorUtility.TryParseHtmlString("#"+hex,out var c);var m=new Material(Resources.Load<Shader>("Alpine"));m.SetColor("_BaseColor",c);m.SetFloat("_Mode",mode);return m;}
@@ -77,8 +78,3 @@ public partial class Pass:MonoBehaviour {
  var sun=Node("Güneş",transform,Vector3.zero).gameObject.AddComponent<Light>();sun.type=LightType.Directional;sun.transform.eulerAngles=V(32,-58,0);sun.intensity=1.19f;sun.color=new Color(1,.94f,.83f);sun.shadows=LightShadows.Soft;sun.shadowBias=.075f;sun.shadowNormalBias=.32f;
  }
 }
-
-
-
-
-

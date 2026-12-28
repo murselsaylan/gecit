@@ -1,48 +1,49 @@
-# GEÇİT • Windows prototipi
+# GEÇİT • On günlük Windows geliştirme sürümü
 
-Güncel sürümü çalıştırmak için Gecit-Windows.zip dosyasını tamamen açıp Siper/Gecit.exe dosyasını başlat. Windows ve Zirve klasörlerinde önceki sürümler bulunur. Yanındaki veri klasörlerini koru. İlk açılışta coğrafya, kâğıt harita, sesler ve modeller oluşturulur. Kemerden geç ve kuzey sırtına ulaş. Tamamladığında keşfe devam edebilir veya baştan başlayabilirsin. Hikâye yok.
+[Gecit-Windows.zip](Gecit-Windows.zip) arşivini tamamen çıkar ve **Siper/Gecit.exe** dosyasını aç. Windows ve Zirve eski sürümlerdir. İlk yüklemede arazi, tüyler, kar, harita ve sesler oluşturulur.
 
-## Kontroller
+[16 oyun içi görüntü](Galeri.html) · [Sessiz hareket örneği](Kosu.mp4) · [Test dökümü](TESTLER.txt) · [Kaynaklar ve lisanslar](KAYNAKLAR.md)
 
-- WASD ve fare ile yürü ve bak. Sol Shift koşar, Ctrl çömelir. Dinlenmek için dur.
-- 1 dürbün, 2 pusula, 3 harita, 4 telsiz, 5 ilk yardım, 6 tırmanış ipi.
-- Sağ tuş kaldırır veya indirir. Sol tuş veya E kullanır. Tekerlek büyütmeyi değiştirir. Telsizi kaldırıp dinle, sol tuşla sinyal gönder. Mikrofon kullanılmaz.
-- Kaya yakınında 6 ve E ile bağlan. Yeniden E ile çöz. Buzda yavaşla. Sol rotanın batı kenarında düşme riski var.
-- Esc ile yardım, duraklatma, lens, sarsıntı, hareket bulanıklığı, ses altyazıları ve yeniden başlatmaya eriş.
-- Tedirgin olduğunda koşmayı ve yayını kes, bakışını yana kaydır ve bekle. Dürbün zorunlu değil.
+## Oynanış
 
-## Yeni sürüm
+- Uçuş 72 saniye sürer. Fareyle bak. Geçmek için boşluk tuşunu bir saniye basılı tut.
+- Karda uyandığında turuncu çantanın yanında E'ye bas. J ile günün hedefini ve kuzey yönünde kalan mesafeyi gör. İlk karşılaşmada durup bakışını yana kaydır. Çığlık gibi güçlü bir ses çıkardıysan sesin çıktığı yerden sessizce ayrıl.
+- WASD ile hareket et. Shift koşar, Ctrl çömelir. Dinlenmek için dur. Buzda kayma ve yokuşta yorgunluk artar.
+- 1 dürbün, 2 pusula, 3 harita, 4 telsiz, 5 ilk yardım, 6 ip. Sağ tuş kaldırır veya indirir. Sol tuş veya E kullanır. Tekerlek dürbün büyütmesini değiştirir. Batı yamacında kayaya yaklaşıp 6 ve E ile ip bağla. Tekrar E ile çöz.
+- Her yeni gün aynı gündüz ışığında başlar. Çantayı aldığında ve gün değiştiğinde otomatik kayıt yapılır. Esc menüsünde elle kaydedebilirsin. Yeniden açarken kaydı yükleyebilir veya yeni bir sefer seçebilirsin. Yeni seferde çantayı almak önceki kayıt noktasının üzerine yazar.
+- Son hedef kuzey sırtıdır. Sonrasında serbest keşif açık kalır. Kazanın nedeni, yolcuların akıbeti, varlıkların amacı ve final belirlenmedi.
 
-Shift ile düz zeminde hedef koşu hızı 4,18 m/s. Varlıklar patikanın iki yanındaki kayaların arkasında bekler. Yaklaşırken başlarını sabit tutar, kısa bir an durur ve sonra aniden hızlanırlar. [Sessiz oyun içi örnek](Kosu.mp4). Ayak izleri, tersine savrulan kar, arkadan duyulan nefes ve iki yamaçtan gelen taklitler çevresel etkiler olarak çalışır. [Kaya ve yükselti verileri](KAYNAKLAR.md).
+## Ses ve gizlilik
 
-## Hareket ve rüzgâr
+Mikrofon gerekmiyor. Esc > Mikrofon ve gizlilik bölümündeki iki tercih kapalı başlar. Mikrofonu etkinleştirdiğinde kar üzerindeki ilk iki saniye sessiz kal. Giriş düzeyi, ortam tabanı, ani yükseliş ve süre kullanılır. Sınıflar kelime tanımaz. Giriş yoksa hareket, ekipman ve telsizle ilerleyebilirsin.
 
-Her varlık, esintinin geldiği yönde üç yükseklikte kaya ve zemin engeli arar. Açıkta tüyler önce hareket eder, sonra gövde rüzgâra karşı ağırlık verir. Boyun ters yönde dengeler. Yaklaşırken adımlarda kar püskürür ve tüyler eylemsizlikle geride kalır. İnceleme sırasında önce bakış, ardından boyun ve gövde döner.
+İkinci izni verirsen 1,5 saniyelik tek bir ses bölümü yerel bellekte bekletilir. Yaklaşık 1–3 dakika içinde yönü, perdesi, duraklamaları ve yankısı değiştirilerek çalınır. Çalma sırasında giriş göz ardı edilir. Duraklatma, odak kaybı ve kapanışta mikrofon ve geçici tamponlar temizlenir. İzinler ve ses parçaları kayıt dosyasına yazılmaz. Kulaklık önerilir.
 
-## Atmosfer
+## Unity projesi
 
-Tipi ve rüzgâr sürekli devam eder. Kaya arkasından gelen boğuk heceler, katmanlı uğultular ve sürtünmeler bazen karşı yamaçtan yanıt bulur. Uzak buz çatlakları ve bazen durduktan sonra arkadan gelen fazladan bir adım ortam sesidir. Yapay zekânın hafızasına girmezler. Otomatik testler ses verisini ve filtreleri doğrular. Ses dengesini kulaklıkla değerlendirmek gerekir.
+Unity 6000.3.27f1 ve URP 17.3.0 kullanıldı. Gecit klasörünü Unity Hub ile aç. Assets/Gecit.unity sahnesindeki Pass bileşeni sistemleri başlatır. Geçit > Windows komutu mantık kontrollerini ve derlemeyi çalıştırır. GECIT_BUILD ortam değişkeni çıktıyı belirler. Varsayılan çıktı Windows/Gecit.exe olur.
 
-## Unity
+| Dosya | İşlev |
+| --- | --- |
+| Game.cs, Panel.cs | Girişler, ekipman, kamera, lens ve duraklatma |
+| Hunt.cs, Mind.cs, Pursuit.cs | İşitme, hafıza, av, sonuçlar ve yakın animasyon |
+| VoiceInput.cs | İzinler, kalibrasyon, düzey ayrımı ve ses taklidi |
+| Days.cs, ExpeditionRules.cs, Resources/Sefer.asset | Gün hedefleri, baskı, kayıt ve kalite |
+| CrashSequence.cs, CabinAudio.cs | Uçuş, kabin, çarpışma, sesler ve enkaz |
+| Pass.cs, IceTunnel.cs, Resources/PassTerrain.shader | Arazi, buz, geçit ve yüzey ışığı |
+| Anomalies.cs, Resources/Alpine.shader | Olay zamanlaması, tüy ve malzeme ayrıntıları |
+| Editor/Forge.cs, Trial.cs, Verify.cs | Derleme, çalışma zamanı testleri ve çekimler |
 
-Unity 6000.3.27f1 LTS, URP 17.3.0, C#. Unity Hub ile Gecit klasörünü aç. Assets/Gecit.unity sahnesini Play ile çalıştır. Dünyayı Pass başlangıçta kurar. Geçit > Sahneyi hazırla sahneyi yoksa oluşturur ve başlangıca alır. Geçit > Windows mantık testlerini çalıştırıp Windows/Gecit.exe üretir. Sahne veya yapılandırma düzenlemelerini önce kaydet.
+F8 tanılama ekranını açar. F1–F5 sonuçları doğrudan çağırır. Normal akışta bu tuşlar gerekmez. Gecit.exe -survey -force-d3d11 -screen-width 1920 -screen-height 1080 -screen-fullscreen 0 ile otomatik kontrolleri başlat. Pencereyi açık bırak. Ekran görüntüleri yürütülebilir klasörünün bir üstüne yazılır. Testler ayrı bir kayıt kullanır ve oyunu kapatır. -rushclip seçeneği yaklaşma animasyonunu 30 kare/sn PNG dizisi olarak kaydeder.
 
-Assets/Resources/Ayar.json yürüyüş, koşu, inceleme süresi, hafıza, kamera ve hassasiyetleri tutar. Ağırlık sırası göz teması, yakınlık, koşu, gürültü, dürbün, sırt dönme, telsizdir. Pass.cs araziyi, Plume.cs model ve eklemleri, Mind.cs davranışı, Gear.cs ekipmanı, Map.cs haritayı, Sound.cs sesi, Game.cs oturumu, Panel.cs arayüzü, Verify.cs oyuncu testlerini içerir.
+## Görsel inceleme ve sınırlar
 
-F8 geliştirici görünümünü açar. Bu modda F1–F5 sırasıyla psikolojik yük, inceleme, uzaklaşma, bilinç kaybı ve ölüm sonuçlarını tetikler. Durumlar 0–6 sırasıyla dinlenme, ilgi, taklit, yanıltma, yaklaşma, inceleme ve çekilmedir.
+8598 oturuş ve örtülü dizler, 8599 baş eğimi, 8600 rüzgârda profil, 8601 güneşte sıcak beyazlar, 8602 ince tam boy silüet, 8603 koyu kayada kontur, 8604 yakın bakış ve gaga için incelendi. Referanslar oyuna dahil edilmedi. Tekrar çekimlerde kabin görüşü, enkazın kar üzerindeki yüksekliği, buz damarları ve sarkıt bağlantıları düzeltildi. Lifler özellikle yakında şerit gibi görünebiliyor. Kabin, enkaz, el ve ekipmanlar stilize kalıyor.
 
-Gecit.exe -survey -force-d3d11 için oyun penceresini açık bırak. Sahneleme ile alınan altı kare ve koşu ile iz kontrol görüntüleri oyun klasörünün üstüne View0–5 olarak yazılır. Otomatik hareket ve sonuç kontrollerinden sonra uygulama kapanır. Test sırasında sahneleme kamerayı ve yaratığı yerleştirir. Normal oyunda bu işlem uygulanmaz. -rushclip eklenirse yaklaşma kontrolü Gecit/Logs/Flight altına 30 kare/saniye hızında PNG dizisi olarak yazılır.
+Günler tek geçitte hedeflere bağlı kısa aşamalardır. Gün testi hedef koşullarını sahneleyerek kayıt/yükleme yapar. İki rota hareket testi tehditleri içermez. Yaklaşma klibi animasyon kontrolüdür. Fiziksel mikrofon, işletim sistemi izin penceresi, gerçekten konuşan oyuncunun kendi sesini tanıması, on günün kesintisiz insan oynanışı ve farklı donanımlar ayrıca denenmelidir. İp mesafe kısıtı kullanır. Kar izleri görsel etkilerdir. Hacimsel bulut, arazi akışı, sinematik yüz animasyonu ve tam fiziksel uçak parçalanması tamamlanmadı.
 
-## Kaynaklar
+## Son ölçüm
 
-Arazi, modeller, harita, gölgelendirici ve sesler bu proje için prosedürel üretildi. Unity ve URP kendi Unity lisanslarına tabidir. Kaya taramaları ve yükseklik verileri kaynak listesinde belgelenmiştir. Harici ses kaydı veya müzik alınmadı. Kar, kaya ve gökyüzü için Poly Haven CC0 varlıkları kullanıldı. [Kaynak listesi](KAYNAKLAR.md) Kullanıcının yedi WebP referansı derleme dışında tutuldu. Anlaşılır Türkçe “Buradayım” kaydı yok. Geçici ses, insan ünlülerini taklit eden sentez ve telsiz sinyalidir.
+Son çalıştırmada 76 PASS satırı kaydedildi. Bu sayıya performans örneği ve ayrı ayrı denenen sentetik ses düzeyleri de dahildir. İlk karşılaşma yürüyüş simülasyonunda öldürmeden geri çekilme ile sonuçlandı. Ortak ses konumu ve son duyulan noktayı arama testleri geçti. Rota testleri 712,25 ve 784,5 saniye simüle etti.
 
-## Doğrulama
-
-build.log içinde 8 mantık kontrolü, player.log içinde 33 çalışma zamanı kontrolü geçti. Otomatik hareket, gerçek zemin ve kaya kısıtlarıyla kısa hatta 710,65 saniye, uzun hatta 783,2 saniye simüle etti. Bu test düşmanlardan kaçınma ve dinlenme sürelerini içermez. Başlangıçta görüş hattı, kaya engeli, dürbün uyarısı, ortak hafıza, yana bakarak tehdidi azaltma, beş sonucu doğrudan çağırma, güvenli noktaya dönüş, yanılsama ayrımı ve yeniden başlatma kontrol edildi.
-
-[Önce ve sonra](Karsilastir.html) sayfasında üç sahneyi sürükleyerek karşılaştır. Galeri.html altı sahnelenmiş oyun içi kareyi açar. Gecit-Windows.zip yalnızca çalıştırılabilir paketi içerir. Arşivi önce tamamen çıkar.
-
-Sınırlar — Karşılaşmalarla birlikte kesintisiz insan oynanışı, bütün tetikleyici birleşimleri, işitsel kalite ve farklı donanımlardaki performans doğrulanmadı. Kayalara temas yaklaşık sınırlarla hesaplanır. İp basitleştirilmiş bir mesafe kısıtı ve kayma/düşme desteğidir. Dinamik tüy şeritlerinde ve karda keskin geçişler görülebilir.
-
-Depodaki otomatik kontrol sonuçları [TESTLER.txt](TESTLER.txt) dosyasındadır. Ham günlükler yerel bilgisayarda tutulur.
+RTX 3050 Laptop, Direct3D 11, pencere modunda 1920 × 1080. Başlangıçtaki 120 karelik örnekte 75 FPS sınırında ortalama 75,0 FPS ölçüldü. Unity 239 MiB ayrılmış ve 334 MiB rezerve edilmiş bellek bildirdi. Bunlar toplam süreç belleğini veya ekran kartı belleğini göstermez. RTX 3060 ve bütün oyun boyunca kare süreleri ölçülmedi.

@@ -1,15 +1,20 @@
-<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Geçit • Oyun içinden</title>
-<style>
-body{background:#101b25;color:#e3ebef;font:16px system-ui;margin:auto;padding:4vw;max-width:1400px}
-h1{font-size:clamp(32px,5vw,72px);font-weight:300;letter-spacing:.22em;margin:8px 0}
-header{display:flex;justify-content:space-between;align-items:center;gap:20px;border-bottom:1px solid #526375;margin-bottom:32px}header p{color:#93abc0;font-size:13px;letter-spacing:.16em}
-main{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-figure{margin:0}figure:first-child,figure:last-child{grid-column:1/-1}
-img{width:100%;display:block}figcaption{padding:10px 0 18px}b{color:#eda776;font-weight:400;letter-spacing:.13em;padding-right:13px}
-@media(max-width:750px){main{display:block}}
-</style><header><h1>GEÇİT</h1><p>UNITY 6  &nbsp; / &nbsp; OYUN İÇİ KARELER</p></header><video src="Kosu.mp4" poster="Rush1.png" controls muted loop playsinline style="width:100%"></video><p style="margin:8px 0 34px">Rüzgâr, takip ve yakın inceleme • Sessiz oyun içi kayıt</p><main></main>
-<script>
-const captions=["Çatallı kaya ve ilk sırt","Dürbünden göz teması","Yakın inceleme","Kâğıt harita ve iki rota","Kaya kemeri","Ayakta duruş"];
-for(let i of [0,1,2,3,4,5]){document.querySelector('main').insertAdjacentHTML('beforeend','<figure><a href="View'+i+'.png"><img src="View'+i+'.png" alt="'+captions[i]+'"></a><figcaption><b>0'+(i+1)+'</b>'+captions[i]+'</figcaption></figure>')}
-</script></html>
+<!doctype html><html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Geçit • Saha görüntüleri</title>
+<style>body{background:#0c161e;color:#e6edf0;font:16px system-ui;margin:5vw}h1{font-size:clamp(36px,6vw,88px);font-weight:400;letter-spacing:.05em;margin:20px 0}p,small{color:#9db7c5}small{letter-spacing:.18em}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:2.6vw 1.5vw;margin:3vw 0}a{color:inherit;text-decoration:none;display:block}img,video{width:100%;aspect-ratio:16/9;display:block;margin-bottom:12px}a:hover{color:#f6bf77}span{color:#7898ae;margin-right:12px;font:14px monospace}video{max-width:960px}</style>
+<small>GEÇİT　 /　 UNITY URP　 /　 WINDOWS</small><h1>Saha görüntüleri</h1><p>Oyun motorunda sahnelenen kontrol kareleri. Tam çözünürlük için bir kareyi aç. Mesafeler yatay düzlemdeki kök konumlarıdır.</p>
+<main><a href="Cabin.png"><img loading="lazy" alt="Kabin penceresi" src="Cabin.png"><span>01</span>Kabin penceresi</a>
+<a href="Wreck.png"><img loading="lazy" alt="Enkaz alanı" src="Wreck.png"><span>02</span>Enkaz alanı</a>
+<a href="View4.png"><img loading="lazy" alt="Kuzey panoraması" src="View4.png"><span>03</span>Kuzey panoraması</a>
+<a href="Surface.png"><img loading="lazy" alt="Kar ve kaya" src="Surface.png"><span>04</span>Kar ve kaya</a>
+<a href="Watch100.png"><img loading="lazy" alt="Uzak silüet · 100 m" src="Watch100.png"><span>05</span>Uzak silüet · 100 m</a>
+<a href="Watch20.png"><img loading="lazy" alt="Yaklaşma · 20 m" src="Watch20.png"><span>06</span>Yaklaşma · 20 m</a>
+<a href="Watch2.png"><img loading="lazy" alt="Yüz · 2 m" src="Watch2.png"><span>07</span>Yüz · 2 m</a>
+<a href="View1.png"><img loading="lazy" alt="Dürbünde göz teması" src="View1.png"><span>08</span>Dürbünde göz teması</a>
+<a href="Rush1.png"><img loading="lazy" alt="İkinci hamle" src="Rush1.png"><span>09</span>İkinci hamle</a>
+<a href="Listen.png"><img loading="lazy" alt="Dinleme" src="Listen.png"><span>10</span>Dinleme</a>
+<a href="Trace.png"><img loading="lazy" alt="İzler" src="Trace.png"><span>11</span>İzler</a>
+<a href="Rope.png"><img loading="lazy" alt="Batı yamacında ip" src="Rope.png"><span>12</span>Batı yamacında ip</a>
+<a href="Cave.png"><img loading="lazy" alt="Buz geçidi" src="Cave.png"><span>13</span>Buz geçidi</a>
+<a href="Lake.png"><img loading="lazy" alt="Donmuş göl" src="Lake.png"><span>14</span>Donmuş göl</a>
+<a href="View2.png"><img loading="lazy" alt="Rüzgâr altında inceleme" src="View2.png"><span>15</span>Rüzgâr altında inceleme</a>
+<a href="View3.png"><img loading="lazy" alt="Kâğıt harita" src="View3.png"><span>16</span>Kâğıt harita</a></main>
+<h2>Yaklaşma hareketi</h2><video controls muted loop preload="none" poster="Rush0.png" src="Kosu.mp4"></video><p>Animasyon kontrolü • Sessiz, 30 kare/sn</p></html>

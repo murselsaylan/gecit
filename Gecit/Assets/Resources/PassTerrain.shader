@@ -94,6 +94,12 @@ SubShader {
  base=lerp(slate*slate*band*.61,base,snow);
  cavity*=lerp(ao,1,snow);
  }
+ if(ice>.01){
+ float shard=abs(noise2(q*1.13+mass*6)+.09*noise2(q*13)-.54);
+ float vein=1-smoothstep(.001,.015,shard);
+ base=lerp(base,lerp(float3(.11,.29,.43),float3(.37,.61,.69),fracture)+.18*vein+.13*ridges,ice*.77);
+ n=normalize(lerp(n,dot(n,v)<0?-n:n,step(.5,ice)));
+ }
  float contact=1;
  if(_Mode==1)contact=SAMPLE_TEXTURE2D(_Shelter,sampler_Shelter,(p.xz+float2(160,100))/float2(360,1300)).r;
  if(_Mode==1 && _PrintAge>0 && _PrintAge<17 && d<27){
@@ -123,7 +129,7 @@ SubShader {
  float3 c=base*cavity*(ambient*contact+ndl*direct*lerp(.38,1,contact)*float3(1,.924,.83)*1.52);
  float3 h=normalize(v+l.direction);
  float spec=pow(saturate(dot(n,h)),lerp(44,170,ice));
- c+=direct*(.043+ice*.34)*spec;
+ c+=direct*(.043+ice*.34)*spec+ice*float3(.13,.18,.23)*pow(1-saturate(dot(n,v)),3);
  float spark=rand2(floor(q*550));
  c+=snow*direct*.38*smoothstep(.993,1,spark)*saturate(1-d/7)*saturate(dot(n,h));
  float3 air=float3(.405,.568,.737);
@@ -139,9 +145,3 @@ SubShader {
  }
  UsePass "Universal Render Pipeline/Lit/ShadowCaster"
 }}
-
-
-
-
-
-

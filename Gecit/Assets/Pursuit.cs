@@ -122,9 +122,9 @@ public partial class Pass {
    m.knees[j]=Vector3.Lerp(m.knees[j],knee,reset?1:Ease(dt,.038f));
    b.knees[j].localPosition=m.knees[j];
   }
-  var aim=b.goal+Vector3.up*1.49f-b.face.position;
+  var aim=b.goal+Vector3.up*(study&&b.los?cam.transform.position.y-pos.y:1.49f)-b.face.position;
   if((charge||study)&&aim.sqrMagnitude>.01f){
-   var look=Quaternion.LookRotation(aim)*Quaternion.Euler(-17+3*a,0,6+23*hold+a*(9+6*Sin(clock*.72f)));
+   var look=Quaternion.LookRotation(aim)*Quaternion.Euler(-17+3*a,0,6+23*hold+a*(9+6*Sin(clock*.72f)+.64f*b.tilt));
    baseHead=Quaternion.Inverse(b.face.parent.rotation)*look;
   }
   m.head=Quaternion.Slerp(m.head,baseHead,reset?1:Ease(dt,charge?.032f:.106f));
@@ -168,6 +168,3 @@ public partial class Pass {
   yield return new WaitForSeconds(.44f);
  }
 }
-
-
-

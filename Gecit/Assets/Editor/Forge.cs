@@ -8,6 +8,7 @@ public static class Forge{
  const string path="Assets/Gecit.unity";
  [MenuItem("Geçit/Sahneyi hazırla")]
  public static void Setup(){
+ if(!Resources.Load<ExpeditionRules>("Sefer"))AssetDatabase.CreateAsset(ScriptableObject.CreateInstance<ExpeditionRules>(),"Assets/Resources/Sefer.asset");
  var pipe=AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/Gunduz.asset");
  if(!pipe){
  var renderer=ScriptableObject.CreateInstance<UniversalRendererData>();AssetDatabase.CreateAsset(renderer,"Assets/Kar.asset");
@@ -26,4 +27,3 @@ public static class Forge{
  var report=BuildPipeline.BuildPlayer(new[]{path},System.Environment.GetEnvironmentVariable("GECIT_BUILD")??"../Windows/Gecit.exe",BuildTarget.StandaloneWindows64,BuildOptions.None);
  if(report.summary.result!=BuildResult.Succeeded)throw new System.Exception(report.summary.result.ToString());}
 }
-

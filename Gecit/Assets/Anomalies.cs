@@ -24,8 +24,9 @@ public partial class Pass{
   windTime+=dt*(1-1.95f*reverse);
   spindrift.SetFloat("_DriftTime",windTime);
   if(survey||clock<nextIncident||quiet<.73f||fade>0)return;
-  int id=(lastEvent+1+incidents.Next(5))%6;
-  lastEvent=id;nextIncident=clock+incidents.Next(21,39)-7*stress;
+  if(clock-lastMeeting<8)return;
+  int id=lastEvent<0?new[]{0,1,2,5,4,3,1,4,0,3}[day-1]:(lastEvent+1+incidents.Next(5))%6;
+  lastEvent=id;nextIncident=clock+incidents.Next(17,35)/rules.pressure[day-1]+Psyche*1.6f;
   float side=incidents.Next(2)==1?1:-1;
   var forward=Quaternion.Euler(0,yaw,0)*Vector3.forward;
   var right=Vector3.Cross(Vector3.up,forward)*side;
@@ -54,4 +55,3 @@ public partial class Pass{
   }
  }
 }
-

@@ -21,11 +21,11 @@ public partial class Pass{
  for(int i=0;i<marks.Length;i++)marks[i]=Oval(transform,traceMat,V(0,-300,0),.094f,.016f,.18f,8);
  line=Oval(transform,red,Vector3.zero,.014f,.5f,.014f);
  Gear();Optics();SoundSetup();survey=Array.IndexOf(Environment.GetCommandLineArgs(),"-survey")>=0;
- Lock();Say("Kaya kemerinin altından geç ve kuzey sırtına ulaş.    Esc  /  Kontroller",6);
+ StartDay();Lock();
  if(survey&&surveyReset){Debug.Log(!arch&&clock==0&&stress==0&&end==0&&shared.Age(clock)>155&&birds[0].warnings==0?"PASS restart":"FAIL restart");Application.Quit();return;}if(survey)Application.runInBackground=true;if(survey)StartCoroutine(Survey());
  }
  IEnumerator Survey(){
- subs=false;notice=0;for(int i=0;i<6;i++){
+ subs=false;notice=0;yield return Trial();for(int i=0;i<6;i++){
  if(i==1){up=true;zoom=11;var edge=ledges[birds[0]].edge;birds[0].root.position=edge;var angle=Quaternion.LookRotation(edge+Vector3.up*2.35f-cam.transform.position).eulerAngles;yaw=angle.y;pitch=Mathf.DeltaAngle(0,angle.x);birds[0].seen=5;}
  if(i==2){up=false;birds[0].root.position=P(.1f,2.65f);birds[0].goal=pos;birds[0].state=5;birds[0].timer=50;pitch=-29;yaw=0;}
  if(i==3){tool=3;up=true;birds[0].root.position=birds[0].home;pitch=5;}
@@ -34,20 +34,30 @@ public partial class Pass{
  yield return new WaitForSeconds(i==5?2.7f:1.7f);yield return new WaitForEndOfFrame();
  ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../View"+i+".png");yield return new WaitForSeconds(.42f);}
  pos=P(0,0);yaw=0;pitch=-9;yield return new WaitForSeconds(.5f);yield return RushCheck();RuntimeChecks();surveyReset=true;Restart();}
- void Lock(){Cursor.lockState=paused||done?CursorLockMode.None:CursorLockMode.Locked;Cursor.visible=paused||done;Time.timeScale=paused||done?0:1;}
+ void Lock(){AudioListener.pause=paused||done;if(paused||done)SilenceMic();Cursor.lockState=paused||done?CursorLockMode.None:CursorLockMode.Locked;Cursor.visible=paused||done;Time.timeScale=paused||done?0:1;}
  void Say(string s,float t=3){message=s;notice=t;}
- void Restart(){Time.timeScale=1;SceneManager.LoadScene(0);}
+ void Restart(){SilenceMic();AudioListener.pause=false;Time.timeScale=1;SceneManager.LoadScene(0);}
  static bool Route(ref bool passed,Vector3 p){if(Abs(p.z-820)<3&&Abs(p.x)<7)passed=true;return passed&&p.z>=1080;}
  static bool Allowed(Vector3 p)=>p.z>=-24&&p.z<=1150&&Dist(p.x,p.z)<(Abs(p.z-820)<9?6.7f:13.8f);
  bool Clear(Vector3 p){if(!Allowed(p))return false;foreach(var q in blocks)if((q.x-p.x)*(q.x-p.x)+(q.z-p.z)*(q.z-p.z)<q.y*q.y)return false;return true;}
  void Update(){
+ if(loading||staging)return;
  if(Hit(KeyCode.Escape)&&!done){paused=!paused;Lock();}
  if(paused||done)return;
  float dt=Min(Time.deltaTime,.075f);clock+=dt;notice-=dt;ptt-=dt;
- if(fade>0){fade-=dt;if(fade<=0)Recover();return;}
+ if(flying){
+ yaw=Clamp(yaw+Input.GetAxisRaw("Mouse X")*2,-69,203);pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2,-76,76);
+ skip=Key(KeyCode.Space)?skip+dt:0;if(skip>1)FinishCrash();else Fly(flight+dt,dt);return;}
+ wake=Max(0,wake-dt);jump=Max(0,jump-dt);
+ if(fade>0){if(inputClip||voiceMimicking)SilenceMic();fade-=dt;if(fade<=0)Recover();return;}
  if(!survey){
+ VoiceTick();
+ if(!collected){
+ if((kit.position-pos).magnitude<3.6f&&Hit(KeyCode.E)){collected=true;kit.gameObject.SetActive(false);Play(1,pos,.6f);SaveDay();Say(Goal(),8);}
+ else if(notice<=0)Say(Goal(),4);}
+ else{
  bool old=zoomed;if(Hit(KeyCode.F8))dev=!dev;
- for(int i=1;i<=6;i++)if(Hit((KeyCode)((int)KeyCode.Alpha0+i))){tool=i;up=false;}
+ for(int i=1;i<=6;i++)if(Hit((KeyCode)((int)KeyCode.Alpha0+i))){tool=i;up=false;gearNoise=clock+.42f;}
  if(dev)for(int i=1;i<=5;i++)if(Hit((KeyCode)((int)KeyCode.F1+i))){var b=birds[0];if(i==2){var p=pos+Quaternion.Euler(0,yaw,0)*Vector3.forward*2.62f;b.root.position=P(p.x,p.z);b.goal=pos;}Outcome(b,i);}
  if(Input.GetMouseButtonDown(1))up=!up;
  if(old&&!zoomed&&first){Play(3,pos+V(-15,3,6),.97f);first=false;}
@@ -55,12 +65,13 @@ public partial class Pass{
  if(Input.GetMouseButtonDown(0)||Hit(KeyCode.E))Use();
  if(tool==4&&up&&clock>nextSignal){Play(3,pos,.52f);radio=clock;nextSignal=clock+26;}
  if(clock-radio>3&&clock-radio<4){Play(3,pos+V(16,5,-8),1);radio=-90;}
+ }
  float sens=2.05f/(zoomed?zoom*.77f:1);yaw+=Input.GetAxisRaw("Mouse X")*sens;pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*sens,-81,84);
  if(tool==4&&up&&Input.GetMouseButton(0))ptt=Max(ptt,.2f);Move(dt);}
- View(dt);Weather(dt);Think(dt);Mix(dt);
+ View(dt);Weather(dt);if(collected)Think(dt);Mix(dt);if(!survey){Route(ref arch,pos);ProgressDay(dt);PressureAudio();return;}
  bool oldArch=arch;if(!free&&Route(ref arch,pos)){done=true;Lock();}if(arch&&!oldArch)Say("Kemer geçildi • Kuzey sırtına ilerle");
  }
- void Use(){
+ void Use(){gearNoise=clock+.4f;Voice(1,pos,.12f,1.7f,0,true);
  if(tool==1){up=!up;if(!up&&first){Play(3,pos+V(-14,3,3),1);first=false;}}
  if(tool==2||tool==3)up=!up;
  if(tool==4){up=true;ptt=1.4f;Play(4,pos,.43f);}
@@ -74,9 +85,10 @@ public partial class Pass{
  running=Sprint(Key(KeyCode.LeftShift)&&!test&&!ducked&&!up&&input.sqrMagnitude>0,stamina,running);
  bool deep=Deep(pos);float slope=H(pos.x+dir.x,pos.z+dir.z)-H(pos.x,pos.z);
  stamina=Clamp01(stamina+dt*(input.sqrMagnitude==0?.16f:running?-.073f-Max(0,slope)*.042f-(deep?.017f:0):.043f-Max(0,slope)*.1f-(deep?.033f:0)));
- float rate=(running?cfg.run:cfg.walk)*(ducked?.47f:1)*(hurt?.56f:1)*(deep?.91f:1)*(rope?.83f:1)*Clamp(1-slope*.87f,.42f,1.17f)*(.83f+.17f*stamina);
+ float rate=(1-wake*.18f)*(running?cfg.run:cfg.walk)*(ducked?.47f:1)*(hurt?.56f:1)*(deep?.91f:1)*(rope?.83f:1)*Clamp(1-slope*.87f,.42f,1.17f)*(.83f+.17f*stamina);
  vel=Vector3.MoveTowards(vel,dir*rate,dt*(Ice(pos)&&!rope?2.6f:running?8.7f:12.8f));
  var p=pos+vel*dt;
+ if(!test&&(!collected&&p.z>5||!learned&&p.z>74)){p.z=pos.z;if(notice<=0)Say(Goal());}
  if(!Clear(p)){p.x=pos.x;if(!Clear(p)){p.x=pos.x+vel.x*dt;p.z=pos.z;if(!Clear(p))p=pos;}}
  if(rope&&(p-anchor).sqrMagnitude>900&&(p-anchor).sqrMagnitude>(pos-anchor).sqrMagnitude)p=pos;
  float y=H(p.x,p.z);if(y>pos.y+.42f&&!rope){p=pos;y=pos.y;}
@@ -91,19 +103,12 @@ public partial class Pass{
  void View(float dt){
  lag=LerpAngle(lag,yaw,1-Exp(-dt*16));float amount=cfg.sway*(zoomed?.09f:1);
  float bob=amount*(Sin(stride)*Min(speed,2)*.018f+(hurt?.034f*Cos(stride*.5f):0)+Sin(clock*34)*stress*.009f);
- cam.transform.position=pos+V(0,(ducked?1.01f:1.51f)+bob+.008f*Sin(clock*2),0);
+ cam.transform.position=pos+V(0,(ducked?1.01f:1.51f)-wake*.235f-Min(fall*.035f,.18f)+bob+.008f*Sin(clock*2),0);
  cam.transform.rotation=Quaternion.Euler(pitch+amount*(slant*4+stress*.39f*Sin(clock*27)),lag,amount*(bob*23+Clamp(DeltaAngle(lag,yaw)*-.18f,-4,4)));
- cam.fieldOfView=zoomed?67/zoom:69;
+ cam.fieldOfView=zoomed?67/zoom:69+cfg.lens*Clamp01((stress-.78f)*5)*3*Sin(clock*.83f);
  torso.position=pos+Quaternion.Euler(0,lag,0)*V(0,ducked?.68f:1,-.215f);torso.eulerAngles=V(0,lag,0);
- hand.localPosition=Vector3.Lerp(hand.localPosition,up?V(.185f,-.15f,.42f):V(.26f,-.285f,.39f),dt*10);
- hand.gameObject.SetActive(!zoomed);for(int i=1;i<=6;i++)items[i].gameObject.SetActive(tool==i);
+ hand.localPosition=Vector3.Lerp(hand.localPosition,up?V(.185f,-.15f,.42f):V(.26f,-.285f-.1f*Clamp01((gearNoise-clock)*3)+stress*.004f*Sin(clock*37),.39f),dt*10);
+ hand.gameObject.SetActive(!zoomed);for(int i=1;i<=6;i++)items[i].gameObject.SetActive(collected&&tool==i);
  line.gameObject.SetActive(rope);if(rope){var v=anchor-hand.position;line.position=hand.position+v*.5f;line.up=v.normalized;line.localScale=V(1,v.magnitude,1);}
  }
 }
-
-
-
-
-
-
-

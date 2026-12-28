@@ -38,12 +38,6 @@ public partial class Pass{
  else Verify(birds[0].result==choice,"outcome "+choice);}
  Verify(System.Array.IndexOf(birds,phantom)<0,"phantom isolated");
  Verify(!Visible(P(-14,57,2),P(0,57,2)),"solid rock occlusion");
- Verify(!Visible(P(0,0,1.51f),birds[0].home+Vector3.up*2.55f),"initial concealment");
+ Verify(!Visible(P(0,0,1.51f),birds[0].home+Vector3.up*2.55f),"initial concealment");TrialChecks(Verify);
  }
 }
-
-
-
-
-
-

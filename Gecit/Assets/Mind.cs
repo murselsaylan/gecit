@@ -59,6 +59,10 @@ public partial class Pass{
  foreach(var b in birds){
  var r=b.root;float d=Vector3.Distance(r.position,pos);
  if(d>115){if(b.fine[0].activeSelf)foreach(var fine in b.fine)fine.SetActive(false);b.los=false;b.state=0;b.alarm=b.heat=b.seen=0;}if(d>115&&b.state==0){if(tick&&shared.Recall(clock,cfg.memory,out var past))b.goal=past;continue;}
+ if(!survey){
+ Hunt(b,d,dt,tick);
+ if(b.state>0&&b.state!=6)closest=Min(closest,Clamp01((d-2)/36-b.heat*.096f));
+ continue;}
  WatchLedge(b,d,dt);
  if(tick&&!survey&&d<116)Sense(b,d,.12f);
  if(b.los&&d<42)stress+=dt*.012f;
@@ -89,25 +93,19 @@ public partial class Pass{
  var p=r.position+v.normalized*Min(pace*dt,v.magnitude-(b.state==4?Halt:0));if(b.state==4&&Physics.Linecast(r.position+Vector3.up,p+Vector3.up)){Outcome(b,3);continue;}r.position=P(p.x,p.z);}}
  Locomotion(b,dt,d);
  }
+ if(tick)voicePeak=0;
  quiet=MoveTowards(quiet,closest,dt*.57f);stress=Clamp01(stress+dt*(quiet<.68f?.041f:-.007f));
  if(stress>.48f&&clock>murmur){Play(3,pos+V(8*Sin(clock),3,8*Cos(clock)),.38f);murmur=clock+17;}
  if(stress>.76f&&clock>delusion){var p=pos+Quaternion.Euler(0,yaw+18,0)*Vector3.forward*23;if(Dist(p.x,p.z)<5)p.x=PathX(p.z,pos.x<0)+(Sin(clock)>0?8:-8);phantom.root.position=P(p.x,p.z,-.63f);phantom.goal=pos;Pose(phantom,1,40);delusion=clock+23;}
  phantom.root.gameObject.SetActive(delusion-clock>21.6f);
  }
  void Outcome(Bird b,int choice){
- b.result=end=choice;b.heat=b.alarm=0;b.rest=clock+23;b.state=6;stress=Clamp01(stress+.21f);
+ b.result=end=choice;b.heat=b.alarm=0;b.rest=clock+3;b.state=6;stress=Clamp01(stress+.21f);
  if(choice==2){b.state=5;b.timer=cfg.inspect;}
  if(choice==4||choice==5){fade=choice==4?2.4f:3.2f;}
  }
  void Recover(){
- pos=safe;if(end==4)pos=P(safe.x,safe.z+9);vel=Vector3.zero;fall=0;hurt=rope=up=false;stamina=1;shared=new Memory();
+ fade=0;hunters.Clear();pos=safe;if(end==4)pos=P(safe.x,safe.z+9);vel=Vector3.zero;fall=0;hurt=rope=up=false;stamina=1;shared=new Memory();
  foreach(var b in birds){ResetLedge(b);b.root.position=b.home;b.state=0;b.goal=b.home;b.los=b.heard=false;b.rest=clock+18;b.alarm=b.heat=b.seen=0;b.warnings=0;}
  Say(end==4?"Bilincin geri geldi":"Son güvenli noktadasın");}
 }
-
-
-
-
-
-
-
