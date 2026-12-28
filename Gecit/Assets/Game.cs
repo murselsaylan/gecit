@@ -14,14 +14,15 @@ public partial class Pass{
  void Start(){
  cfg=JsonUtility.FromJson<Settings>(Resources.Load<TextAsset>("Ayar").text);
  UnityEngine.Random.InitState(8598);Application.targetFrameRate=75;QualitySettings.vSyncCount=0;
- cam=Node("Göğüs",transform,Vector3.zero).gameObject.AddComponent<Camera>();cam.nearClipPlane=.032f;cam.farClipPlane=8200;cam.gameObject.AddComponent<AudioListener>();
+ cam=Node("Alın kamerası",transform,Vector3.zero).gameObject.AddComponent<Camera>();cam.nearClipPlane=.032f;cam.farClipPlane=8200;cam.gameObject.AddComponent<AudioListener>();
  World();pos=safe=P(0,0);birds=new[]{Ambush(0,0,1.08f),Ambush(1,1,1.18f),Ambush(2,2,.94f),Ambush(3,2,1.1f)};
  phantom=Make(0,0,0,.9f);phantom.root.gameObject.SetActive(false);
  foreach(var b in birds){b.root.eulerAngles=V(0,180,0);Pose(b,.01f,100);}
  for(int i=0;i<marks.Length;i++)marks[i]=Oval(transform,traceMat,V(0,-300,0),.094f,.016f,.18f,8);
  line=Oval(transform,red,Vector3.zero,.014f,.5f,.014f);
- Gear();Optics();SoundSetup();survey=Array.IndexOf(Environment.GetCommandLineArgs(),"-survey")>=0;
+ Gear();SetupExhale();Optics();SoundSetup();survey=Array.IndexOf(Environment.GetCommandLineArgs(),"-survey")>=0;
  StartDay();Lock();
+ if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-helmet")>=0){StartCoroutine(HeadFilm());return;}
  if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-field")>=0){StartCoroutine(FieldFilm());return;}
  if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-massif")>=0){StartCoroutine(MassifReel());return;}
  if(survey&&surveyReset){Debug.Log(!arch&&clock==0&&stress==0&&end==0&&shared.Age(clock)>155&&birds[0].warnings==0?"PASS restart":"FAIL restart");Application.Quit();return;}if(survey)Application.runInBackground=true;if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-showcase")>=0){StartCoroutine(Showcase());return;}if(survey)StartCoroutine(Array.IndexOf(Environment.GetCommandLineArgs(),"-take")>=0?Take():Survey());
@@ -107,13 +108,13 @@ public partial class Pass{
  if((Abs(pos.z-180)<2||Abs(pos.z-618)<2||Abs(pos.z-855)<2||Abs(pos.z-990)<2)&&quiet>.85f)safe=P(PathX(pos.z,pos.x<0),pos.z);
  }
  void View(float dt){
- lag=LerpAngle(lag,yaw,1-Exp(-dt*16));float amount=cfg.sway*(zoomed?.09f:1);
- float bob=amount*(Sin(stride)*Min(speed,2)*.018f+(hurt?.034f*Cos(stride*.5f):0)+Sin(clock*34)*stress*.009f);
- cam.transform.position=pos+V(0,(ducked?1.01f:1.51f)-wake*.235f-Min(fall*.035f,.18f)+bob+.008f*Sin(clock*2),0);
- cam.transform.rotation=Quaternion.Euler(pitch+amount*(slant*4+stress*.39f*Sin(clock*27)),lag,amount*(bob*23+Clamp(DeltaAngle(lag,yaw)*-.18f,-4,4)));
+ lag=LerpAngle(lag,yaw,1-Exp(-dt*32));float amount=cfg.sway*(zoomed?.09f:1);
+ float bob=amount*(Sin(stride*2-.45f)*Min(speed,2)*.009f+(hurt?.034f*Cos(stride*.5f):0)+Sin(clock*34)*stress*.009f);
+ cam.transform.position=pos+V(0,(ducked?1.17f:1.715f)-wake*.235f-Min(fall*.035f,.18f)+bob+.008f*Sin(clock*2),0);
+ cam.transform.rotation=Quaternion.Euler(pitch+amount*(slant*2.1f+stress*.39f*Sin(clock*27)),lag,amount*(bob*23+Clamp(DeltaAngle(lag,yaw)*-.18f,-4,4)));
  cam.fieldOfView=zoomed?67/zoom:69+cfg.lens*Clamp01((stress-.78f)*5)*3*Sin(clock*.83f);
- ChestView(dt);
- torso.position=pos+Quaternion.Euler(0,lag,0)*V(0,ducked?.68f:1,-.215f);torso.eulerAngles=V(0,lag,0);
+ HeadView(dt);
+ torso.position=pos+Quaternion.Euler(0,spineHeading,0)*V(0,ducked?.68f:1,-.215f);torso.eulerAngles=V(0,spineHeading,0);
  hand.localPosition=Vector3.Lerp(hand.localPosition,up?V(.185f,-.15f,.42f):V(.245f,-.464f-.057f*Clamp01(speed*.25f)-.1f*Clamp01((gearNoise-clock)*3)+stress*.004f*Sin(clock*37),.39f),dt*10);
  hand.gameObject.SetActive(!zoomed);for(int i=1;i<=6;i++)items[i].gameObject.SetActive(collected&&tool==i);
  line.gameObject.SetActive(rope);if(rope){var v=anchor-hand.position;line.position=hand.position+v*.5f;line.up=v.normalized;line.localScale=V(1,v.magnitude,1);}

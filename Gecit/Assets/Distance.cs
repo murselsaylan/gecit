@@ -83,9 +83,12 @@ public partial class Pass{
  b.state=1;b.goal=h.last;
  if(h.age<1.4f)b.tilt=0;
  else {
- var dest=ledge.edge;
+ // Slide behind the same occluder and ease back out without snapping the root.
+ float tuck=SmoothStep(0,1,(h.age-6.8f)/1.35f)*(1-SmoothStep(0,1,(h.age-9.1f)/1.65f));
+ if(caller==b)tuck=0;
+ var dest=Vector3.Lerp(ledge.edge,b.home,tuck*.84f);
  if(GroundRange(r.position,b.home)<4){
- h.target=dest;Advance(b,h,1.57f*SmoothStep(0,1,(h.age-2.26f)/.73f),.025f,dt);}
+ h.target=dest;Advance(b,h,1.57f*SmoothStep(0,1,(h.age-.95f)/.73f),.025f,dt);}
  float lean=SmoothStep(0,1,(h.age-2.5f)/1.73f);
  b.tilt=(31*lean-11*SmoothStep(0,1,(h.age-5.1f)/.36f))*h.side;}
  if(b.los&&dot>.94f&&h.age>1.5f)h.witness+=dt;
@@ -94,7 +97,7 @@ public partial class Pass{
  Voice(10,pos+cam.transform.right*8,.16f,.67f,2.09f,false);}
  if(h.witness>.7f&&dot<.22f)h.blind+=dt;else h.blind=0;
  if(h.blind>.43f){BeginReply(r.position);h.departed=true;h.Set(Intent.Retreat,b.home);return true;}
- if(h.age>10||h.witness>5.2f){h.departed=true;h.Set(Intent.Retreat,b.home);}
+ if(h.age>15.8f||h.witness>9.8f&&h.age>12){h.departed=true;h.Set(Intent.Retreat,b.home);}
  return true;}
  if(h.mode==Intent.Intimidate&&day>2&&d>Spacing+2)return false;
  if((d<Spacing+2&&b.los||d<Spacing*.78f||h.departed)&&h.mode!=Intent.Ignore){

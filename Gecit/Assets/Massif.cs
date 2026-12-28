@@ -8,6 +8,9 @@ public partial class Pass {
  int shadowIndex;
  float sampleShadow;
  void MountainTick(float dt){
+ if(caller!=null&&echoSource){
+ voiceOrigin=caller.face.position;
+ echoSource.transform.position=voiceOrigin;}
  if(ducked!=crouchHeld){lastDuck=clock;crouchHeld=ducked;}
  if(clock-lastDuck>.84f)copiedDuck=crouchHeld;
  if(zoomed&&!glassHeld)lastGlass=clock;
@@ -40,6 +43,11 @@ public partial class Pass {
  m.locked=MoveTowards(m.locked,watcher&&b.los&&zoomed&&b.seen>.42f?1:0,dt*4);
  basePos.y-=.69f*m.copy;
  neck*=Quaternion.Euler(14*m.copy,0,39*peek*h.side);
+ if(b==caller&&voiceMimicking&&b.state!=4&&b.state!=5){
+ float a=clock-mimicAt;
+ float twist=SmoothStep(0,1,a/.6f)*(1-SmoothStep(0,1,(a-2.1f)/1.2f));
+ neck*=Quaternion.Euler(-18*twist,7*twist,19*twist*h.side);
+ head*=Quaternion.Euler(12*twist,0,-54*twist*h.side);}
  if(watcher){
  head*=Quaternion.Euler(-9*m.copy,-16*peek*h.side,unison*41-28*peek*h.side);
  if(m.locked>.99f&&!m.frozen){m.freeze=m.head;m.frozen=true;}

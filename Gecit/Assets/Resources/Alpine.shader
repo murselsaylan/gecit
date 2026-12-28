@@ -112,7 +112,11 @@ SubShader{
   }
   float haze=1-exp(-d*(.0009+.00148*_SnowLoad)-max(0,d-21)*.00154);
 
-  lit=lerp(lit,float3(.57,.657,.748),1-exp(-max(0,d-3)*.074*_Veil));
+  float watch=smoothstep(13,37,d)*(1-smoothstep(70,110,d));
+  float squall=.5+.5*sin(_Time.y*1.23+i.p.x*.24+i.p.y*.58+i.p.z*.23);
+  float density=_Veil*lerp(1,.63+.28*squall,watch);
+  lit*=1-.17*watch;
+  lit=lerp(lit,float3(.57,.657,.748),1-exp(-max(0,d-3)*.074*density));
   lit=lerp(lit,float3(.536,.65,.753),haze);
   c=sqrt(min(.79,lit)+.21*(1-exp(-max(0,lit-.79)*4.76)));
  }

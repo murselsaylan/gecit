@@ -80,10 +80,10 @@ public partial class Pass{
  Hear(b,h,d,open);
  if(!h.active&&day>=5&&shared.Age(clock)<2&&shared.Recall(clock,2,out var cue)&&(cue-r.position).magnitude<100){
  h.last=cue;h.side=habits[5]>35?-1:h.side;h.Set(Intent.Coordinate,Flank(h,12));}
- if(voiceMimicking&&d<55&&(h.mode==Intent.Observe||h.mode==Intent.Listen||h.mode==Intent.Idle||h.mode==Intent.SearchLastHeardPosition))h.Set(Intent.Mimic,voiceOrigin);
+ if(b!=caller&&voiceMimicking&&d<55&&(h.mode==Intent.Observe||h.mode==Intent.Listen||h.mode==Intent.Idle||h.mode==Intent.SearchLastHeardPosition))h.Set(Intent.Mimic,voiceOrigin);
  }
  if(!h.active){
- if(d<54&&clock>=b.rest&&clock>=ledges[b].next||b.los&&b.seen>.85f){
+ if(d<65&&clock>=b.rest&&clock>=ledges[b].next||b.los&&b.seen>.85f){
  h.last=b.los?pos:ledges[b].eye;h.Set(Intent.Observe,ledges[b].edge);}
  else {Locomotion(b,dt,d);return;}
  }

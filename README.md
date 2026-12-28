@@ -1,8 +1,14 @@
-# GEÇİT 2 · Tipi
+# GEÇİT 2 · Siluet
 
-[Windows arşivi](Gecit-Windows.zip) · [36 saniyelik stereo çekim](Gecit-Tipi.mp4) · [Testler](TESTLER.txt)
+[Windows arşivi](Gecit-Windows.zip) · [32 saniyelik stereo çekim](Gecit-Siluet.mp4) · [Testler](TESTLER.txt)
 
-Arşivi çıkarıp **Tipi/Gecit.exe** dosyasını çalıştır. Önceki kayıtlar aynı konumda kalır. Esc menüsündeki Lens ve Sarsıntı ayarlarıyla görüntüyü düzenleyebilirsin.
+Arşivi çıkarıp **Siluet/Gecit.exe** dosyasını çalıştır. Önceki kayıtlar aynı konumda kalır. Esc menüsündeki Lens ve Sarsıntı ayarlarıyla görüntüyü düzenleyebilirsin.
+
+## Siluet
+
+Rüzgâr ağız hizasında çıkan buharı sürükler. Yerde kamera alın hizasındadır. Lens kenarında kırılma, hızlı dönüşlerde satır kayması ve kısa iz oluşur. Tipide uzaktaki gözcü kayanın kenarından bakıp geri çekilebilir. Ses taklidi sırasında yakında uygun bir yaratık varsa ses başını izler. Mikrofon ve geçici ses taklidi ayrı izinlere bağlıdır, başlangıçta kapalıdır.
+
+Geliştirici çekimi için -survey -helmet ile 1280 × 720 pencere ve aşağıdaki Ornek.raw test girdisi kullanılır. Helmet dizisine görüntü ve stereo oyun sesi çıkar. Kamera rotası ve iki taklit anı programlıdır. Normal oyundaki bekleme süresi bu çekimde atlanır. Kişisel ses kullanılmaz.
 
 ## Görüş ve kaya ayrıntısı
 
@@ -18,7 +24,7 @@ Kadraj için [GoPro sensör ve görüş açısı açıklaması](https://gopro.co
 
 İki yeni olayda kayaya bakma, telsiz kullanma ve izin verilmişse mikrofon düzeyi sesin yerini veya karakterini değiştirir. Karın altındaki hareket kaldırıldı. Kayadan kopan 17 küçük taş eğime göre farklı yüksekliklerde kara düşer. Ayrı bir olayda sağdan ve soldan gelen boğuk seslere kısa bir sessizlik ve yakından duyulan nefes karşılık verir. Tipi yerde sürekli sürer. Görüş şiddetli hamlelerde daha da düşer. Olaylar doğrudan zarar vermez. [Gizem Şimşek Kaya’nın sahne analizi](https://dergipark.org.tr/en/download/article-file/3975485#page=14) ve [Dabbe ile Siccin üzerine ses araştırması](https://dergipark.org.tr/tr/pub/etnomuzikoloji/article/2074877) incelendi. Film sesleri kullanılmadı.
 
-Çekimi üretmek için Tipi/Gecit.exe -survey -field -force-d3d11 -screen-width 1280 -screen-height 720 -screen-fullscreen 0 kullanılır. Bu test Cliff klasörüne kareleri ve Unity stereo miksini yazar. İlk bölüm Tanık videosunun yürüyüş rotasını tekrarlar. Bakış yönleri ve iki olayın başlama anları test için programlıdır. Kamera normal oyundaki ayarları kullanır. Mikrofon kapalıdır.
+Çekimi üretmek için Siluet/Gecit.exe -survey -field -force-d3d11 -screen-width 1280 -screen-height 720 -screen-fullscreen 0 kullanılır. Bu test Cliff klasörüne kareleri ve Unity stereo miksini yazar. İlk bölüm Tanık videosunun yürüyüş rotasını tekrarlar. Bakış yönleri ve iki olayın başlama anları test için programlıdır. Kamera normal oyundaki ayarları kullanır. Mikrofon kapalıdır.
 
 ## Karşılaşmalar
 
@@ -26,7 +32,7 @@ Kayadan çıkan varlık sabit bakışını bir süre korur. Boyun ve baş farkl�
 
 ## Önceki Tanık sürümünde görüntü ve ses
 
-Kamera göğüsteki yük aktarımını, durma ivmesini ve dönüşü izler. Pozlama merkezi görüş alanındaki üç gölge örneği ve ışığa bakış açısıyla tahmin edilir. Donanımdan ölçülen kamera pozlaması değildir. Esc menüsünden lens, sarsıntı ve hareket bulanıklığını ayarlayabilirsin.
+Kamera başın dönüşünü izler. Gövde gecikmeli döner. Pozlama merkezi görüş alanındaki üç gölge örneği ve ışığa bakış açısıyla tahmin edilir. Donanımdan ölçülen kamera pozlaması değildir. Esc menüsünden lens, sarsıntı ve hareket bulanıklığını ayarlayabilirsin.
 
 Yerdeki kar, havadaki savruntu ve ses için kaya konumlarından iki yönlü bir rüzgâr haritası hesaplanır. Kayaların kenarındaki türbülans ve arkasındaki korunak yaklaşık değerlerdir. Uzakta yoğunlaşan pus, alçak vadi tabakası ve nefes buharı ayrı işlenir. Ön uzuvlar hareketli tüylerle örtülür. Sert dönüşlerde lifler kesişebilir.
 

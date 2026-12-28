@@ -19,7 +19,18 @@ public partial class Pass{
  if(db> -21&&above>18)return 4;
  if(db> -36&&above>12&&duration>=2)return 3;
  return above>9&&duration>=2?2:1;}
+ Bird caller;
+ float mimicAt=-100;
+ Bird FindCaller(){
+ Bird nearest=null;float best=97;
+ foreach(var bird in birds){
+ float d=GroundRange(pos,bird.root.position);
+ if(d<6||d>94)continue;
+ float score=d-(bird.los?11:0)-(GroundRange(bird.root.position,bird.home)<5?7:0);
+ if(score<best){nearest=bird;best=score;}}
+ return nearest;}
  void ClearEcho(){
+ caller=null;mimicAt=-100;
  if(echoSource){echoSource.Stop();if(echoSource.clip)Destroy(echoSource.clip);Destroy(echoSource.gameObject);echoSource=null;}
  voiceMimicking=false;}
  void SilenceMic(){
@@ -77,9 +88,17 @@ public partial class Pass{
  System.Array.Clear(data,0,data.Length);System.Array.Clear(fragment,0,fragment.Length);
  voiceOrigin=pos+Quaternion.Euler(0,yaw+(variant==0?122:variant==1?-81:163),0)*V(0,2,variant==2?6:12);
  bool handset=tool==4&&up;
+ caller=handset?null:FindCaller();
+ mimicAt=clock;
+ if(caller!=null){
+ voiceOrigin=caller.face.position;
+ chorus=clock;hushUntil=clock+3.4f;}
  if(handset)voiceOrigin=hand.position;
  var go=Node("Yankı",transform,voiceOrigin).gameObject;
  echoSource=go.AddComponent<AudioSource>();echoSource.clip=clip;echoSource.spatialBlend=1;echoSource.minDistance=9;
+ if(caller!=null){
+ echoSource.rolloffMode=AudioRolloffMode.Linear;echoSource.maxDistance=154;echoSource.minDistance=23;
+ var cutoff=go.AddComponent<AudioLowPassFilter>();cutoff.cutoffFrequency=caller.los?5200:2360;}
  echoSource.dopplerLevel=0;echoSource.pitch=variant==0?.91f:variant==1?.82f:1.045f;
  if(handset){
  echoSource.spatialBlend=.1f;

@@ -6,17 +6,17 @@ PASS memory
 PASS escape
 PASS outcomes
 PASS reset
-SHOT 0 Observe 4,449999 (5.79, 3.82, 51.90)
-SHOT 1 Observe 7,600011 (5.79, 3.82, 51.90)
-SHOT 2 Observe 8,850016 (5.79, 3.82, 51.90)
-SHOT 3 Stalk 9,800019 (5.79, 3.82, 51.90)
-SHOT 4 Retreat 17,05003 (12.71, 3.93, 54.51)
-PASS walking past observer m 26,06671 off trail m 5,788006
-PASS continuous actor max horizontal step (50 ms) 0,194271 snow gap 0
-PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 74,9 allocated MiB 251 reserved MiB 350
-PASS head vertical delta 0,1695261 wind response 0,7136348
+SHOT 0 Observe 4,449999 (5.68, 3.82, 51.90)
+SHOT 1 Retreat 7,600011 (6.16, 3.80, 51.90)
+SHOT 2 Retreat 8,850016 (8.41, 3.57, 52.00)
+SHOT 3 Retreat 9,800019 (10.09, 3.62, 52.98)
+SHOT 4 Retreat 17,05003 (21.07, 8.30, 62.35)
+PASS walking past observer m 23,91335 off trail m 5,675
+PASS continuous actor max horizontal step (50 ms) 0,2100007 snow gap 0
+PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 74,9 allocated MiB 251 reserved MiB 334
+PASS head vertical delta 0,1694951 wind response 0,7131632
 PASS fixed pause and second rush
-PASS action sensor frames 1937 luminance reads 228
+PASS action sensor frames 1936 luminance reads 228
 PASS surface textures and sky
 PASS environment shaders and contact field
 PASS open arch
@@ -34,7 +34,7 @@ PASS wind wake swaps sides at main outcrop
 PASS bounded exposure and wind filtering
 PASS phantom steps separate from encounters
 PASS covered flank (8.30, 3.58, 51.90) edge (5.65, 3.83, 51.90)
-PASS covered flank (-61.73, 51.95, 355.90) edge (-59.08, 52.50, 355.90)
+PASS covered flank (-61.89, 51.92, 355.90) edge (-59.24, 52.48, 355.90)
 PASS covered flank (92.05, 46.53, 489.90) edge (89.40, 46.80, 489.90)
 PASS covered flank (-10.63, 63.83, 759.90) edge (-7.97, 63.80, 759.90)
 PASS nonverbal side cues
@@ -77,7 +77,7 @@ PASS checkpoint 7
 PASS checkpoint 8
 PASS checkpoint 9
 PASS checkpoint 10
-PASS quiet first watch minimum m 36,31622
+PASS quiet first watch minimum m 36,29839
 PASS shared acoustic position
 PASS director avoids previous two events
 PASS wind falls gradually
@@ -115,4 +115,4 @@ PASS tool 4
 PASS tool 5
 PASS tool 6
 PASS restart
-PASS field stereo 0,5323439 fallStage 3 reply 4 impacts 17 EV -0,1214294 to 0,4799995 meter 269
+PASS helmet stereo 0,6695095 speaker True puffs 194 EV -0,1211749 to 0,4598071

@@ -24,7 +24,7 @@ public partial class Pass {
  Bird Ambush(int i,int profile,float scale){
   var s=screens[i];float side=s.y;
   float eyeZ=i==0?0:s.z-26;
-  var eye=P(PathX(eyeZ,i==1),eyeZ,1.51f);
+  var eye=P(PathX(eyeZ,i==1),eyeZ,1.715f);
   var ledge=new Ledge{eye=eye,stone=P(s.x,s.z,1.8f)};
   float best=-1000;
   // Search actual mesh silhouettes, from the trail toward the far shoulder.

@@ -26,7 +26,7 @@ public partial class Pass{
  var desc=graph.GetTextureDesc(source);
  desc.name="ActionGlass";desc.clearBuffer=false;
  var target=graph.CreateTexture(desc);
- graph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(source,target,glass,0),passName:"Chest projection");
+ graph.AddBlitPass(new RenderGraphUtils.BlitMaterialParameters(source,target,glass,0),passName:"Head projection");
  data.cameraColor=target;frames++;
  }
  }

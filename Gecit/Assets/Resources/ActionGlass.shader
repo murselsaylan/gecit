@@ -23,10 +23,15 @@ Shader "Gecit/ActionGlass" {
  lens.y*=1+.134*q.y*(1-q.x);
  p=lerp(p,lens,k);
  p.x+=_LensState.y*p.y*(1-q.x);
+ float2 drop=(p-float2(.673,-.384))*float2(1.74,1);
+ float dew=1-smoothstep(.006,.031,length(drop));
+ p+=drop*dew*.29*k;
  uv=.5+.5*p;
  float2 px=_BlitTexture_TexelSize.xy;
  half3 rgb=readGlass(uv);
  half3 neigh=(readGlass(uv+float2(px.x,0))+readGlass(uv-float2(px.x,0))+readGlass(uv+float2(0,px.y))+readGlass(uv-float2(0,px.y)))*.25;
+ float2 trail=float2(_LensState.y*.71,px.y*1.5*_LensState.w)*(1+r);
+ rgb=lerp(rgb,.5*(readGlass(uv-trail)+readGlass(uv-.46*trail)),.37*_LensState.w);
  float lum=dot(rgb,float3(.213,.715,.072));
  float sharpen=.57*smoothstep(.1,.52,lum)-.88*r*r;
  rgb+=clamp(rgb-neigh,-.065,.065)*sharpen*k;
