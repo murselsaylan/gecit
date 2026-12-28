@@ -22,6 +22,7 @@ public partial class Pass{
  line=Oval(transform,red,Vector3.zero,.014f,.5f,.014f);
  Gear();Optics();SoundSetup();survey=Array.IndexOf(Environment.GetCommandLineArgs(),"-survey")>=0;
  StartDay();Lock();
+ if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-massif")>=0){StartCoroutine(MassifReel());return;}
  if(survey&&surveyReset){Debug.Log(!arch&&clock==0&&stress==0&&end==0&&shared.Age(clock)>155&&birds[0].warnings==0?"PASS restart":"FAIL restart");Application.Quit();return;}if(survey)Application.runInBackground=true;if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-showcase")>=0){StartCoroutine(Showcase());return;}if(survey)StartCoroutine(Array.IndexOf(Environment.GetCommandLineArgs(),"-take")>=0?Take():Survey());
  }
  IEnumerator Survey(){
@@ -68,7 +69,7 @@ public partial class Pass{
  }
  float sens=2.05f/(zoomed?zoom*.77f:1);yaw+=Input.GetAxisRaw("Mouse X")*sens;pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*sens,-81,84);
  if(tool==4&&up&&Input.GetMouseButton(0))ptt=Max(ptt,.2f);Move(dt);}
- View(dt);Weather(dt);if(collected)Think(dt);if(!survey&&collected)PressureTick(dt);Mix(dt);if(!survey){Route(ref arch,pos);ProgressDay(dt);PressureAudio();return;}
+ View(dt);Weather(dt);if(collected&&!survey)MountainTick(dt);if(collected)Think(dt);if(!survey&&collected)PressureTick(dt);Mix(dt);if(!survey){Route(ref arch,pos);ProgressDay(dt);PressureAudio();return;}
  bool oldArch=arch;if(!free&&Route(ref arch,pos)){done=true;Lock();}if(arch&&!oldArch)Say("Kemer geçildi • Kuzey sırtına ilerle");
  }
  void Use(){gearNoise=clock+.4f;Voice(1,pos,.12f,1.7f,0,true);
@@ -110,6 +111,7 @@ public partial class Pass{
  cam.transform.position=pos+V(0,(ducked?1.01f:1.51f)-wake*.235f-Min(fall*.035f,.18f)+bob+.008f*Sin(clock*2),0);
  cam.transform.rotation=Quaternion.Euler(pitch+amount*(slant*4+stress*.39f*Sin(clock*27)),lag,amount*(bob*23+Clamp(DeltaAngle(lag,yaw)*-.18f,-4,4)));
  cam.fieldOfView=zoomed?67/zoom:69+cfg.lens*Clamp01((stress-.78f)*5)*3*Sin(clock*.83f);
+ ChestView(dt);
  torso.position=pos+Quaternion.Euler(0,lag,0)*V(0,ducked?.68f:1,-.215f);torso.eulerAngles=V(0,lag,0);
  hand.localPosition=Vector3.Lerp(hand.localPosition,up?V(.185f,-.15f,.42f):V(.26f,-.285f-.1f*Clamp01((gearNoise-clock)*3)+stress*.004f*Sin(clock*37),.39f),dt*10);
  hand.gameObject.SetActive(!zoomed);for(int i=1;i<=6;i++)items[i].gameObject.SetActive(collected&&tool==i);

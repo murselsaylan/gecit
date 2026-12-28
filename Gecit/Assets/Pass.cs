@@ -65,7 +65,7 @@ public partial class Pass:MonoBehaviour {
  float z=tile*100+j;int k=g.v.Count;g.Add(P(i,z),Ice(V(i,0,z))?1:0);
  if(i>-160&&j>0)g.Quad(k-362,k-1,k-361,k);}
  Show(transform,g.Mesh(),snow,Vector3.zero,"Firn");}
- MountainRange(); Rock(-9,57,3,11,13);Rock(-6,57,2,10,-9);Rock(11,89,4,5);
+ MountainRange(); Rock(-10,57,4.25f,4.3f,16);Rock(-6.85f,55.8f,2.26f,2.03f,13);Rock(11,89,4,5);
  for(int i=0;i<570;i++){float z=R.Range(-20,1140);bool left=i%3==0;float x=PathX(z,left)+(R.value<.5f?-1:1)*R.Range(left?12:9,46);float w=R.Range(.35f,5.7f);if(Dist(x,z)>w*1.6f+4&&Abs(x)>w+4)Rock(x,z,w,w*R.Range(.6f,2.8f),R.Range(-18,18));}
  for(int i=-1;i<=1;i+=2)Rock(i*12,820,7,32,i*10);
  NaturalSpan();
@@ -81,6 +81,6 @@ public partial class Pass:MonoBehaviour {
  Rock(PathX(416,true)-4,416,1.8f,4);Rock(8,1078,4,8);
  Outcrops();SurfaceDetail();
  var dome=Oval(cam.transform,sky,Vector3.zero,7000,7000,7000,64);dome.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
- var sun=Node("Güneş",transform,Vector3.zero).gameObject.AddComponent<Light>();sun.type=LightType.Directional;sun.transform.eulerAngles=V(26,-53,0);sun.intensity=1.19f;sun.color=new Color(1,.94f,.83f);sun.shadows=LightShadows.Soft;sun.shadowBias=.052f;sun.shadowNormalBias=.20f;
+ var sun=Node("Güneş",transform,Vector3.zero).gameObject.AddComponent<Light>();sun.type=LightType.Directional;sun.transform.eulerAngles=V(26,-53,0);keyDirection=-sun.transform.forward;sun.intensity=1.19f;sun.color=new Color(1,.94f,.83f);sun.shadows=LightShadows.Soft;sun.shadowBias=.061f;sun.shadowNormalBias=.135f;
  }
 }

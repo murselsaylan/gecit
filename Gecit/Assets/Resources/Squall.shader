@@ -9,6 +9,7 @@ Shader "Gecit/Squall" {
  #pragma vertex vert
  #pragma fragment frag
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+ TEXTURE2D(_WindMap);SAMPLER(sampler_WindMap);float3 _Flow;
  float _Travel,_SnowLoad;float4 _Disturbance;
  struct O{float4 p:SV_POSITION;float2 uv:TEXCOORD0;float alpha:TEXCOORD1;};
  O vert(float3 seed:POSITION,float2 uv:TEXCOORD0,uint id:SV_VertexID){
@@ -21,13 +22,19 @@ Shader "Gecit/Squall" {
  float3 center=seed*box+float3(_Travel*(.66+.41*s),-time*(.93+1.72*s)+.4*sin(swirl),.92*cos(swirl*.48)+.164*_Travel);
  center.y+=_Disturbance.z*(_Disturbance.w*1.34+.39*sin(swirl));
  float3 rel=(frac((center-_WorldSpaceCameraPos)/box+.5)-.5)*box;
+ float3 field=SAMPLE_TEXTURE2D_LOD(_WindMap,sampler_WindMap,(rel.xz+_WorldSpaceCameraPos.xz+float2(160.5,100.5))/float2(360,1300),0).rgb;
+ float wake=lerp(field.g,field.r,saturate(.5+.5*_Flow.x))*(1-smoothstep(1,6,rel.y));
+ rel.y+=field.b*.96*sin(swirl);
+ rel.z+=field.b*.86*cos(swirl);
  float d=length(rel);
- float3 drift=normalize(float3(1,-.14-.14*s+.085*cos(swirl),.1));
+ float3 drift=normalize(float3(_Flow.x,-.14-.14*s+.085*cos(swirl)+.63*field.b,.1));
  float3 wide=normalize(cross(drift,rel)+.000001);
  float scale=lerp(.44,1.1,s);
  float3 p=_WorldSpaceCameraPos+rel+scale*(drift*uv.x*lerp(.031+.045*s,4.6,wisp)+wide*uv.y*lerp(.007+.006*s,1.52,wisp));
  o.p=TransformWorldToHClip(p);o.uv=uv;
  o.alpha=lerp(.72,.093,wisp)*_SnowLoad*smoothstep(.6,2.9,d)*(1-smoothstep(12,21,d))*(1-smoothstep(5.8,7.45,abs(rel.y)));
+ o.alpha*=1-.82*wake;
+ o.alpha*=.82+.68*pow(saturate(dot(normalize(rel),float3(.71,.438,-.54))),5);
  return o;
  }
  half4 frag(O i):SV_Target{

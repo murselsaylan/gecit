@@ -51,6 +51,16 @@ public partial class Pass{
  shared.noise=P(1,42);shared.heard=clock;shared.seen=clock-2;speed=0;
  cam.transform.rotation=Quaternion.Euler(0,180,0);Hunt(observer,60,.05f,true);verify(peer.mode==Intent.Coordinate&&peer.last==shared.noise,"shared acoustic position");
  observer.root.position=observer.home;day=1;UneaseTests(verify);
+ var trialClock=clock;var oldPos=pos;var oldDay=day;day=1;closeHunter=null;
+ pos=P(0,0);b.root.position=ledges[b].edge;
+ for(int choice=1;choice<=3;choice++){
+ var hunt=new Hunter{side=1,last=pos,source=pos,rite=clock-2,heard=clock};
+ hunt.Set(Intent.Observe,b.root.position);
+ ptt=choice==1?1:0;running=false;micLevel=0;
+ if(choice==3)hunt.rite=clock-4.6f;
+ Lure(b,hunt,.04f,52,choice==2?-.5f:1);
+ verify(hunt.reaction==choice,"lure response "+choice);}
+ ptt=0;clock=trialClock;pos=oldPos;day=oldDay;
  fragment=new float[24000];
  for(int i=0;i<fragment.Length;i++)fragment[i]=.001f*Sin(i*.13f);
  Replay(16000,1);verify(voiceMimicking&&echoSource.clip.samples==32000&&gate>clock&&fragment[22]==0,"synthetic RAM mimic and loop gate");

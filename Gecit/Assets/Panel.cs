@@ -8,10 +8,12 @@ public partial class Pass{
  cam.GetUniversalAdditionalCameraData().renderPostProcessing=true;
  var volume=gameObject.AddComponent<Volume>();volume.isGlobal=true;volume.profile=ScriptableObject.CreateInstance<VolumeProfile>();
  lens=volume.profile.Add<LensDistortion>(true);lens.intensity.Override(-cfg.lens);
- var colour=volume.profile.Add<ColorAdjustments>(true);
- colour.contrast.Override(7);colour.saturation.Override(-5);
+ var colour=cameraColour=volume.profile.Add<ColorAdjustments>(true);
+ dispersion=volume.profile.Add<ChromaticAberration>(true);
+ sensor=volume.profile.Add<FilmGrain>(true);sensor.type.Override(FilmGrainLookup.Thin1);sensor.response.Override(.84f);
+ colour.contrast.Override(13);colour.saturation.Override(-7);
  var vignette=volume.profile.Add<Vignette>(true);
- vignette.intensity.Override(.105f);vignette.smoothness.Override(.38f);
+ vignette.intensity.Override(.142f);vignette.smoothness.Override(.34f);
  motion=volume.profile.Add<MotionBlur>(true);motion.intensity.Override(0);
  mask=new Texture2D(1024,512,TextureFormat.RGBA32,false);
  var pix=new Color32[1024*512];for(int y=0;y<512;y++)for(int x=0;x<1024;x++){
@@ -31,7 +33,7 @@ public partial class Pass{
  for(int i=0;i<5;i++){
  float life=Repeat(clock*.088f+i*.217f,1);
  float k=h*(.023f+.021f*Abs(Sin(i*4)));
- GUI.color=new Color(1,1,1,cfg.lens*.65f*Bell((life-.18f)*7));
+ GUI.color=new Color(1,1,1,cfg.lens*(.29f+.8f*Clamp01(Vector3.Dot(cam.transform.forward,keyDirection)))*Bell((life-.18f)*7));
  GUI.DrawTexture(new Rect(w*(.5f+.43f*Cos(i*3.62f)),h*(.37f+.31f*Sin(i*1.8f)+life*.09f),k,k),crystal);}
  GUI.color=Color.white;}
  CrashGUI(w,h);

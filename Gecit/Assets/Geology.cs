@@ -11,6 +11,14 @@ public partial class Pass {
     var points=new Vector3[input.ReadInt32()];var tris=new int[input.ReadInt32()];
     for(int i=0;i<points.Length;i++)points[i]=V(input.ReadSingle(),input.ReadSingle(),input.ReadSingle());
     for(int i=0;i<tris.Length;i++)tris[i]=input.ReadInt32();
+    // Same spatial field for both LODs, to break the straight edges of the scan bounds.
+    for(int i=0;i<points.Length;i++){
+     var a=points[i];float f=j/2;
+     float band=N(a.x*1.43f+a.y*.91f+f*7,a.z*1.57f+a.y*.63f);
+     float chip=N(4*a.z+2*a.x+f,5*a.y-a.x);
+     float rim=1-.31f*SmoothStep(0,1,(a.y+.21f)/1.24f)+band*.34f+chip*.114f;
+     points[i]=V(a.x*rim+.113f*a.y,a.y+.094f*band+.046f*chip,a.z*rim);
+    }
     Mesh m=crags[j]=new Mesh{name="Granit "+j,vertices=points,triangles=tris};
     m.RecalculateNormals();m.RecalculateBounds();
    }
@@ -29,6 +37,7 @@ public partial class Pass {
    for(int j=0;j<h;j++)for(int i=0;i<w;i++){
     int u=x+i,v=z+j,k=j*w+i,t=4*(u+v*side);
     pts[k]=V((u-804)*8,Height(u,v),(780-v)*8+510);
+
     if(u==625&&v==879)summit=pts[k];
     normals[k]=V(Height(u-1,v)-Height(u+1,v),16,Height(u,v+1)-Height(u,v-1)).normalized;
     uv[k]=new Vector2(relief[t+2]/255f,relief[t+3]/255f);

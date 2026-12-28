@@ -77,14 +77,18 @@ public partial class Pass {
  needle.localEulerAngles=V(0,0,lag);
  for(int i=0;i<2;i++)bootsPivot[i].localEulerAngles=V(-Sin(stride+i*PI)*Min(speed*10,27)-(ducked?26:0),0,0);
  hand.localEulerAngles=V(1.4f*Sin(clock*2),.6f*Sin(stride),1.7f*Sin(stride*.5f));
+ float exhale=lungs.time/4.5f;
  for(int i=0;i<600;i++){
  Vector3 center,w,h;
  if(i<490){
- float x=Repeat(i*21.413f+clock*(3+Sin(i)),42)-21+pos.x,z=Repeat(i*11.326f,40)-20+pos.z;
- center=P(x,z,.11f+.52f*Abs(Sin(i*73+clock)));w=V(.048f,0,0);h=V(0,.012f,.008f);
+ float x=Repeat(i*21.413f+driftDistance*(.31f+.075f*Sin(i)),42)-21+pos.x,z=Repeat(i*11.326f,40)-20+pos.z;
+ var wakeCell=WakeAt(x,z);float lift=wakeCell.b/255f;
+ float breeze=1-(AirDirection.x>0?wakeCell.r:wakeCell.g)/255f;
+ z+=lift*.52f*Sin(clock*3+i);
+ center=P(x,z,.057f+(.48f*breeze+lift)*Abs(Sin(i*73+clock)));w=V(.048f*breeze,.022f*lift,0);h=V(0,.012f,.008f);
  }else{
- float f=Repeat(clock*.38f+i*.0017f,1),k=Sin(PI*f)*.00125f;
- center=cam.transform.TransformPoint(V(-.077f+f*(.27f+.12f*Cos(i*31)),.125f+f*.23f+Sin(i*76)*f*.15f,.31f+f*.65f));
+ float f=Repeat(exhale-.53f+(i-490)*.0014f,1)*2.8f,k=Sin(PI*f)*.00125f;
+ center=cam.transform.TransformPoint(V(-.064f+f*(AirDirection.x*.42f*localWind+.22f*Cos(i*31)),.11f-.14f*Sin(f*PI)+Sin(i*76)*f*.16f,.39f+f*.63f+(f>1||zoomed? -4:0)));
  w=cam.transform.right*k;h=cam.transform.up*k;
  }
  flakes[i*3]=center-w;flakes[i*3+1]=center+h;flakes[i*3+2]=center+w;

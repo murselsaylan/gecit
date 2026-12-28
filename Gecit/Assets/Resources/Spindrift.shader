@@ -11,10 +11,15 @@ SubShader {
  #pragma fragment frag
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
  TEXTURE2D(_Noise);SAMPLER(sampler_Noise);
+ TEXTURE2D(_WindMap);SAMPLER(sampler_WindMap);float3 _Flow;
  float _Gust,_DriftTime;
  struct V{float4 clip:SV_POSITION;float3 p:TEXCOORD0;float2 uv:TEXCOORD1;};
  V vert(float3 p:POSITION,float2 uv:TEXCOORD0){
  V o;o.p=TransformObjectToWorld(p);o.uv=uv;
+ float3 field=SAMPLE_TEXTURE2D_LOD(_WindMap,sampler_WindMap,(p.xz+float2(160.5,100.5))/float2(360,1300),0).rgb;
+ float wake=lerp(field.g,field.r,saturate(.5+.5*_Flow.x));
+ o.p.z+=field.b*uv.y*.7*sin(_Time.y*2+p.x);
+ o.p.y+=uv.y*(field.b*(.87+.54*sin(_Time.y*3+p.z))-.34*wake);
  o.p.y+=uv.y*.1*sin(_Time.y*.78+p.x*1.5);
  o.clip=TransformWorldToHClip(o.p);return o;}
  half4 frag(V i):SV_Target{
@@ -25,9 +30,9 @@ SubShader {
  float w=sin(i.uv.x*3.14159)*pow(saturate(1-i.uv.y),2);
  float bank=saturate(.44+.36*sin(q.x*6+i.p.z)+.24*sin(q.x*8.6));
  float alpha=saturate((a+b-1.025)*5)*bank*w*smoothstep(1,5,d)*(1-smoothstep(32,73,d));
- return half4(.90,.95,1,alpha*(.15+_Gust)*.72);}
+ float3 field=SAMPLE_TEXTURE2D(_WindMap,sampler_WindMap,(i.p.xz+float2(160.5,100.5))/float2(360,1300)).rgb;
+ float wake=lerp(field.g,field.r,saturate(.5+.5*_Flow.x));
+ return half4(.90,.95,1,alpha*(.15+_Gust)*(.86+field.b)*(1-.91*wake));}
  ENDHLSL
  }
 }}
-
-

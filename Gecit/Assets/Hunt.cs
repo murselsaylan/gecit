@@ -4,7 +4,7 @@ public partial class Pass{
  enum Intent{Idle,Observe,Listen,Investigate,Stalk,Mimic,Approach,Inspect,Intimidate,FakeAttack,Rush,SearchLastHeardPosition,CirclePlayer,Retreat,Reposition,Coordinate,Ignore,LoseInterest}
  class Hunter{
   public Intent mode;public float age,heard=-100,seen=-100,confidence,range,anger,quiet,blocked,respond,side,patience,sensitivity,reach;
-  public bool departed;public float witness,blind;
+  public float rite=-1,again;public int reaction;public bool departed;public float witness,blind;
   public float release,hesitate,still;public int meetings;
   public Vector3 target,last,direction,source;public int level,passes;public bool active;
   public void Set(Intent next,Vector3 q){if(next==Intent.Inspect&&mode!=Intent.FakeAttack){
@@ -94,7 +94,7 @@ public partial class Pass{
 
  if(h.mode!=Intent.Retreat&&h.mode!=Intent.LoseInterest&&h.mode!=Intent.Intimidate&&h.mode!=Intent.Inspect&&h.mode!=Intent.FakeAttack&&h.mode!=Intent.Rush&&closeHunter!=b&&CloseAllowed(b,h)){
  h.departed=false;h.level=3;h.Set(Intent.Intimidate,h.last);}
- if(Remote(b,h,dt,d,dot)){Locomotion(b,dt,d);return;}
+ if(Lure(b,h,dt,d,dot)||Remote(b,h,dt,d,dot)){Locomotion(b,dt,d);return;}
  if(h.blocked>1.3f){h.side*=-1;h.Set(Intent.Reposition,Flank(h,Spacing));}
  float age=h.age;
  switch(h.mode){
@@ -111,7 +111,11 @@ public partial class Pass{
  case Intent.Rush:
  b.goal=h.target;
  if(h.mode==Intent.Rush){b.state=4;b.timer=age+.58f;}
- if(Advance(b,h,b.state==4?26:4.6f,b.los&&d<4?h.reach:.52f,dt)||age>10){
+ float rushPace=age<.42f?21:age<.79f?0:29;
+ if(b.state==4&&age>=.42f&&age-dt<.42f)Voice(14,b.face.position,.49f,.71f,0,false);
+ if(b.state==4&&age>=.79f&&age-dt<.79f)Voice(13,b.face.position,.36f,.66f,0,false);
+ if(b.state==4&&rushPace==0)break;
+ if(Advance(b,h,b.state==4?rushPace:4.6f,b.los&&GroundRange(h.target,pos)<2?h.reach:.52f,dt)||age>10){
  if(closeHunter==b&&b.los&&d<4){h.quiet=0;h.Set(Intent.Inspect,pos);}else h.Set(Intent.SearchLastHeardPosition,h.target);}
  break;
  case Intent.SearchLastHeardPosition:

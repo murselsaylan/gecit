@@ -59,8 +59,8 @@ SubShader{
  if(_Spine.w>.5){
   float height=i.p.y-_Spine.y-dot(i.p.xz-_FloorPlane.xy,_FloorPlane.zw);
   float occlusion=lerp(.36,1,smoothstep(-.06,.69,height));
-  float3 bounce=float3(.164,.221,.314)*(.96+.11*n.y);
-  float3 key=float3(1,.902,.757)*visibility;
+  float3 bounce=float3(.214,.269,.361)*(.93+.13*n.y);
+  float3 key=float3(1,.926,.834)*visibility;
   float3 lit=col*col*(bounce+key*nd*.91);
   if(_Mode==3){
    float3 radial=normalize(float3(i.p.x-_Spine.x,.085,i.p.z-_Spine.z));
@@ -93,14 +93,25 @@ SubShader{
   }
   if(_Mode==0&&col.r>.65){
    float fleck=sin(i.local.x*620+sin(52*i.local.y)+sin(112*i.local.z))*.062;
-   lit*=.87+fleck*saturate(1-d*.1);
+   lit*=.79+fleck*saturate(1-d*.1)+.09*sin(i.local.x*520+sin(52*i.local.y)+i.local.z*420);
   }
   if(_Mode==5){
    float fresnel=pow(1-saturate(dot(n,v)),4);
    lit+=float3(.38,.51,.63)*(.36*fresnel+.24*pow(saturate(reflect(-v,n).y),7))+pow(saturate(dot(n,h)),130)*.75;
   }
   lit*=occlusion;
-  float haze=1-exp(-d*(.00085+.0017*_SnowLoad));
+  if(_Mode==3){
+   float clump=sin(i.local.x*42+sin(i.local.y*6)*1.4+i.local.z*31);
+   lit*=.93+.085*clump+.055*sin(i.uv.y*246.);
+   lit*=lerp(float3(.86,.82,.77),float3(1.,1.,1.),smoothstep(.12,.77,i.uv.x));
+  }
+  if(_Mode==6){
+   float seam=abs(i.local.z+.014+.006*sin(i.local.y*6));
+   lit*=1-.53*(1-smoothstep(.001,.005,seam));
+   lit*=1-.58*exp(-pow(abs(i.local.y-.13)*30,2)-pow(abs(i.local.z-.023)*111,2));
+  }
+  float haze=1-exp(-d*(.0009+.00148*_SnowLoad)-max(0,d-21)*.00154);
+
   lit=lerp(lit,float3(.536,.65,.753),haze);
   c=sqrt(min(.79,lit)+.21*(1-exp(-max(0,lit-.79)*4.76)));
  }

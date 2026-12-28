@@ -23,9 +23,8 @@ public partial class Pass {
   driftDistance+=dt*AirDirection.x*(6.3f+strength*7.4f);
   squall.SetFloat("_Travel",driftDistance);
   Shader.SetGlobalFloat("_SnowLoad",strength);
-  spindrift.SetFloat("_Gust",strength);
+  spindrift.SetFloat("_Gust",strength);spindrift.SetFloat("_DriftTime",driftDistance*.25f);
   ridgeWind.pitch=.58f+.17f*strength;
   ridgeWind.volume=(.13f+.17f*strength)*(.72f+.28f*quiet);
  }
 }
-

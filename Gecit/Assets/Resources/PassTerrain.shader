@@ -26,11 +26,14 @@ SubShader {
  TEXTURE2D(_Slate_Base);TEXTURE2D(_Slate_Normal);TEXTURE2D(_Slate_Occlusion);
  TEXTURE2D(_Shelter); SAMPLER(sampler_Shelter);
  #define SAMPLE(t,p) SAMPLE_TEXTURE2D(t,sampler_Firn_Base,p)
+ TEXTURE2D(_WindMap);SAMPLER(sampler_WindMap);float3 _Flow;
+ float4 _Massif,_After;
  float4 _Disturbance,_Crossing[16];
  float4 _Feet[4];float _SnowLoad;float _Mode, _PrintAge;float4 _PrintData;
  struct O{float4 clip:SV_POSITION;float3 p:TEXCOORD0;float3 n:TEXCOORD1;float2 uv:TEXCOORD2;};
  O vert(float3 p:POSITION,float3 n:NORMAL,float2 uv:TEXCOORD0){
  O o;o.p=TransformObjectToWorld(p);o.n=TransformObjectToWorldNormal(n);o.uv=uv;
+
  o.clip=TransformWorldToHClip(o.p);return o;}
  float rand2(float2 p){float3 t=frac(p.xyx*.1031);t+=dot(t,t.yzx+33.33);return frac((t.x+t.y)*t.z);}
  float noise2(float2 p){float2 i=floor(p),f=frac(p);f=f*f*(3-2*f);return lerp(lerp(rand2(i),rand2(i+float2(1,0)),f.x),lerp(rand2(i+float2(0,1)),rand2(i+1),f.x),f.y);}
@@ -131,16 +134,39 @@ SubShader {
    base+=.11*rim*stamp;
   }
  }
+ float leeMist=0;
+ if(_Mode==1&&d<100){
+ float3 drift=SAMPLE_TEXTURE2D(_WindMap,sampler_WindMap,(p.xz+float2(160.5,100.5))/float2(360,1300)).rgb;
+ float cover=lerp(drift.g,drift.r,saturate(.5+.5*_Flow.x));
+ float scour=fb(float2(p.x*.32-_Time.y*_Flow.x*2,p.z*3.7+mass*2));
+ leeMist=drift.b*_SnowLoad*smoothstep(.44,.73,scour)*(1-cover);
+ base*=1+.064*cover-.093*drift.b;
+ }
  float ndl=saturate(dot(n,l.direction));
  float2 uv=(p.xz-p.y*l.direction.xz/l.direction.y-float2(_Time.y*2.75,0))*.0075;
  float clouds=fb(uv)+.13*noise2(uv*6);
  float transmission=lerp(1,.44,smoothstep(.39,.78,clouds));
  float passing=1-smoothstep(3,23,length((p.xz-_Disturbance.xy)*float2(1,.66)));
  transmission*=1-.92*passing*_Disturbance.z;
+ float umbra=abs(p.x-_Massif.x+.21*p.z+76*(fb(p.xz*.004)-.5));
+ transmission*=1-.91*_Massif.y*(1-smoothstep(82,284,umbra));
+ if(_Mode==1&&_After.z>0 && d<7){
+ float2 axis=normalize(l.direction.xz);
+ float2 trail=p.xz-_After.xy;
+ float along=-dot(axis,trail);
+ float width=abs(dot(trail,float2(axis.y,-axis.x)));
+ float body=(1-smoothstep(.11,.29,width))*smoothstep(-.13,.14,along)*(1-smoothstep(1.75,2.17,along));
+ float head=1-smoothstep(.12,.21,length(float2(width,along-2.21)));
+ transmission*=1-.69*max(body,head)*_After.z*saturate(1-abs(_After.w-p.y)*.6);
+ }
  float direct=l.shadowAttenuation*transmission;
  if(_Mode==7){direct=i.uv.x*transmission;cavity*=i.uv.y;}
  float3 ambient=lerp(float3(.068,.102,.159),float3(.155,.222,.315),saturate(.5+n.y*.5));
- float3 c=base*cavity*(ambient*contact+ndl*direct*lerp(.38,1,contact)*float3(1,.914,.814)*1.38);
+ float skyView=saturate(.5+.5*n.y);
+ ambient+=float3(.093,.119,.15)*(1-skyView)*(.51+.49*transmission);
+ float3 c=base*cavity*(ambient*contact+ndl*direct*lerp(.38,1,contact)*float3(1,.926,.834)*1.24);
+ c+=snow*direct*.042*pow(1-saturate(dot(n,v)),3);
+ c=lerp(c,float3(.69,.79,.91),.29*leeMist);
  float3 h=normalize(v+l.direction);
  float spec=pow(saturate(dot(n,h)),lerp(44,170,ice));
  c+=direct*(.043+ice*.34)*spec+ice*float3(.13,.18,.23)*pow(1-saturate(dot(n,v)),3);
@@ -150,14 +176,20 @@ SubShader {
  float3 air=lerp(float3(.319,.474,.64),float3(.88,.81,.715),intoSun);
  if(_Mode==7){
   float gully=smoothstep(.3,.66,fracture+.14*(ridges-.5));
-  float relief=lerp(.75,1.06,gully);
+  float relief=lerp(.62,1.08,gully);
+  float seams=fb(float2(p.x*.016+p.z*.013,p.y*.058+p.x*.019+mass*.32));
+  relief*=.81+.33*smoothstep(.25,.76,seams);
   c*=lerp(relief,1,snow*.45);
  }
- float depth=1-exp(-d*(.000184+.000144*saturate(v.y+.14)+.00011*intoSun));
+ float depth=1-exp(-d*(.000157+.000128*saturate(v.y+.14)+.00011*intoSun));
  c=lerp(c,air,depth);
  float front=fb((p.xz+_WorldSpaceCameraPos.xz)*.014-float2(_Time.y*.23,0));
- float powder=1-exp(-min(d,210)*(.00098+.0036*_SnowLoad*front));
+ float powder=1-exp(-min(d,210)*(.00081+.0031*_SnowLoad*front));
  c=lerp(c,float3(.53,.648,.752),powder);
+ float valley=exp(-max(0,p.y-_WorldSpaceCameraPos.y-4)*.021);
+ float sheet=fb(p.xz*.006-float2(_Time.y*.071,_Time.y*.012));
+ float mist=(1-exp(-max(0,d-21)*.0036))*valley*(.23+.55*sheet)*(.53+.47*_SnowLoad);
+ c=lerp(c,lerp(float3(.46,.588,.73),float3(.97,.87,.76),intoSun),saturate(mist));
  // Gentle shoulder to keep sunlit ridges from clipping.
  c=min(c,.67)+.33*(1-exp(-max(0,c-.67)*3.03));
  return half4(sqrt(max(.0001,c)),1);}

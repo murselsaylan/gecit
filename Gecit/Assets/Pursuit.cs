@@ -16,6 +16,8 @@ public partial class Pass {
  sealed class Motion{
   public Vector3 prior,shaft,velocity,flow,air,brace;public float shelter,sampleAt;
   public Vector3[] knees=new Vector3[2];
+  public Reach[] fore=new Reach[2];
+  public float copy,locked;public bool frozen;public Quaternion freeze;
   public Quaternion body,neck,head,arms;
   public float cycle,weight,brake,previousSpeed,hold,impulse,lastTouch,studyTime;
   public int previousState=-1;
@@ -100,7 +102,23 @@ public partial class Pass {
   float attention=b.state==1||b.state==6?SmoothStep(0,1,Abs(b.tilt)/24):0;
   neckRot*=Quaternion.Euler(-5*attention,0,-.29f*b.tilt*attention);
   bodyRot*=Quaternion.Euler(3.5f*attention,0,-.08f*b.tilt*attention);
+
+  var ground=b.root.position;
+  var across=b.root.right*.52f;
+  float crossSlope=SnowHeight(ground.x+across.x,ground.z+across.z)-SnowHeight(ground.x-across.x,ground.z-across.z);
+  bodyRot*=Quaternion.Euler(0,0,Clamp(-crossSlope*16,-8,8));
+  neckRot*=Quaternion.Euler(0,0,Clamp(crossSlope*13,-7,7));
   var baseHead=b.face.localRotation;
+  if(!survey||staging){
+   EchoPose(b,m,dt,d,ref basePos,ref neckRot,ref baseHead);
+   if(charge){
+    float stretch=flight*load;
+    basePos.y-=.31f*stretch;
+    bodyRot*=Quaternion.Euler(27*stretch,0,5*swing*stretch);
+    armRot=Quaternion.Slerp(armRot,Quaternion.Euler(-75+28*Cos(phase*2),17*swing,11*swing),stretch);
+    neckRot*=Quaternion.Euler(-31*stretch,0,0);
+   }
+  }
   float blend=reset?1:Ease(dt,.081f);
   if(reset)m.shaft=basePos;
   m.shaft=Vector3.SmoothDamp(m.shaft,basePos,ref m.velocity,.096f,7,dt);
@@ -134,12 +152,14 @@ public partial class Pass {
   m.head=Quaternion.Slerp(m.head,baseHead,reset?1:Ease(dt,charge?.032f:.106f));
   b.face.localRotation=m.head;
   WindResponse(b,m,dt);
+  ReachSnow(b,m,dt,flight);
   var p=b.root.position;
   float dx=SnowHeight(p.x+.5f,p.z)-SnowHeight(p.x-.5f,p.z);
   float dz=SnowHeight(p.x,p.z+.5f)-SnowHeight(p.x,p.z-.5f);
   m.props.SetVector("_FloorPlane",new Vector4(p.x,p.z,dx,dz));
   m.props.SetVector(flowId,m.flow);
   m.props.SetVector(centerId,new Vector4(b.body.position.x,b.root.position.y,b.body.position.z,1));
+  foreach(var limb in m.fore)if(limb!=null&&limb.weight>.01f)limb.surface.SetPropertyBlock(m.props);
   foreach(var r in m.surfaces)if(r.gameObject.activeInHierarchy)r.SetPropertyBlock(m.props);
   m.previousState=b.state;
  }

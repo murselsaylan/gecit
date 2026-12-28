@@ -70,18 +70,28 @@ public partial class Pass{
  bool Remote(Bird b,Hunter h,float dt,float d,float dot){
  var r=b.root;var ledge=ledges[b];
  if(h.mode==Intent.Retreat||h.mode==Intent.LoseInterest||h.mode==Intent.Ignore)ReleaseClose(b);
- if(closeHunter==b&&(!b.los&&clock-Max(h.seen,h.heard)>3||d>60))ReleaseClose(b);
+ if(closeHunter==b&&(!b.los&&clock-Max(h.seen,h.heard)>3&&h.mode!=Intent.Intimidate&&h.mode!=Intent.Rush||d>60))ReleaseClose(b);
  if(closeHunter==b)return false;
+ if(h.departed&&h.mode==Intent.Ignore&&h.age>h.release&&d>Spacing+7&&d<96&&(b.los||clock-h.heard<2)){
+ h.departed=false;h.witness=h.blind=0;
+ float side=Sign(r.position.x-PathX(r.position.z,b==birds[1]));
+ float z=h.last.z+Sign(r.position.z-h.last.z)*(Spacing+6);
+ h.Set(Intent.Reposition,P(PathX(z,b==birds[1])+side*13,z));
+ Voice(10,pos-cam.transform.forward*2,.21f,.76f,.42f,false);
+ }
  if(!h.departed&&h.mode==Intent.Observe&&d>Spacing+2){
  b.state=1;b.goal=h.last;
  if(h.age<1.4f)b.tilt=0;
  else {
  var dest=ledge.edge;
  if(GroundRange(r.position,b.home)<4){
- h.target=dest;Advance(b,h,1.33f*SmoothStep(0,1,(h.age-1.4f)/.73f),.025f,dt);}
+ h.target=dest;Advance(b,h,1.57f*SmoothStep(0,1,(h.age-2.26f)/.73f),.025f,dt);}
  float lean=SmoothStep(0,1,(h.age-2.5f)/1.73f);
  b.tilt=(31*lean-11*SmoothStep(0,1,(h.age-5.1f)/.36f))*h.side;}
  if(b.los&&dot>.94f&&h.age>1.5f)h.witness+=dt;
+ if(h.witness>.7f&&h.witness-dt<=.7f&&clock>hushUntil){
+ Voice(10,pos-cam.transform.forward*2,.31f,.78f,.64f,false);
+ Voice(10,pos+cam.transform.right*8,.16f,.67f,2.09f,false);}
  if(h.witness>.7f&&dot<.22f)h.blind+=dt;else h.blind=0;
  if(h.blind>.43f){BeginReply(r.position);h.departed=true;h.Set(Intent.Retreat,b.home);return true;}
  if(h.age>10||h.witness>5.2f){h.departed=true;h.Set(Intent.Retreat,b.home);}

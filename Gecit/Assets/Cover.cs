@@ -42,7 +42,7 @@ public partial class Pass {
     if(width<1.05f||width>4||!Physics.Linecast(eye,p+Vector3.up*2.55f)||Visible(eye,p+Vector3.up*4.55f))continue;
     float score=-Abs(width-1.85f)-.18f*j-.13f*Abs(edge.x-center)+.45f*(Visible(eye,edge+Vector3.up)?0:1);
     if(score<=best)continue;
-    best=score;ledge.hidden=p;ledge.edge=P(edge.x-side*.32f,z);
+    best=score;ledge.hidden=p;ledge.edge=P(edge.x-side*Min(.79f,Max(.13f,Abs(edge.x-center)-5.11f)),z);
    }
   }
   if(best<-900){

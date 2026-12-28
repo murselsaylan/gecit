@@ -76,9 +76,16 @@ public partial class Pass{
  var clip=AudioClip.Create("Yansıma",data.Length,1,rate,false);clip.SetData(data,0);
  System.Array.Clear(data,0,data.Length);System.Array.Clear(fragment,0,fragment.Length);
  voiceOrigin=pos+Quaternion.Euler(0,yaw+(variant==0?122:variant==1?-81:163),0)*V(0,2,variant==2?6:12);
+ bool handset=tool==4&&up;
+ if(handset)voiceOrigin=hand.position;
  var go=Node("Yankı",transform,voiceOrigin).gameObject;
  echoSource=go.AddComponent<AudioSource>();echoSource.clip=clip;echoSource.spatialBlend=1;echoSource.minDistance=9;
  echoSource.dopplerLevel=0;echoSource.pitch=variant==0?.91f:variant==1?.82f:1.045f;
+ if(handset){
+ echoSource.spatialBlend=.1f;
+ go.AddComponent<AudioHighPassFilter>().cutoffFrequency=390;
+ go.AddComponent<AudioLowPassFilter>().cutoffFrequency=2350;
+ Voice(4,pos,.27f,.87f,0,true);}
  go.AddComponent<AudioEchoFilter>().delay=238;go.AddComponent<AudioReverbFilter>().reverbPreset=AudioReverbPreset.Mountains;
  echoSource.Play();voiceMimicking=true;gate=clock+5;micLevel=voicePeak=0;}
  void VoicePanel(){

@@ -1,6 +1,22 @@
-# GEÇİT • On günlük Windows geliştirme sürümü
+# GEÇİT 2 · Tanık
 
-[Gecit-Windows.zip](Gecit-Windows.zip) arşivini tamamen çıkar ve **Firn/Gecit.exe** dosyasını aç. Windows, Siper, Yanki, Iz ve Zirve eski sürümlerdir. İlk yüklemede arazi, tüyler, kar, harita ve sesler oluşturulur.
+[Windows sürümünü indir](Gecit-Windows.zip) ve arşivi çıkardıktan sonra **Tanik/Gecit.exe** dosyasını aç. [46 saniyelik sesli çekim](Gecit-Tanik.mp4) ve [test dökümü](TESTLER.txt) bu sürüme aittir. Eski galeride önceki sürümler de yer alır.
+
+## Karşılaşmalar
+
+Kayadan çıkan varlık sabit bakışını bir süre korur. Boyun ve baş farklı zamanlarda döner. Boğuk sesin geldiği taraf ile baktığın yer çelişebilir. Bakışını çevirmen yaratığa hareket fırsatı verir. Duyabildiği bir karşılık ilgisini artırır. Sessizlik ona geri çekilme fırsatı verir. Geri çekilen gözlemci görüş veya ses üzerinden tekrar iz sürebilir. İlk günlerde mesafe korunur. Yakın hamle çekimi daha ileri bir günü gösterir. Dev yaratık yok.
+
+## Görüntü ve ses
+
+Kamera göğüsteki yük aktarımını, durma ivmesini ve dönüşü izler. Pozlama merkezi görüş alanındaki üç gölge örneği ve ışığa bakış açısıyla tahmin edilir. Donanımdan ölçülen kamera pozlaması değildir. Esc menüsünden lens, sarsıntı ve hareket bulanıklığını ayarlayabilirsin.
+
+Yerdeki kar, havadaki savruntu ve ses için kaya konumlarından iki yönlü bir rüzgâr haritası hesaplanır. Kayaların kenarındaki türbülans ve arkasındaki korunak yaklaşık değerlerdir. Uzakta yoğunlaşan pus, alçak vadi tabakası ve nefes buharı ayrı işlenir. Ön uzuvlar hareketli tüylerle örtülür. Sert dönüşlerde lifler kesişebilir.
+
+Çekimde senaryolu test konumları, dürbün, normal oyun kamerası ve yakın takip kadrajları birlikte kullanılır. Unity AudioRenderer ile oluşturulan stereo ses oyundandır. Telsizde kullanılan Türkçe cümle sentetik bir test girdisidir. Gerçek mikrofon kapalıdır. Geliştirici çekimi için -survey -massif seçenekleri, 1280 × 720 pencere ve yürütülebilir dizinin üstünde Ornek.raw adlı 1,5 saniyelik 16 kHz mono float32 sentetik örnek gerekir. Kayıt, normal oyunda çalışmaz.
+
+## Tasarım araştırması
+
+Türk korku sinemasında kişisel kamerayla tanıklık ve bozulmuş insan sesinin katmanları araştırıldı. [Dabbe serisindeki buluntu film estetiği](https://dergipark.org.tr/tr/pub/imdergi/article/1918012) ve [Dabbe, Siccin ve The Nun üzerine ses incelemesi](https://dergipark.org.tr/en/download/article-file/6616511#page=22) tasarıma yön verdi. [Türk korku sinemasında temalar](https://dergipark.org.tr/en/download/article-file/2348512#page=6) ve [yapım örnekleri](https://dergipark.org.tr/tr/download/article-file/3396047#page=10) tarandı. Bu çalışma türdeki tüm filmlerin eksiksiz incelemesi değildir.
 
 [16 oyun içi görüntü](Galeri.html) · [Kesintisiz gözlem çekimi](Sirt.mp4) · [Test dökümü](TESTLER.txt) · [Kaynaklar ve lisanslar](KAYNAKLAR.md)
 

@@ -2,14 +2,14 @@ using UnityEngine;
 using static UnityEngine.Mathf;
 
 public partial class Pass {
-    AudioClip[] sounds=new AudioClip[15];
+    AudioClip[] sounds=new AudioClip[16];
     AudioSource[] channels=new AudioSource[18];
     AudioSource wind, drone, lungs;
     AudioLowPassFilter[] mufflers=new AudioLowPassFilter[18];
     float nextFracture=27, lastStride, loneStep, nextStep=42, priorSpeed;
     float windLevel=1, nextWhisper;
     int channel;
-    static readonly string[] captions={"Rüzgâr","Kar eziliyor","İnce, derin bir çağrı","Boğuk insan sesi","Telsiz sinyali","Kesik, sert bir çağrı","Uğultu","Nefes","Uzakta buz çatırdıyor","Taşlar yuvarlanıyor","Yakında bir nefes","Rüzgâr tersine döndü","Kesik, boğuk heceler","İç içe geçen iki ses","Taşa sürtünen kuru bir ses"};
+    static readonly string[] captions={"Rüzgâr","Kar eziliyor","İnce, derin bir çağrı","Boğuk insan sesi","Telsiz sinyali","Kesik, sert bir çağrı","Uğultu","Nefes","Uzakta buz çatırdıyor","Taşlar yuvarlanıyor","Yakında bir nefes","Rüzgâr tersine döndü","Kesik, boğuk heceler","İç içe geçen iki ses","Taşa sürtünen kuru bir ses","Çatallanan soluk"};
     static float Bell(float x)=>Exp(-x*x);
     static AudioClip Synthesize(int id,float seconds){
         const int sr=22050;
@@ -21,6 +21,13 @@ public partial class Pass {
             low+=(r-low)*.024f;mid+=(r-mid)*.31f;
             float s=0;
             switch(id){
+            case 15:
+                float pull=Bell((t-4)*.49f)+.76f*Bell((t-9.3f)*.32f);
+                phase+=2*PI*(39+9*pull+2*Sin(.78f*t)+.62f*low)/sr;
+                whistle+=2*PI*(113-23*pull+4*Sin(2*t))/sr;
+                s=pull*(.34f*Sin(phase)+.17f*Sin(2.03f*phase+low)+.12f*Sin(whistle)+.6f*low)
+                 +Bell((t-7.25f)*4)*(.24f*mid+.4f*Sin(phase*.86f));
+                break;
             case 0:
                 s=(low*1.9f+.16f*mid)*(.7f+.22f*Sin(4*PI*u)+.08f*Sin(14*PI*u))
                    +.024f*Sin(2*PI*385*t+4*Sin(6*PI*u));
@@ -106,9 +113,9 @@ public partial class Pass {
     }
     void SoundSetup(){
         AirborneSnow();
-        float[] lengths={8,.41f,3.8f,1.18f,.56f,2,4,4.5f,4.2f,3.9f,2.76f,5.6f,2.45f,3.64f,2.7f};
+        float[] lengths={8,.41f,3.8f,1.18f,.56f,2,4,4.5f,4.2f,3.9f,2.76f,5.6f,2.45f,3.64f,2.7f,13.8f};
         for(int i=0;i<lengths.Length;i++)sounds[i]=Synthesize(i,lengths[i]);
-        wind=Loop(0);drone=Loop(6);lungs=Loop(7);BeginSquall();
+        wind=Loop(0);drone=Loop(6);lungs=Loop(7);BeginSquall();WindMap();
         for(int i=0;i<channels.Length;i++){
             var s=channels[i]=Node("Yankı",transform,Vector3.zero).gameObject.AddComponent<AudioSource>();
             mufflers[i]=s.gameObject.AddComponent<AudioLowPassFilter>();
@@ -121,6 +128,7 @@ public partial class Pass {
         float dist=(p-pos).magnitude;
         bool obstructed=!local&&Physics.Linecast(pos+Vector3.up,p+Vector3.up);
         mufflers[slot].cutoffFrequency=local?20000:obstructed?1050:delay>0?2380:Max(2850,15000-dist*112);
+        if(id==3||id==12)mufflers[slot].cutoffFrequency=Min(mufflers[slot].cutoffFrequency,local?1650:1350+210*Sin(clock));
         src.transform.position=p;src.spatialBlend=local?0:1;src.clip=sounds[id];src.pitch=pitch;
         src.volume=Clamp01(volume);src.PlayDelayed(delay);
     }
@@ -146,7 +154,8 @@ public partial class Pass {
         float open=Deep(pos)?.71f:1;
         wind.volume=(.11f+windLevel*(.14f+.23f*gust))*open;
         wind.pitch=.86f+.21f*gust;
-        float dip=WindDip();wind.volume*=1-.78f*dip;ridgeWind.volume*=1-.81f*dip;
+        WindTick(dt);
+        float dip=Max(WindDip(),mountainMute);wind.volume*=1-.78f*dip;ridgeWind.volume*=1-.81f*dip;
         if(CanUnsettle()&&quiet>.8f&&clock>nextFracture){incidentUntil=clock+5;
             float dir=Sin(clock*27)>0?1:-1;
             var source=pos+V(dir*38,-5,24*Sin(clock));
