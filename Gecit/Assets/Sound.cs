@@ -185,7 +185,7 @@ public partial class Pass {
             loneStep=0;
         }
         drone.volume=(.031f+.045f*stress+.044f*hush)*(.34f+.66f*windLevel);
-        if(sequence==5&&beat==3){wind.volume*=.043f;ridgeWind.volume*=.038f;drone.volume*=.08f;}
+        if((sequence==5||sequence==6)&&beat==3){wind.volume*=.043f;ridgeWind.volume*=.038f;drone.volume*=.08f;}
         drone.pitch=.93f+.07f*windLevel;
         lungs.pitch=1+.44f*stress+.66f*(1-stamina);
         lungs.volume=.04f+.21f*stress+.14f*(1-stamina)+.12f*(1-windLevel);

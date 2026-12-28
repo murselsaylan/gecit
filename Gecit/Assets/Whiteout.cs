@@ -3,6 +3,15 @@ public partial class Pass {
  Material squall;
  AudioSource ridgeWind;
  float driftDistance;
+ Transform skyShell;
+ float stormDensity;
+ void StormView(bool air){
+ cam.farClipPlane=air?8200:196;
+ skyShell.localScale=Vector3.one*(air?1:184f/7000);
+ stormDensity=air?0:.46f;
+ Shader.SetGlobalFloat(airIdVeil,stormDensity);
+ Shader.SetGlobalFloat("_SnowLoad",air?.42f:.81f);
+ }
  void BeginSquall(){
   PowderSetup();
   squall=new Material(Resources.Load<Shader>("Squall"));
@@ -18,7 +27,10 @@ public partial class Pass {
   ridgeWind=Loop(0);ridgeWind.panStereo=-.5f;wind.panStereo=.34f;
  }
  void Blow(float dt){
-  float strength=.42f+.58f*gust;
+  float strength=.73f+.27f*gust;
+ float baseline=.33f+.27f*gust+.055f*Mathf.Sin(.27f*clock+.019f*pos.z);
+ stormDensity=Mathf.Lerp(stormDensity,Mathf.Lerp(baseline,1,veil),1-Mathf.Exp(-dt*3.4f));
+ Shader.SetGlobalFloat(airIdVeil,stormDensity);
   SurfaceMotion();
   driftDistance+=dt*AirDirection.x*(6.3f+strength*7.4f);
   squall.SetFloat("_Travel",driftDistance);

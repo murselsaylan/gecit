@@ -80,7 +80,7 @@ public partial class Pass:MonoBehaviour {
  R.state=savedStones;
  Rock(PathX(416,true)-4,416,1.8f,4);Rock(8,1078,4,8);
  Outcrops();SurfaceDetail();
- var dome=Oval(cam.transform,sky,Vector3.zero,7000,7000,7000,64);dome.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+ var dome=Oval(cam.transform,sky,Vector3.zero,7000,7000,7000,64);skyShell=dome;dome.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
  var sun=Node("Güneş",transform,Vector3.zero).gameObject.AddComponent<Light>();sun.type=LightType.Directional;sun.transform.eulerAngles=V(26,-53,0);keyDirection=-sun.transform.forward;sun.intensity=1.19f;sun.color=new Color(1,.94f,.83f);sun.shadows=LightShadows.Soft;sun.shadowBias=.061f;sun.shadowNormalBias=.135f;
  }
 }

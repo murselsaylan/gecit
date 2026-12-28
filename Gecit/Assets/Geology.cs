@@ -21,6 +21,7 @@ public partial class Pass {
     }
     Mesh m=crags[j]=new Mesh{name="Granit "+j,vertices=points,triangles=tris};
     m.RecalculateNormals();m.RecalculateBounds();
+    if(j%2==0)closeCrag[j/2]=SplitCrag(m,j/2);
    }
   }
   var relief=Resources.Load<TextAsset>("Relief").bytes;
@@ -57,10 +58,11 @@ public partial class Pass {
   // Pin the base below the local surface even on scree slopes.
   parent.localScale=V(w*1.02f,h*.755f,w*R.Range(.81f,1.04f));
   var center=V(0,.33f,0);
+  var near=Show(parent,closeCrag[shape/2],stone,center);
   var fine=Show(parent,crags[shape],stone,center);
   var coarse=Show(parent,crags[shape+1],stone,center);
   var lod=parent.gameObject.AddComponent<LODGroup>();
-  lod.SetLODs(new[]{new LOD(.073f,new Renderer[]{fine.GetComponent<Renderer>()}),new LOD(.002f,new Renderer[]{coarse.GetComponent<Renderer>()})});
+  lod.SetLODs(new[]{new LOD(.24f,new Renderer[]{near.GetComponent<Renderer>()}),new LOD(.073f,new Renderer[]{fine.GetComponent<Renderer>()}),new LOD(.002f,new Renderer[]{coarse.GetComponent<Renderer>()})});
   lod.RecalculateBounds();
   if(block){blocks.Add(V(x,w*1.18f+.45f,z));coarse.gameObject.AddComponent<MeshCollider>().sharedMesh=crags[shape+1];}
  }

@@ -28,11 +28,16 @@ Shader "Gecit/ActionGlass" {
  half3 rgb=readGlass(uv);
  half3 neigh=(readGlass(uv+float2(px.x,0))+readGlass(uv-float2(px.x,0))+readGlass(uv+float2(0,px.y))+readGlass(uv-float2(0,px.y)))*.25;
  float lum=dot(rgb,float3(.213,.715,.072));
- float sharpen=.38*smoothstep(.1,.52,lum)-.88*r*r;
+ float sharpen=.57*smoothstep(.1,.52,lum)-.88*r*r;
  rgb+=clamp(rgb-neigh,-.065,.065)*sharpen*k;
  float mist=pow(saturate(_LensState.z),9)*(.035+.038*r);
  rgb+=mist*float3(1,.938,.814)*k;
- rgb*=1-.133*k*r*r;
+ rgb*=1-.162*k*r*r;
+ float3 soft=readGlass(uv+px*float2(3,-2))+readGlass(uv-px*float2(3,-2));
+ rgb+=max(0,soft*.5-.81)*.081*k;
+ float scatter=smoothstep(.35,1.,r)*k;
+ rgb.r=lerp(rgb.r,readGlass(uv+p*px*.76).r,scatter*.54);
+ rgb.b=lerp(rgb.b,readGlass(uv-p*px*.7).b,scatter*.47);
  float3 high=max(rgb-.82,0);
  rgb=min(.82,rgb)+.18*(1-exp(-high*6.42));
  return half4(rgb,1);

@@ -7,7 +7,7 @@ public partial class Pass{
  IEnumerator FieldFilm(){
  staging=true;subs=false;notice=0;Time.captureFramerate=30;
  Application.runInBackground=true;AudioListener.pause=false;
- string path=Path.GetFullPath(Application.dataPath+"/../../Field");
+ string path=Path.GetFullPath(Application.dataPath+"/../../Cliff");
  Directory.CreateDirectory(path);
  var buffer=new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
  var rect=new Rect(0,0,Screen.width,Screen.height);
@@ -17,7 +17,7 @@ public partial class Pass{
  using var stream=new BinaryWriter(File.Create(Path.Combine(path,"mix.raw")));
  bool audio=AudioRenderer.Start();
  Debug.Log("FIELD "+audio+" "+AudioSettings.outputSampleRate+" "+AudioSettings.speakerMode);
- float peak=0,low=1,high=-1;int cut=-1,haze=-1;
+ float peak=0,low=1,high=-1;int fallStage=-1,replyStage=-1;
  for(int frame=0;frame<1080;frame++){
  float a=clock=frame*dt;
  if(a<11.67f){
@@ -30,16 +30,23 @@ public partial class Pass{
  yaw=8*Sin(a*1.32f);}
  }else{
  running=false;speed=0;vel=Vector3.zero;
- yaw=1+SmoothStep(0,28,(a-12)/1.56f)-SmoothStep(0,27,(a-14.2f)/1.12f)
- -SmoothStep(0,96,(a-20)/1.25f)+SmoothStep(0,111,(a-22)/1.64f)
- +SmoothStep(0,102,(a-27.7f)/1.11f)-SmoothStep(0,118,(a-30.4f)/1.3f);
- pitch=-6+SmoothStep(0,35,(a-14)/4)-SmoothStep(0,36,(a-19)/1.35f)
- +SmoothStep(0,14,(a-30)/1.9f);
+ yaw=1+SmoothStep(0,55,(a-12)/1.22f)+SmoothStep(0,24,(a-16)/2)
+ -SmoothStep(0,133,(a-20)/1.24f)+SmoothStep(0,91,(a-22)/1.8f)
+ -SmoothStep(0,146,(a-27)/1.4f)+SmoothStep(0,117,(a-30)/1.25f);
+ pitch=-6+SmoothStep(0,23,(a-13.5f)/2)-SmoothStep(0,29,(a-16)/2)
+ +SmoothStep(0,12,(a-19)/1.4f);
+ float near=SmoothStep(0,1,(a-12.1f)/3.87f);
+ var close=P(4.93f*near,40.59f+6.3f*near);
+ if(Clear(close)){
+ speed=GroundRange(close,pos)/dt;
+ float before=stride;stride+=speed*3.14f*dt;
+ if(Floor(before/PI)!=Floor(stride/PI))Play(1,pos,.34f);
+ pos=close;}
  }
  if(frame==360)StartStrange(4);
- if(frame==610)cut=beat;
- if(frame==732)StartStrange(5);
- if(frame==967)haze=beat;
+ if(frame==610)fallStage=beat;
+ if(frame==732)StartStrange(6);
+ if(frame==967)replyStage=beat;
  View(dt);Weather(dt);MountainTick(dt);
  foreach(var b in birds)if(GroundRange(pos,b.root.position)<110)Hunt(b,Vector3.Distance(pos,b.root.position),dt,frame%4==0);
  PressureTick(dt);Mix(dt);
@@ -57,7 +64,7 @@ public partial class Pass{
  if(frame%150==0)Debug.Log("FRAME "+frame+" "+pos+" stage "+beat+" exposure "+iris);
  }
  AudioRenderer.Stop();stream.Flush();
- Debug.Log((audio&&peak>.01f&&cut==18&&haze==4&&high-low>.035f&&readings>45?"PASS ":"FAIL ")+"field stereo "+peak+" cut "+cut+" veil "+haze+" EV "+low+" to "+high+" meter "+readings);
+ Debug.Log((audio&&peak>.01f&&fallStage==3&&impacts>=10&&replyStage==4&&high-low>.035f&&readings>45?"PASS ":"FAIL ")+"field stereo "+peak+" fallStage "+fallStage+" reply "+replyStage+" impacts "+impacts+" EV "+low+" to "+high+" meter "+readings);
  Destroy(buffer);Time.captureFramerate=0;Application.Quit();
  }
 }

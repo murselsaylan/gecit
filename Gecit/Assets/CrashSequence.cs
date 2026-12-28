@@ -69,6 +69,7 @@ public partial class Pass{
  hand.gameObject.SetActive(false);line.gameObject.SetActive(false);flying=true;Fly(0,0);}
 
  void Fly(float t,float dt){
+ if(cam.farClipPlane<1000||t==0)StormView(true);
  hand.gameObject.SetActive(false);flight=t;float dive=SmoothStep(0,1,(t-39)/24),hit=Bell((t-61)/.37f)+Bell((t-64)/.32f)+Bell((t-66)/.47f);
  float shake=(.18f+.82f*dive+hit*4)*cfg.sway;
  cabin.position=V(0,312*(1-dive)+8+hit*1.2f,-480+8*t);
@@ -87,7 +88,7 @@ public partial class Pass{
  if(t-dt<61&&t>=61||t-dt<64&&t>=64||t-dt<66&&t>=66){Voice(9,pos,1,.74f,0,true);Voice(14,pos,1,.5f,.1f,true);}
  if(t>=72)FinishCrash();}
  void FinishCrash(){
- motor.Stop();cabin.gameObject.SetActive(false);flying=false;
+ motor.Stop();cabin.gameObject.SetActive(false);flying=false;StormView(false);
  wake=4;stress=.48f;pitch=32;yaw=lag=0;nextIncident=clock+21;Say(Goal(),10);}
  void StartDay(){
  rules=Resources.Load<ExpeditionRules>("Sefer");

@@ -1,8 +1,12 @@
-# GEÇİT 2 · Kıraç
+# GEÇİT 2 · Tipi
 
-[Windows arşivi](Gecit-Windows.zip) · [36 saniyelik stereo çekim](Gecit-Kirac.mp4) · [Testler](TESTLER.txt)
+[Windows arşivi](Gecit-Windows.zip) · [36 saniyelik stereo çekim](Gecit-Tipi.mp4) · [Testler](TESTLER.txt)
 
-Arşivi çıkarıp **Kirac/Gecit.exe** dosyasını çalıştır. Önceki kayıtlar aynı konumda kalır. Esc menüsündeki Lens ve Sarsıntı ayarlarıyla görüntüyü düzenleyebilirsin.
+Arşivi çıkarıp **Tipi/Gecit.exe** dosyasını çalıştır. Önceki kayıtlar aynı konumda kalır. Esc menüsündeki Lens ve Sarsıntı ayarlarıyla görüntüyü düzenleyebilirsin.
+
+## Görüş ve kaya ayrıntısı
+
+Yerdeki kameranın uzak çizim düzlemi 196 metreye indirildi. 95–145 metre arasında görüş kademeli kapanır. Uçuş sırasında uzun menzilli kamera korunur. Kayaların en yakın ayrıntı katmanında üçgenler dörde bölünür. Damarlar, ince yüzey normalleri, çatlaklar ve kar tutan yüzeyler mesafeye göre işlenir. Mevcut lisanslı taramalar kullanıldı.
 
 ## Kamera
 
@@ -12,9 +16,9 @@ Kadraj için [GoPro sensör ve görüş açısı açıklaması](https://gopro.co
 
 ## Ses ve çevre
 
-İki yeni olayda kayaya bakma, telsiz kullanma ve izin verilmişse mikrofon düzeyi sesin yerini veya karakterini değiştirir. Karın üzerinde ilerleyen oluk yüzey gölgelendirmesi ile kar parçacıklarını kullanır. Diğer olayda sesler aniden kesilir ve tipi uzak görüşü geçici olarak örter. Olaylar doğrudan zarar vermez. [Gizem Şimşek Kaya’nın sahne analizi](https://dergipark.org.tr/en/download/article-file/3975485#page=14) ve [Dabbe ile Siccin üzerine ses araştırması](https://dergipark.org.tr/tr/pub/etnomuzikoloji/article/2074877) incelendi. Film sesleri kullanılmadı.
+İki yeni olayda kayaya bakma, telsiz kullanma ve izin verilmişse mikrofon düzeyi sesin yerini veya karakterini değiştirir. Karın altındaki hareket kaldırıldı. Kayadan kopan 17 küçük taş eğime göre farklı yüksekliklerde kara düşer. Ayrı bir olayda sağdan ve soldan gelen boğuk seslere kısa bir sessizlik ve yakından duyulan nefes karşılık verir. Tipi yerde sürekli sürer. Görüş şiddetli hamlelerde daha da düşer. Olaylar doğrudan zarar vermez. [Gizem Şimşek Kaya’nın sahne analizi](https://dergipark.org.tr/en/download/article-file/3975485#page=14) ve [Dabbe ile Siccin üzerine ses araştırması](https://dergipark.org.tr/tr/pub/etnomuzikoloji/article/2074877) incelendi. Film sesleri kullanılmadı.
 
-Çekimi üretmek için Kirac/Gecit.exe -survey -field -force-d3d11 -screen-width 1280 -screen-height 720 -screen-fullscreen 0 kullanılır. Bu test Field klasörüne kareleri ve Unity stereo miksini yazar. İlk bölüm Tanık videosunun yürüyüş rotasını tekrarlar. Bakış yönleri ve iki olayın başlama anları test için programlıdır. Kamera normal oyundaki ayarları kullanır. Mikrofon kapalıdır.
+Çekimi üretmek için Tipi/Gecit.exe -survey -field -force-d3d11 -screen-width 1280 -screen-height 720 -screen-fullscreen 0 kullanılır. Bu test Cliff klasörüne kareleri ve Unity stereo miksini yazar. İlk bölüm Tanık videosunun yürüyüş rotasını tekrarlar. Bakış yönleri ve iki olayın başlama anları test için programlıdır. Kamera normal oyundaki ayarları kullanır. Mikrofon kapalıdır.
 
 ## Karşılaşmalar
 

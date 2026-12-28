@@ -35,8 +35,8 @@ public partial class Pass{
  if(beat<0&&clock>=pulseDue&&clock-lastMeeting>7&&quiet>.36f&&replies==0){
  bool firstEvent=series==0;
  if((firstEvent||clock>=incidentUntil)&&(travelled>(firstEvent?9:28)||runTime>2.1f||restTime>3.5f||clock>pulseDue+7)){
- int next=firstEvent?4:series==1?5:running?0:restTime>2?3:tool==4||up?1:day%2==0?5:2;
- if(next==sequence)next=(next+incidents.Next(1,6))%6;
+ int next=firstEvent?4:series==1?6:series==2?5:running?0:restTime>2?(series%2==0?6:3):tool==4||up?1:day%2==0?5:2;
+ if(next==sequence)next=(next+incidents.Next(1,7))%7;
  StartStrange(next);}}
  if(beat<0)return;
  float age=clock-beatTime;
@@ -73,10 +73,10 @@ public partial class Pass{
  }
  void PressureChecks(System.Action<bool,string> verify){
  int previous=end;var memory=shared;day=2;quiet=1;replies=0;fade=jump=0;
- for(int k=0;k<6;k++){
+ for(int k=0;k<7;k++){
  StartStrange(k);
  for(int j=0;j<190;j++){clock+=.04f;PressureTick(.04f);}
- verify(beat==(k==0?17:k==1?2:k==4?18:k==5?4:1)&&end==previous&&memory==shared,"nonlethal sequence "+k);
+ verify(beat==(k==0?17:k==1?2:k==4?3:k>=5?4:1)&&end==previous&&memory==shared,"nonlethal sequence "+k);
  EndStrange();}
  }
 }
