@@ -123,14 +123,20 @@ Shader "Gecit/ActionGlass" {
  }
  // Centre the shutter on the rolling readout. Short exposures in bright snow
  // prevent separate images of high-contrast objects during fast head turns.
- float2 rate=radians(float2(_Readout.x/aspect,-_Readout.y+_Readout.w*13));
+ // Integrate along the same projected rotation as the rolling sensor.
+ float2 angular=radians(float2(_Readout.x,-_Readout.y+_Readout.w*13));
+ float2 rate=(angular+ray*dot(angular,ray))/tangent;
  float shutter=.0028*exp2(clamp(_LensState.y,-.38,.38));
- float2 span=rate*(.24*shutter)*(1+.68*r)*_Readout.z;
+ float2 span=rate*(.25*shutter)*_Readout.z;
  float motionPixels=length(span/px);
  if(motionPixels>.16){
- float2 tap=span*min(1,2.1/motionPixels);
+ float limit=min(3.25,2.55*_ScreenParams.y/720);
+ float2 tap=span*min(1,limit/motionPixels);
  half3 integrated=rgb*.28+.23*(readGlass(uv-tap*.5)+readGlass(uv+tap*.5))
                        +.13*(readGlass(uv-tap)+readGlass(uv+tap));
+ if(motionPixels>1.85){
+ half3 outer=.5*(readGlass(uv-tap*.76)+readGlass(uv+tap*.76));
+ integrated=lerp(integrated,outer,.22*smoothstep(1.85,2.65,motionPixels));}
  rgb=lerp(rgb,integrated,smoothstep(.16,.74,motionPixels));
  }
  if(stuck+meniscus+film>.002 && k>.001){
