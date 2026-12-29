@@ -11,7 +11,7 @@ public partial class Pass{
  float bracePitch,braceRoll,gustLean,impactStab,stepTilt,fatigueAngle,meterLag;
  float spineHeading,neckRoll,lastPitch,turnShock;
  Vector2 mountAngles,filteredAngles;
- float rawHeadY,smoothedHeadY;
+ float rawHeadY,smoothedHeadY,forwardLean,rawLean,appliedLean;
  bool heightTracking;
  void HeadView(float dt){
  float lead=Clamp(DeltaAngle(spineHeading,lag),-53,53);
@@ -31,7 +31,12 @@ public partial class Pass{
  Vector3 offset=rig.rotation*V(0,.166f,.126f);
  if(Physics.Linecast(pivot,pivot+offset,out var contact))offset=offset.normalized*Max(.02f,contact.distance-.054f);
  rig.position=pivot+offset;
- rig.position+=horizontal*V(.019f*shoulder,-.014f*move*Abs(Cos(stride)),.041f*move)*shake;
+ // Let the mount settle after braking instead of removing the full lean in one frame.
+ rawLean=.041f*move*shake;
+ if(zoomed||flying||rope||fall>0||shake<=0)forwardLean=rawLean;
+ else forwardLean=Lerp(forwardLean,rawLean,Ease(dt,rawLean<forwardLean?.11f:.064f));
+ appliedLean=forwardLean;
+ rig.position+=horizontal*V(.019f*shoulder*shake,-.014f*move*Abs(Cos(stride))*shake,appliedLean);
  rig.rotation*=Quaternion.Euler(shake*(settle*.49f+.18f*Sin(2*stride+.7f)*move+.19f*Sin(clock*2.17f)),shake*.38f*shoulder,shake*(-roll*.64f+.54f*shoulder));
  // Ground impulse and recovery depend on the planted side and the actual grade.
  if(Floor(stride/PI)!=Floor(previousStride/PI))
@@ -45,6 +50,9 @@ public partial class Pass{
  float strike=stepLoad*(Bell((plant-.36f)*3.6f)-.52f*Bell((plant-1.24f)*2.5f));
  rig.position+=horizontal*V(.022f*shoulder,-.031f*strike*move,-.014f*settle)*shake;
  rig.rotation*=Quaternion.Euler(shake*V(.76f*strike*move-.59f*settle+windHit*.8f,flinch*2.6f+.51f*windHit,windHit*1.8f+.59f*shoulder));
+ var travel=rig.position-pivot;
+ if(Physics.Raycast(pivot,travel.normalized,out var obstruction,travel.magnitude+.054f))
+ rig.position=pivot+travel.normalized*Max(0,obstruction.distance-.054f);
  // Absorb vertical impact without changing foot placement or delaying stance changes.
  rawHeadY=rig.position.y;
  if(zoomed||fall>0||rope||flying||!heightTracking||Abs(rawHeadY-smoothedHeadY)>.19f){

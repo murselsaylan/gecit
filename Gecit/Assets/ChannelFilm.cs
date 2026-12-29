@@ -62,6 +62,8 @@ public partial class Pass{
  if(sentinel!=null&&sentinel.goal==hintSpot)looked=true;
  float prevRaw=localWind,prevMix=audibleWind;
  Mix(dt);rawJump=Max(rawJump,Abs(localWind-prevRaw));mixedJump=Max(mixedJump,Abs(audibleWind-prevMix));
+ if(Abs(frame-465)<=16||Abs(frame-960)<=16)
+ Debug.Log($"BRAKE {frame} {rawLean:F6} {appliedLean:F6} {shoulder:F5} {speed:F3}");
  if(frame>=270&&frame<=450){
  var angles=(Quaternion.Inverse(Quaternion.Euler(pitch,lag,0))*cam.transform.rotation).eulerAngles;
  Debug.Log($"HEIGHT {frame} {rawHeadY:F5} {cam.transform.position.y:F5} {pos.y:F5}");
