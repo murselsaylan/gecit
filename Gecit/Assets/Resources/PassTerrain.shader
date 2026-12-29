@@ -373,11 +373,17 @@ SubShader {
  airlight=lerp(airlight,float3(.57,.657,.748),smoothstep(65,136,d));
  c=lerp(c,airlight,swell);
  float cloudDeck=smoothstep(14,65,p.y-_WorldSpaceCameraPos.y+sheet*21)*smoothstep(31,92,d);
- float streak=.5;
- if(_SnowFront.x>.001)streak=fb(float2(p.x*.19-_SnowFront.w*.75,p.z*.14+p.y*.65));
- float sprayField=.5;
- if(_SnowFront.x>.001)sprayField=fb(float2((p.x+.22*p.z)*.27-_SnowFront.w*1.17,p.y*1.28+.14*p.z));
+ float streak=.5,sprayField=.5;
+ if(_SnowFront.x>.001){
+ // Sample airborne powder along the sightline, not just on the terrain behind it.
+ float3 nearAir=_WorldSpaceCameraPos-v*min(3.7,d*.34);
+ float3 farAir=_WorldSpaceCameraPos-v*min(9.2,d*.78);
+ streak=fb(float2(nearAir.x*.19-_SnowFront.w*.75,nearAir.z*.14+nearAir.y*.65+nearAir.x*.09));
+ sprayField=fb(float2((farAir.x+.22*farAir.z)*.27-_SnowFront.w*1.17,farAir.y*1.28+.14*farAir.z-.12*farAir.x));
+ }
  float density=lerp(.18,.72,smoothstep(.17,.79,.64*streak+.36*sprayField));
+ // At longer distances, overlapping eddies fill gaps in the dense front.
+ density=lerp(density,.46,smoothstep(4,14,d)*smoothstep(.4,.95,_SnowFront.x)*.82);
  float blind=1-exp(-max(0,d-1.16)*_SnowFront.x*density);
  c=lerp(c,float3(.57,.657,.748),max(blind,.72*cloudDeck*sheet));
  // Gentle shoulder to keep sunlit ridges from clipping.
