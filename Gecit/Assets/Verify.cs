@@ -7,6 +7,7 @@ public partial class Pass{
  Verify(optical.frames>0&&readings>0&&optical.glass.shader.isSupported,"action sensor frames "+optical.frames+" luminance reads "+readings);
  Verify(snow.GetTexture("_Firn_Normal")!=null&&stone.GetTexture("_Slate_Base")!=null&&sky.GetTexture("_Clouds").width==4096,"surface textures and sky");
  Verify(contactSamples>0&&passFloor&&passFloor.width==133&&passFloor.height==801,"rock contacts sampled against pass surface "+contactSamples);
+ Verify(spindrift.GetTexture("_PassFloor")==passFloor,"spindrift uses pass elevation texture");
  Verify(scanFragments>0&&snowCrests>scanFragments,"scan fragments and snow crest vertices "+scanFragments+" "+snowCrests);
  var microAO=snow.GetTexture("_NearShelter");
  Verify(microAO&&microAO.width==288&&microAO.height==1440&&microAO.mipmapCount>1,"high resolution snow contact field");

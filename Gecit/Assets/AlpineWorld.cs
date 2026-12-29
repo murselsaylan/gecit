@@ -173,6 +173,7 @@ public partial class Pass {
   snow.SetTexture("_NearShelter",detail);
   // Low wind-blown veils follow the terrain. No camera dependency.
   spindrift=new Material(Resources.Load<Shader>("Spindrift"));
+  spindrift.SetTexture("_PassFloor",passFloor);
   spindrift.SetTexture("_Noise",Resources.Load<Texture2D>("AlpineData/Firn_Occlusion"));
   for(int k=0;k<12;k++){
    var veil=new Geo();

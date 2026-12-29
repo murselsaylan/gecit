@@ -1,5 +1,5 @@
 Shader "Gecit/Spindrift" {
-Properties { _Noise("Powder",2D)="gray"{} _Gust("Wind",Float)=.5 }
+Properties { _PassFloor("Snow surface",2D)="black"{} _Noise("Powder",2D)="gray"{} _Gust("Wind",Float)=.5 }
 SubShader {
  Tags{"RenderPipeline"="UniversalPipeline" "Queue"="Transparent" "RenderType"="Transparent"}
  Pass{
@@ -10,6 +10,7 @@ SubShader {
  #pragma vertex vert
  #pragma fragment frag
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+ TEXTURE2D(_PassFloor);SAMPLER(sampler_PassFloor);
  TEXTURE2D(_Noise);SAMPLER(sampler_Noise);
  TEXTURE2D(_WindMap);SAMPLER(sampler_WindMap);float3 _Flow;float4 _Backdrift;
  float _Gust,_DriftTime;
@@ -36,7 +37,15 @@ SubShader {
  // Hide the paper-thin ribbon when it turns edge-on to the lens.
  float3 plane=cross(ddy(i.p),ddx(i.p));
  float facing=abs(dot(plane,_WorldSpaceCameraPos-i.p))/max(1e-9,length(plane)*d);
- float feather=smoothstep(.035,.23,facing)*smoothstep(0,.18,i.uv.y);
+ float feather=smoothstep(.075,.31,facing)*smoothstep(0,.18,i.uv.y);
+ // Fade against the actual wind-sculpted snow after the gust displaces the veil.
+ float2 margin=min(i.p.xz-float2(-15,0),float2(18,200)-i.p.xz);
+ float inside=smoothstep(0,1,min(margin.x,margin.y));
+ if(inside>0){
+ float2 texel=(i.p.xz+float2(15,0))*4+.5;
+ float ground=SAMPLE_TEXTURE2D_LOD(_PassFloor,sampler_PassFloor,texel/float2(133,801),0).r;
+ feather*=lerp(1,smoothstep(0,.065+.135*b,i.p.y-ground),inside);
+ }
  float w=feather*sin(i.uv.x*3.14159)*pow(saturate(1-i.uv.y),2);
  float bank=saturate(.44+.36*sin(q.x*6+i.p.z)+.24*sin(q.x*8.6));
  float alpha=saturate((a+b-.986)*4.3)*bank*w*smoothstep(1,5,d)*(1-smoothstep(32,73,d));
