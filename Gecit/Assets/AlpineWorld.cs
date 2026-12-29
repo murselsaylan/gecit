@@ -153,7 +153,7 @@ public partial class Pass {
   contactSamples=0;
   foreach(var rock in GetComponentsInChildren<MeshCollider>()){
    var bounds=rock.bounds;
-   if(bounds.max.z<4||bounds.min.z>166||bounds.size.x>9||bounds.size.z>9)continue;
+   if(bounds.max.z<4||bounds.min.z>166||bounds.size.x>13||bounds.size.z>13)continue;
    for(int j=Max(1,FloorToInt((bounds.min.z+4)*8));j<=Min(nh-2,CeilToInt((bounds.max.z+4)*8));j++)
    for(int i=Max(1,FloorToInt((bounds.min.x+18)*8));i<=Min(nw-2,CeilToInt((bounds.max.x+18)*8));i++){
     float x=(i+.5f)/8-18,z=(j+.5f)/8-4;
@@ -164,9 +164,15 @@ public partial class Pass {
     if(!rock.Raycast(new Ray(V(x,bounds.min.y-.1f,z),Vector3.up),out var bottom,y-bounds.min.y+.18f))continue;
     contactSamples++;
     int k=j*nw+i;
-    for(int dz=-1;dz<=1;dz++)for(int dx=-1;dx<=1;dx++){
+    // Tall faces block more skylight near the snow than loose stones do.
+    int reach=1+Clamp(FloorToInt((hit.point.y-y)*1.5f),0,5);
+    for(int dz=Max(-j,-reach);dz<=Min(nh-1-j,reach);dz++)
+    for(int dx=Max(-i,-reach);dx<=Min(nw-1-i,reach);dx++){
      int at=k+dz*nw+dx;
-     near[at]=(byte)Min(near[at],105+55*(dx*dx+dz*dz));}
+     int r2=dx*dx+dz*dz;
+     float visibility=reach==1?105+55*r2:96+159*SmoothStep(0,1,Sqrt(r2)/(reach+.5f));
+     near[at]=(byte)Min(near[at],visibility);
+    }
    }
   }
   detail.SetPixelData(near,0);detail.Apply(true,true);

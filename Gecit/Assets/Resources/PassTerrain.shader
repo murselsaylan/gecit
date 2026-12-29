@@ -320,7 +320,12 @@ SubShader {
  float2 coords=(float2(p.x+15,p.z)*4+.5)/float2(133,801);
  float clearance=p.y-SAMPLE_TEXTURE2D_LOD(_PassFloor,sampler_PassFloor,coords,0).r;
  float seam=(1-smoothstep(.01,.17,abs(clearance)))*(1-smoothstep(13,24,d));
- c*=1-.32*seam;
+ float driftHeight=.07+.57*smoothstep(.24,.77,ridges+.36*(fracture-.5));
+ float crustAtFoot=(1-smoothstep(.015,driftHeight,abs(clearance)))*(1-smoothstep(13,24,d));
+ float catches=smoothstep(-.24,.45,rawNormal.y+.42*(fracture-.5));
+ float3 packed=ambient*(.42+.19*ridges)*(.72+.45*cavity);
+ c+=max(0,packed-c)*crustAtFoot*catches*(1-snow)*lerp(.29,.77,smoothstep(3,10,d));
+ c*=1-.36*seam;
  }
  float glint=pow(saturate(dot(h,n)),42);
  c+=direct*glint*.065*(1-snow);
