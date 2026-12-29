@@ -51,8 +51,8 @@ public partial class Pass{
  if(!zoomed){
  float residual=Clamp(DeltaAngle(pitch,pitchFollow),-6,6)*.46f;
  rig.rotation*=Quaternion.Euler(cfg.sway*residual+energy*(shakePitch-.29f)*.81f,-roll*.34f*cfg.sway+neckRoll*cfg.sway,energy*(.46f*Sin(.5f*stride+.62f)+.22f*Sin(clock*4.5f)));
- cam.fieldOfView=Lerp(72,87.6f,intensity)-turnShock*intensity*.72f;
- float moist=Bell((lungs.time/4.5f-.779f)*10);
+ cam.fieldOfView=Lerp(72,84.7f,intensity);
+ float moist=holdingBreath?0:Bell((lungs.time/4.5f-.779f)*10);
  fogGlass=Lerp(fogGlass,moist,Ease(dt,moist>fogGlass?.12f:.53f));
  wetGlass=Lerp(wetGlass,Clamp01(localWind*stormDensity+.21f*gust),Ease(dt,2.3f));
  optical.glass.SetVector("_WeatherLens",new Vector4(clock,wetGlass,fogGlass,stormDensity));
@@ -73,13 +73,13 @@ public partial class Pass{
  float glare=Pow(Clamp01(Vector3.Dot(rig.forward,keyDirection)),6);
  targetEV=Clamp(.12f+.37f*shade-.27f*glare-.13f*Max(0,-rig.forward.y),-.38f,.38f);
  }
- if(readings>0&&!zoomed)targetEV=Clamp(measuredEV+.085f*Max(0,-rig.forward.y),-.38f,.38f);
+ if(readings>0&&!zoomed)targetEV=Clamp(measuredEV+.04f*Max(0,-rig.forward.y),-.38f,.38f);
  float echoAge=clock-mimicAt;
  float lost=Bell((clock-hideAt-.32f)*4);
  blinkEV=Lerp(blinkEV,lost*.61f+(caller!=null?.39f*Bell((echoAge-.23f)*6):0),Ease(dt,.115f));
- iris=Lerp(iris,targetEV,Ease(dt,(targetEV>iris?.96f:.36f)*(1+.48f*Exp(-9*Abs(iris-targetEV)))));
+ iris=Lerp(iris,targetEV,Ease(dt,(targetEV>iris?.71f:.26f)*(1+.48f*Exp(-9*Abs(iris-targetEV)))));
  cameraColour.postExposure.Override(iris-(blinkEV+.077f)*intensity);
  dispersion.intensity.Override(zoomed?.016f:intensity*.079f);
- sensor.intensity.Override(intensity*(.047f+.095f*Max(0,iris)));
+ sensor.intensity.Override(intensity*(.028f+.072f*Max(0,iris)));
  }
 }

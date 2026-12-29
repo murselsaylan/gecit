@@ -21,8 +21,8 @@ Shader "Gecit/ActionGlass" {
  // Inverse radial projection with an additional lateral squeeze outside the central region.
  float2 q=p*p;
  float r=.65*q.x+.35*q.y;
- float2 lens=p*(.643+.173*r+.096*r*r);
- lens.x*=1+.235*q.x*(1-q.y);
+ float2 lens=p*(.753+.149*r+.078*r*r);
+ lens.x*=1+.134*q.x*(1-q.y);
  lens.y*=1+.023*q.y*(1-q.x);
  p=lerp(p,lens,k);
  p.x+=_LensState.y*p.y*(1-q.x);
@@ -35,7 +35,7 @@ Shader "Gecit/ActionGlass" {
  float2 drop=frac(tile)-float2(.25+.51*frac(seed*47),.68-.36*life);
  drop.y*=.89-.21*life;
  float dew=(1-smoothstep(.013,.085+.063*seed,length(drop)))*smoothstep(.75,.94,seed)*wet*smoothstep(0,.08,life)*(1-smoothstep(.58,.98,life));
- p+=drop*dew*.084*k;
+ p+=drop*dew*.128*k;
  p.y-=_Readout.y*.000042*p.y*(1-q.y);
  float dirtSeed=hashCam(floor(uv*float2(91,52)));
  float speck=length(frac(uv*float2(91,52))-.5);
@@ -47,14 +47,14 @@ Shader "Gecit/ActionGlass" {
  float2 px=_BlitTexture_TexelSize.xy;
  half3 rgb=readGlass(uv)*glassMask;
  half3 neigh=(readGlass(uv+float2(px.x,0))+readGlass(uv-float2(px.x,0))+readGlass(uv+float2(0,px.y))+readGlass(uv-float2(0,px.y)))*.25;
- float2 trail=float2(_Readout.x,-_Readout.y+_Readout.w*13)*.000043*(1+r)*_Readout.z;
+ float2 trail=float2(_Readout.x,-_Readout.y+_Readout.w*13)*.000023*(1+.68*r)*_Readout.z;
  rgb=lerp(rgb,.5*(readGlass(uv-trail)+readGlass(uv-.46*trail)),.53*saturate(_LensState.w+abs(_Readout.w)*.26));
  float lum=dot(rgb,float3(.213,.715,.072));
- float sharpen=.57*smoothstep(.1,.52,lum)-.88*r*r;
+ float sharpen=.38*smoothstep(.1,.52,lum)-.56*r*r;
  rgb+=clamp(rgb-neigh,-.065,.065)*sharpen*k;
  float mist=pow(saturate(_LensState.z),9)*(.035+.038*r);
  rgb+=mist*float3(1,.938,.814)*k;
- rgb*=1-.162*k*r*r;
+ rgb*=1-.105*k*r*r;
  float3 soft=readGlass(uv+px*float2(3,-2))+readGlass(uv-px*float2(3,-2));
  rgb+=max(0,soft*.5-.81)*.081*k;
  float scatter=smoothstep(.35,1.,r)*k;
@@ -64,18 +64,18 @@ Shader "Gecit/ActionGlass" {
  float grain=hashCam(floor((i.texcoord*_ScreenParams.xy))+floor(t*30)*float2(17,41))-.5;
  float codec=hashCam(floor((i.texcoord*_ScreenParams.xy)/8)+floor(t*10))-.5;
  float ice=hashCam(floor(uv*float2(530,300)));
- rgb+=k*(grain*(.009+.032*saturate(1-lum*1.4))+codec*(.003+.014*_LensState.w));
+ rgb+=k*(grain*(.006+.020*saturate(1-lum*1.4))+codec*(.003+.014*_LensState.w));
  rgb=lerp(rgb,float3(.85,.89,.91),k*saturate(.21*fog+frost*(.15+.27*ice)+.09*dew));
- rgb+=k*((rgb-.49)*.145+.016);
+ rgb+=k*((rgb-.49)*.083+.009);
  // Compress the blue cast in reflected daylight while retaining cool occluded snow.
  float neutral=dot(rgb,float3(.22,.71,.07));
  float snowLight=smoothstep(.17,.77,neutral);
  float cast=saturate((rgb.b-rgb.r)*5+.12);
- rgb=lerp(rgb,neutral.xxx,cast*(.34+.34*snowLight));
- rgb*=lerp(float3(.98,.987,1),float3(1.034,1.004,.969),snowLight);
+ rgb=lerp(rgb,neutral.xxx,cast*(.22+.33*snowLight));
+ rgb*=lerp(float3(.966,.992,1),float3(1.029,1.008,.98),snowLight);
  rgb=max(0,(rgb-.47)*1.074+.47);
  float3 high=max(rgb-.82,0);
- rgb=min(.82,rgb)+.18*(1-exp(-high*9.3));
+ rgb=min(.82,rgb)+.18*(1-exp(-high*6.25));
  return half4(rgb,1);
  }
  ENDHLSL

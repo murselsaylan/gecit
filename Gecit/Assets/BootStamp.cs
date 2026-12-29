@@ -2,6 +2,7 @@ using UnityEngine;
 using static UnityEngine.Mathf;
 public partial class Pass{
  const int Rows=23;
+ Material imprint;
  readonly Vector3[] treadPoints=new Vector3[Rows*5];
  Transform NewTread(){
  var mesh=new Mesh();mesh.MarkDynamic();mesh.vertices=treadPoints;
@@ -11,7 +12,11 @@ public partial class Pass{
  tris[k++]=a;tris[k++]=a+5;tris[k++]=a+1;
  tris[k++]=a+1;tris[k++]=a+5;tris[k++]=a+6;}
  mesh.triangles=tris;
- var mark=Show(transform,mesh,traceMat,V(0,-300,0),"Taban");
+ if(!imprint)imprint=new Material(Resources.Load<Shader>("Imprint"));
+ var uv=new Vector2[Rows*5];
+ for(int i=0;i<uv.Length;i++)uv[i]=new Vector2((i%5-2)*.5f,(i/5)/(Rows-1f));
+ mesh.uv=uv;
+ var mark=Show(transform,mesh,imprint,V(0,-300,0),"Taban");
  mark.GetComponent<Renderer>().shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
  return mark;}
  void Stamp(){

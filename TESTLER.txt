@@ -13,10 +13,10 @@ SHOT 3 Retreat 9,800019 (10.04, 4.37, 53.37)
 SHOT 4 Retreat 17,05003 (17.42, 17.68, 65.03)
 PASS walking past observer m 19,76522 off trail m 5,675
 PASS continuous actor max horizontal step (50 ms) 0,1025033 snow gap 0
-PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 74,9 allocated MiB 264 reserved MiB 364
-PASS head vertical delta 0,3551254 wind response 0,7194019
+PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 74,9 allocated MiB 267 reserved MiB 364
+PASS head vertical delta 0,3550744 wind response 0,7186149
 PASS fixed pause and second rush
-PASS action sensor frames 1935 luminance reads 228
+PASS action sensor frames 1937 luminance reads 228
 PASS surface textures and sky
 PASS environment shaders and contact field
 PASS open arch
@@ -121,7 +121,7 @@ PASS tool 4
 PASS tool 5
 PASS tool 6
 PASS restart
-PASS quiet stereo peak 0,53516 no shrieks
+PASS quiet stereo peak 0,5126659 no shrieks
 PASS observer moves away m 17,98293
 PASS distant hiker active
 PASS compass drift degrees 19,64196

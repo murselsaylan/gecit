@@ -33,3 +33,7 @@ ShowcaseTools/Ornek.raw yalnızca otomatik çekimde kullanılan sentetik Türkç
 ## Bakış
 
 Slope0, Slope1 ve Slope2 için özgün replikler Windows OneCore Tolga ile yerel olarak sentezlendi. FFmpeg ile frekans sınırlama, kompresyon, hız ve yankı uygulandı. Uzak yürüyüşçünün kapüşonu, montu, sırt çantası ve eklemli uzuvları kodla üretilir. Kayalar mevcut gnays ağını ve taş yüzey haritalarını kullanır.
+
+## Pus
+
+Şist parçaları geçidin eğimine ve yürüyüş koridoruna göre prosedürel üretilir. Kar taban izi, pus, kar savruntusu ve lens değişiklikleri proje içinde yazıldı. Yeni bir üçüncü taraf görsel veya ses kaynağı eklenmedi.

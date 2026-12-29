@@ -57,9 +57,10 @@ public partial class Pass{
  for(int i=0;i<pixels.Length;i++){
  var c=pixels[i];float y=(.2126f*c.r+.7152f*c.g+.0722f*c.b)/255;
  float x=(i%32-15.5f)/16,v=(i/32-8.5f)/9;
- float weight=1.12f-.46f*(x*x+v*v);
+ float weight=.22f+Exp(-1.75f*(x*x+v*v));
  total+=Log(Max(.16f,y))*weight;weights+=weight;
- if(y>.94f)white+=weight;}
- measuredEV=Clamp(1.36f*Log(.676f/Exp(total/weights),2)-.59f*white/weights,-.49f,.56f);readings++;
+ white+=weight*SmoothStep(0,1,(y-.79f)/.19f);}
+ float request=Clamp(1.12f*Log(.631f/Exp(total/weights),2)-.47f*white/weights,-.43f,.48f);
+ if(readings==0||Abs(request-measuredEV)>.027f)measuredEV=Lerp(measuredEV,request,readings==0?1:.48f);readings++;
  });}
 }

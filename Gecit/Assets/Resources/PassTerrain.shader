@@ -70,7 +70,7 @@ SubShader {
  float ridges=fb(q*(mountain>.5?.092:1.88));
  float fracture=fb(float2(q.x*.85,p.y*2.1+p.z*.4+mass*4));
  float snow=smoothstep(.40,.71,n.y+(ridges-.5)*.52+mass*.24);
- if(_Mode==2)snow=smoothstep(.57,.86,n.y+.35*(ridges-.5)+.15*(fracture-.55));
+ if(_Mode==2)snow=smoothstep(.64,.93,n.y+.35*(ridges-.5)+.15*(fracture-.55));
  if(_Mode==7)snow=smoothstep(.57,.77,n.y+.42*(ridges-.5)+.36*(mass-.48)+.14*(fracture-.5)+clamp(p.y*.00021,-.11,.15));
  float2 windUV=p.xz+float2(.3,-.11)*mass;
  if(_Mode==1){
@@ -225,6 +225,12 @@ SubShader {
  if(_Mode==1&&d<50){
  float2 slip=float2(p.x*.82+p.z*.2,p.z*3.84-p.x*.86);
  float crust=fb(slip+mass*5);
+ float dune=fb(slip*float2(.27,.63)+float2(mass*3,crust*.75));
+ float crustEdge=smoothstep(.47,.63,dune);
+ float profile=crustEdge*(1-crustEdge)*4;
+ float detailWeight=(1-smoothstep(14,49,d))*snow;
+ base*=1+detailWeight*(.19*(dune-.5)-.081*profile);
+ n=normalize(n+detailWeight*float3(.033,0,-.17)*profile);
  float windLip=smoothstep(.46,.78,crust)*(1-smoothstep(13,50,d));
  base*=1+.15*(crust-.5)-.16*windLip;
  n=normalize(n+float3(.032,0,-.103)*windLip);
@@ -283,10 +289,13 @@ SubShader {
  float mist=(1-exp(-max(0,d-21)*.0036))*valley*(.23+.55*sheet)*(.53+.47*_SnowLoad);
  c=lerp(c,lerp(float3(.46,.588,.73),float3(.97,.87,.76),intoSun),saturate(mist));
  float altitude=smoothstep(2,31,p.y-_WorldSpaceCameraPos.y);
- float particulate=lerp(.054,.032,altitude)*(1+.23*smoothstep(.59,.9,_Veil));
- float swell=1-exp(-max(0,d-3)*particulate*_Veil*(.44+.82*sheet));
+ float veilBand=fb((p.xz+_WorldSpaceCameraPos.xz)*float2(.018,.037)-float2(_Time.y*.073,0));
+ float particulate=lerp(.048,.026,altitude)*lerp(.76,1.27,veilBand)*(1+.23*smoothstep(.59,.9,_Veil));
+ float swell=1-exp(-max(0,d-3)*particulate*_Veil*(.38+.93*sheet));
  swell=lerp(swell,1,smoothstep(95,145,d)*smoothstep(.1,.23,_Veil));
- c=lerp(c,float3(.57,.657,.748),swell);
+ float3 airlight=lerp(float3(.48,.597,.736),float3(.771,.793,.79),saturate(.32+intoSun*.68));
+ airlight=lerp(airlight,float3(.57,.657,.748),smoothstep(65,136,d));
+ c=lerp(c,airlight,swell);
  // Gentle shoulder to keep sunlit ridges from clipping.
  c=min(c,.67)+.33*(1-exp(-max(0,c-.67)*3.03));
  return half4(sqrt(max(.0001,c)),1);}

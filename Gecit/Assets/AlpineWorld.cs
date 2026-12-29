@@ -48,6 +48,43 @@ public partial class Pass {
    }
   }
   Show(transform,chips.Mesh(true),stone,Vector3.zero,"Moren");
+  // Layered fragments exposed on the shoulders. Preserve the world random sequence.
+  var savedScree=R.state;R.InitState(198103);
+  for(int section=0;section<6;section++){
+   var flakes=new Geo();
+   for(int group=0;group<9;group++){
+    float center=8+section*25+R.value*24;
+    float sign=group%3==0?-1:1;
+    float bank=sign<0?Lip(center)+R.Range(.35f,2f):Wall(center)-R.Range(.7f,4f);
+    float az=R.Range(-29,29);
+    for(int k=0;k<13;k++){
+     float x=bank+R.Range(-1.4f,1.4f),z=center+R.Range(-2.1f,2.1f);
+     if(x<Lip(z)+.16f||Dist(x,z)<1.38f)continue;
+     float r=R.Range(.05f,.56f)/(1+.27f*k);
+     if(Dist(x,z)<3.5f)r*=.39f;
+     float depth=r*R.Range(.42f,1.2f);
+     float y=SnowHeight(x,z);
+     var turn=Quaternion.Euler(R.Range(-18,23),az+R.Range(-14,14),R.Range(-23,11));
+     int start=flakes.v.Count;
+     for(int j=0;j<9;j++){
+      float a=j*(2*PI/9),width=r*R.Range(.7f,1.15f);
+      var v=V(Cos(a)*width,0,Sin(a)*width*.68f);
+      var cap=turn*(v*.58f+V(.09f*r,depth*.53f,0));
+      flakes.Add(V(x,y-depth,z)+turn*v);
+      flakes.Add(V(x,y,z)+turn*(v+Vector3.up*depth*R.Range(.04f,.35f)));
+      flakes.Add(V(x,y,z)+cap);
+     }
+     for(int j=0;j<9;j++){
+      int a=start+j*3,b=start+((j+1)%9)*3;
+      flakes.Quad(a,a+1,b,b+1);flakes.Quad(a+1,a+2,b+1,b+2);
+      if(j>0&&j<8){flakes.t.Add(start+2);flakes.t.Add(b+2);flakes.t.Add(a+2);}
+     }
+     if(r>.16f)Shade(x,z,r*1.37f);
+    }
+   }
+   if(flakes.v.Count>0)Show(transform,flakes.Mesh(true),stone,Vector3.zero,"Şist");
+  }
+  R.state=savedScree;
   occlusion.SetPixelData(values,0);occlusion.Apply(true,true);
   snow.SetTexture("_Shelter",occlusion);
   // Low wind-blown veils follow the terrain. No camera dependency.
@@ -98,5 +135,3 @@ public partial class Pass {
   if(field)field.GetComponent<Renderer>().sharedMaterial=new Material(Resources.Load<Shader>("SnowDust"));
  }
 }
-
-

@@ -1,6 +1,8 @@
-# GEÇİT 5.0 · Bakış
+# GEÇİT 5.1 · Pus
 
-[Windows paketi](Gecit-Windows.zip) · [Sesli gösterim](Gecit-Bakis.mp4) · [Testler](TESTLER.txt)
+[Windows paketi](Gecit-Windows.zip) · [Sesli gösterim](Gecit-Pus.mp4) · [Testler](TESTLER.txt)
+
+Bu sürümde kameranın geniş açı projeksiyonu ve pozlama geçişleri, karın ışık tepkisi, bot izleri, katmanlı kaya döküntüleri ve mesafe pusu yenilendi. [5.0 kaydı](Gecit-Bakis.mp4) aynı programlı rotayı kullanır. Tipi desenleri çekimler arasında değişebilir.
 
 **B** tuşunu basılı tutarak koşmadığın sırada yaklaşık yedi saniye nefesini tutabilirsin. Yeniden denemeden önce tuşu bırakıp dinlen. **1** ile dürbünü seçip bir gözcüyü takip et. **2** ile pusulanı kontrol et. Ekipmanı açmak dünyayı durdurmaz.
 
@@ -10,7 +12,7 @@ Geçitte duraksaman, arkana bakman ve dürbünü indirmen olay seçimini etkiler
 
 48 saniyelik gösterim için ShowcaseTools/Ornek.raw dosyasını derleme klasörünün üst dizinine kopyala. Gecit.exe -survey -receiver -force-d3d11 -screen-width 1280 -screen-height 720 -screen-fullscreen 0 komutu aynı üst dizindeki Quiet klasörüne 1440 kare ve stereo miks yazar. Yazılabilir bir test dizini kullan. Kamera ve olay zamanları programlıdır. Sentetik örnek bekleme süresi atlanarak kuyruğa girer.
 
-Ani yüksek çığlıklar içerir. Arşivi çıkartıp **Bakis/Gecit.exe** dosyasını aç. Esc menüsündeki Çığlık sürgüsü yalnızca yeni çığlıkları ve yankılarını ayarlar. Varsayılan düzey yüzde 78.
+Ani yüksek çığlıklar içerir. Arşivi çıkartıp **Pus/Gecit.exe** dosyasını aç. Esc menüsündeki Çığlık sürgüsü yalnızca yeni çığlıkları ve yankılarını ayarlar. Varsayılan düzey yüzde 78.
 
 Ekipmanı aldıktan sonra alıcı kendiliğinden çağrı yakalayabilir. **4** ile telsizi seç, **sol tık** veya **E** ile mandala bas. İki basış için tuşu bırakıp tekrar bas. Sağ tık cihazı kaldırıp indirir. Telsiz hem konumunu belli edebilir hem de sesin başka bir yönden gelmesine neden olabilir. Mikrofon izni gerekmez. Dokuzuncu gün bu çağrılar ve yeni çığlıklar susar.
 

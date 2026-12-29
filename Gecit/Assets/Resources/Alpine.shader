@@ -123,6 +123,11 @@ SubShader{
   lit=lerp(lit,float3(.536,.65,.753),haze);
   c=sqrt(min(.79,lit)+.21*(1-exp(-max(0,lit-.79)*4.76)));
  }
+ if(_Spine.w<=.5 && d>3){
+ float billow=.5+.5*sin(i.p.z*.084+sin(i.p.x*.28+_Time.y*.37)+_Time.y*.63);
+ float falloff=1-exp(-max(0,d-3)*_Veil*(.049+.023*billow));
+ c=lerp(c,float3(.755,.811,.858),falloff);
+ }
  return half4(c,1);}
  ENDHLSL
  }
