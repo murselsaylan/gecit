@@ -14,6 +14,7 @@ SubShader {
  TEXTURE2D(_Noise);SAMPLER(sampler_Noise);
  TEXTURE2D(_WindMap);SAMPLER(sampler_WindMap);float3 _Flow;float4 _Backdrift;
  float _Gust,_DriftTime;
+ float4 _SnowFront;
  struct V{float4 clip:SV_POSITION;float3 p:TEXCOORD0;float2 uv:TEXCOORD1;};
  V vert(float3 p:POSITION,float2 uv:TEXCOORD0){
  V o;o.p=TransformObjectToWorld(p);o.uv=uv;
@@ -51,6 +52,8 @@ SubShader {
  float alpha=saturate((a+b-.986)*4.3)*bank*w*smoothstep(1,5,d)*(1-smoothstep(32,73,d));
  float3 field=SAMPLE_TEXTURE2D(_WindMap,sampler_WindMap,(i.p.xz+float2(160.5,100.5))/float2(360,1300)).rgb;
  float wake=lerp(field.g,field.r,saturate(.5+.5*_Flow.x));
+ // Ground spray behind the whiteout must lose contrast with optical depth.
+ alpha*=exp(-max(0,d-1.16)*_SnowFront.x*.4);
  return half4(.90,.95,1,alpha*(.32+_Gust)*(.53+.8*ribbon)*(.86+field.b)*(1-.91*wake));}
  ENDHLSL
  }
