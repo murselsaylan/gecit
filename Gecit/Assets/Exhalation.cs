@@ -9,6 +9,8 @@ public partial class Pass{
  Mesh vapor;
  int puffCursor;
  float toNext;
+ Vector3 priorMouth;
+ bool mouthTracked;
  Vector3 Mouth=>cam.transform.TransformPoint(V(0,-.166f,-.047f));
  void SetupExhale(){
  var g=new Geo();
@@ -28,24 +30,34 @@ public partial class Pass{
  float phase=lungs.time/4.5f;
  float effort=Clamp01(stress+.65f*(1-stamina)+.32f*Clamp01(speed/5));
  float flow=Bell((phase-.649f)*7.4f);
- toNext+=dt*(35+effort*26)*flow;
+ float emitted=dt*(35+effort*26)*flow;
+ var origin=Mouth;
+ if(!mouthTracked||(origin-priorMouth).sqrMagnitude>.25f)priorMouth=origin;
+ toNext+=emitted;
  if(zoomed||flying||holdingBreath){toNext=0;System.Array.Clear(condensation,0,VaporCount);}
  while(toNext>=1){
  toNext--;
  int idx=puffCursor++%VaporCount;
  float seed=Repeat(puffCursor*.618034f,1);
- condensation[idx]=new Puff{center=Mouth,life=.69f+.29f*seed,seed=seed,
+ // Distribute particles along the mouth trajectory rather than in frame-sized clumps.
+ float fraction=Clamp01(toNext/Max(.00001f,emitted));
+ condensation[idx]=new Puff{center=Vector3.Lerp(origin,priorMouth,fraction),age=-dt*(1-fraction),life=.69f+.29f*seed,seed=seed,
  speed=eye.TransformDirection(V(.098f*Sin(idx*5),-.15f+.12f*Cos(idx*37),1.33f+effort*.55f+seed*.28f))+vel*.93f};}
+ priorMouth=origin;mouthTracked=!zoomed&&!flying&&!holdingBreath;
  for(int i=0;i<VaporCount;i++){
  ref var c=ref condensation[i];
  int k=i*4;
  if(c.age>=c.life){
  for(int j=0;j<4;j++)cloudPoints[k+j]=eye.position;
  continue;}
- c.age+=dt;float u=Clamp01(c.age/c.life);
+float step=Max(0,dt+Min(0,c.age));
+ c.age=Max(0,c.age)+step;float u=Clamp01(c.age/c.life);
  var breeze=AirDirection*localWind*(.91f+gust*1.73f);
- c.speed=Vector3.Lerp(c.speed,breeze+V(.18f*Sin(9*u+11*i),.39f,.08f),Ease(dt,.39f));
- c.center+=c.speed*dt;
+ // A coherent jet clears the face before entrainment by the crosswind.
+ float entrain=SmoothStep(0,1,c.age/.24f);
+ var previous=c.speed;
+ c.speed=Vector3.Lerp(c.speed,breeze+V(.18f*Sin(9*u+11*i),.39f,.08f),Ease(step,Lerp(.97f,.29f,entrain)));
+ c.center+=(previous+c.speed)*(.5f*step);
  float size=(.024f+.224f*u)*(.8f+.48f*c.seed);
  float angle=u*1.7f+c.seed*6.28f;
  var side=(eye.right*Cos(angle)+eye.up*Sin(angle))*size;
