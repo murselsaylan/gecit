@@ -82,6 +82,11 @@ public partial class Pass{
  h.last=cue;h.side=habits[5]>35?-1:h.side;h.Set(Intent.Coordinate,Flank(h,12));}
  if(b!=caller&&voiceMimicking&&d<55&&(h.mode==Intent.Observe||h.mode==Intent.Listen||h.mode==Intent.Idle||h.mode==Intent.SearchLastHeardPosition))h.Set(Intent.Mimic,voiceOrigin);
  }
+ if(b==sentinel&&HintActive&&h.mode==Intent.Observe&&d>18){
+ float time=clock-hintAt;
+ b.goal=time<2.2f?h.last:hintSpot;b.state=1;
+ if(time>3.4f){h.target=b.home;Advance(b,h,1.83f,.08f,dt);}
+ Locomotion(b,dt,d);return;}
  if(Feint(b,h,dt)){Locomotion(b,dt,d);return;}
  if(!h.active){
  if(d<65&&clock>=b.rest&&clock>=ledges[b].next||b.los&&b.seen>.85f){

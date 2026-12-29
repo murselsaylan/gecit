@@ -26,3 +26,6 @@ Kask görüş açısı hedefi için [GoPro HERO10 Black görüş açısı tablos
 ## Frekans
 
 RX0–RX9, bu proje için yazılmış kısa Türkçe ifadelerden Windows OneCore Tolga ile yerel olarak sentezlendi. Konuşma bant sınırlaması, doyum, kesinti, parazit ve mandal sesiyle işlendi. Cry0–Cry2 üç ayrı sentetik efekt. Değişken temel frekans, düzensiz alt harmonikler, gürültü ve rezonans filtreleriyle üretildi. Harici videolardan ses, model, doku veya animasyon alınmadı. Bu hazır efektler oyuncunun mikrofon verisini içermez.
+## İzler
+
+ShowcaseTools/Ornek.raw yalnızca otomatik çekimde kullanılan sentetik Türkçe test sesidir (16 kHz, mono, 32 bit kayan nokta, 1,5 saniye). Mikrofon kaydı değildir. Normal oyunun ses kuyruğuna yüklenmez.

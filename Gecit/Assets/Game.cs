@@ -22,7 +22,7 @@ public partial class Pass{
  line=Oval(transform,red,Vector3.zero,.014f,.5f,.014f);
  Gear();
  foreach(var part in hand.GetComponentsInChildren<Renderer>(true))part.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
- SetupExhale();Optics();SoundSetup();SetupChannel();survey=Array.IndexOf(Environment.GetCommandLineArgs(),"-survey")>=0;
+ SetupExhale();Optics();SoundSetup();SetupChannel();SuspicionSetup();survey=Array.IndexOf(Environment.GetCommandLineArgs(),"-survey")>=0;
  StartDay();Lock();
  if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-receiver")>=0){StartCoroutine(ChannelFilm());return;}
  if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-walk")>=0){StartCoroutine(WalkFilm());return;}
@@ -56,7 +56,7 @@ public partial class Pass{
  yaw=Clamp(yaw+Input.GetAxisRaw("Mouse X")*2,-69,203);pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2,-76,76);
  skip=Key(KeyCode.Space)?skip+dt:0;if(skip>1)FinishCrash();else Fly(flight+dt,dt);return;}
  wake=Max(0,wake-dt);jump=Max(0,jump-dt);
- if(fade>0){if(beat>=0)EndStrange();if(inputClip||voiceMimicking)SilenceMic();fade-=dt;if(fade<=0)Recover();return;}
+ if(fade>0){ClearHint();runner=null;exchange=-1;receiver.Stop();farReply.Stop();if(beat>=0)EndStrange();if(inputClip||voiceMimicking)SilenceMic();fade-=dt;if(fade<=0)Recover();return;}
  if(!survey){
  VoiceTick();
  if(!collected){
@@ -75,7 +75,7 @@ public partial class Pass{
  }
  float sens=2.05f/(zoomed?zoom*.77f:1);yaw+=Input.GetAxisRaw("Mouse X")*sens;pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*sens,-81,84);
  if(tool==4&&up&&Input.GetMouseButton(0))ptt=Max(ptt,.2f);Move(dt);}
- View(dt);Weather(dt);if(collected&&!survey){MountainTick(dt);ChannelTick();}if(collected)Think(dt);if(!survey&&collected)PressureTick(dt);Mix(dt);if(!survey){Route(ref arch,pos);ProgressDay(dt);PressureAudio();return;}
+ View(dt);Weather(dt);if(!survey){SuspicionTick(dt);if(collected){MountainTick(dt);ChannelTick();}}if(collected)Think(dt);if(!survey&&collected)PressureTick(dt);Mix(dt);if(!survey){Route(ref arch,pos);ProgressDay(dt);PressureAudio();return;}
  bool oldArch=arch;if(!free&&Route(ref arch,pos)){done=true;Lock();}if(arch&&!oldArch)Say("Kemer geçildi • Kuzey sırtına ilerle");
  }
  void Use(){gearNoise=clock+.4f;Voice(1,pos,.12f,1.7f,0,true);

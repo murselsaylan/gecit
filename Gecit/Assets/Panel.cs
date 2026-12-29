@@ -38,7 +38,7 @@ public partial class Pass{
  GUI.DrawTexture(new Rect(w*(.5f+.43f*Cos(i*3.62f)),h*(.37f+.31f*Sin(i*1.8f)+life*.09f),k,k),crystal);}
  GUI.color=Color.white;}
  CrashGUI(w,h);
- if(zoomed){GUI.DrawTexture(new Rect(0,0,w,h),mask);GUI.Label(new Rect(w*.5f-45,h*.82f,90,34),zoom+" ×",label);}
+ if(zoomed){GUI.DrawTexture(new Rect(0,0,w,h),mask);GUI.Label(new Rect(w*.5f-45,h*.82f,90,34),zoom.ToString("0.#")+" ×",label);}
  if(up&&tool==3)DrawMap();
  if(up&&tool==2)GUI.Label(new Rect(w*.63f,h*.7f,120,30),RoundToInt(Repeat(lag,360))+"°",label);
  if(notice>0&&!survey){float width=Min(w,label.CalcSize(new GUIContent(message)).x+36);var a=new Rect((w-width)/2,h-76,width,36);Dark(a,.69f);GUI.Label(a,message,label);}

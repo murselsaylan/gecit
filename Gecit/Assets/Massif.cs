@@ -14,7 +14,7 @@ public partial class Pass {
  if(ducked!=crouchHeld){lastDuck=clock;crouchHeld=ducked;}
  if(clock-lastDuck>.84f)copiedDuck=crouchHeld;
  if(zoomed&&!glassHeld)lastGlass=clock;
- if(!zoomed&&glassHeld&&clock-lastGlass>.5f){
+ if(!zoomed&&glassHeld&&clock-lastGlass>.5f&&!HintActive&&exchange<0&&day!=9&&incidents.Next(5)==0){
  chorus=clock;
  if(clock-traceStart>17&&beat<0&&day!=9){
  var right=cam.transform.right;right.y=0;right.Normalize();
@@ -28,11 +28,11 @@ public partial class Pass {
  glassHeld=zoomed;
  mountainMute=MoveTowards(mountainMute,clock<hushUntil?1:0,dt*1.6f);
  float phase=clock-chorus;
- Shader.SetGlobalVector("_Massif",new Vector4((phase-3)*115,Sin(PI*Clamp01(phase/7)),0,1));
+ Shader.SetGlobalVector("_Massif",new Vector4((phase-3)*115,0,0,1));
  if(clock>=sampleShadow){
  sampleShadow=clock+.03f;shadowPath[shadowIndex++%64]=pos;}
  var old=shadowIndex<24?pos:shadowPath[(shadowIndex+40)%64];
- Shader.SetGlobalVector("_After",new Vector4(old.x,old.z,Max(mountainMute,Clamp01(1-(clock-chorus)/6)),old.y));
+ Shader.SetGlobalVector("_After",new Vector4(old.x,old.z,HintActive&&hint==Hint.Crosswind?Sin(PI*Clamp01((clock-hintAt)/(untilHint-hintAt))):0,old.y));
  }
  void EchoPose(Bird b,Motion m,float dt,float d,ref Vector3 basePos,ref Quaternion neck,ref Quaternion head){
  var h=Brain(b);
@@ -61,6 +61,12 @@ public partial class Pass {
  head=Quaternion.Euler(-33*cant,h.side*(63*cant-58*snap),h.side*(17*cant+54*snap));
  basePos.y-=.18f*snap;
  }
+ if(b.los)neck*=Quaternion.Euler(32*duckEcho,0,0);
+ if(b==sentinel&&HintActive){
+ float a=clock-hintAt;
+ float shift=SmoothStep(0,1,(a-.52f)/1.4f);
+ neck*=Quaternion.Euler(-12*shift,52*shift,16*shift);
+ head=Quaternion.Slerp(head,Quaternion.Euler(5,33,-14),shift);}
  b.eyes.localRotation=Quaternion.Euler(0,m.locked*9*Sign(Sin(clock*2.27f)),0);}
  }
 }

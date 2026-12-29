@@ -34,7 +34,7 @@ public partial class Pass{
  if(echoSource){echoSource.Stop();if(echoSource.clip)Destroy(echoSource.clip);Destroy(echoSource.gameObject);echoSource=null;}
  voiceMimicking=false;}
  void SilenceMic(){
- ClearEcho();FlushParts();captured=0;
+ radioArmed=false;ClearEcho();FlushParts();captured=0;
  if(fragment!=null)System.Array.Clear(fragment,0,fragment.Length);
  if(inputClip){Microphone.End(null);Destroy(inputClip);inputClip=null;}
  if(frame!=null)System.Array.Clear(frame,0,frame.Length);
@@ -72,7 +72,7 @@ public partial class Pass{
  System.Array.Copy(frame,0,fragment,captured,frame.Length);captured+=frame.Length;
  if(captured==fragment.Length)EnqueuePart();
  }
- if(mimicEnabled&&Ready())AnswerVoice(inputClip.frequency,inputClip.channels);
+ if(mimicEnabled&&Ready()&&day!=9)RadioAnswer(inputClip.frequency,inputClip.channels);
  }catch(System.Exception){Denied();}
  }
  void Replay(int rate,int channelsCount){
@@ -87,7 +87,7 @@ public partial class Pass{
  var clip=AudioClip.Create("Yansıma",data.Length,1,rate,false);clip.SetData(data,0);
  System.Array.Clear(data,0,data.Length);System.Array.Clear(fragment,0,fragment.Length);
  voiceOrigin=pos+Quaternion.Euler(0,yaw+(variant==0?122:variant==1?-81:163),0)*V(0,2,variant==2?6:12);
- bool handset=tool==4&&up;
+ bool handset=radioArmed||tool==4&&up;answeredOverAir=handset;
  bool behind=!handset&&clock<rearWhisperUntil;
  caller=handset||behind?null:FindCaller();
  if(behind){voiceOrigin=pos+Quaternion.Euler(0,yaw+165,0)*V(0,1.55f,4);rearWhisperUntil=-50;}

@@ -15,6 +15,11 @@ public partial class Pass{
  while(parts.Count>0&&clock>=parts.Peek().expires){
  var old=parts.Dequeue().samples;System.Array.Clear(old,0,old.Length);}
  return parts.Count>0&&clock>=parts.Peek().due&&clock>=answerAfter&&!voiceMimicking&&fade<=0&&jump<=0;}
+ void RadioAnswer(int rate,int count){
+ if(!radioArmed&&imitation%2==0&&exchange<0&&beat<0&&!HintActive&&!receiver.isPlaying&&parts.Peek().expires-clock>6){
+ radioArmed=true;SpeakRx(0);answerAfter=clock+Between(2.3f,4.2f);
+ incidentUntil=answerAfter+6;return;}
+ try{AnswerVoice(rate,count);}finally{radioArmed=false;}}
  void AnswerVoice(int rate,int channelsCount){
  var pending=fragment;var count=captured;
  fragment=parts.Dequeue().samples;

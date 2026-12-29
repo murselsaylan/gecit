@@ -19,6 +19,8 @@ public partial class Pass{
  float side=foot%2==0?1:-1;
  var turn=Quaternion.Euler(0,yaw+side*(6+5*Sin(foot*17)),0);
  var q=pos+turn*V(side*.115f,0,0);
+ LogStep();PlaceTread(a,q,turn,side);}
+ void PlaceTread(Transform a,Vector3 q,Quaternion turn,float side=1){
  a.position=q;
  for(int i=0;i<Rows;i++){
  float u=i/(Rows-1f);

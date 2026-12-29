@@ -11,7 +11,7 @@ SubShader {
  #pragma fragment frag
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
  TEXTURE2D(_Noise);SAMPLER(sampler_Noise);
- TEXTURE2D(_WindMap);SAMPLER(sampler_WindMap);float3 _Flow;
+ TEXTURE2D(_WindMap);SAMPLER(sampler_WindMap);float3 _Flow;float4 _Backdrift;
  float _Gust,_DriftTime;
  struct V{float4 clip:SV_POSITION;float3 p:TEXCOORD0;float2 uv:TEXCOORD1;};
  V vert(float3 p:POSITION,float2 uv:TEXCOORD0){
@@ -25,6 +25,8 @@ SubShader {
  half4 frag(V i):SV_Target{
  float d=distance(_WorldSpaceCameraPos,i.p);
  float2 q=float2((i.p.x-_DriftTime*3.8)*.053,i.p.z*.19+i.uv.y*.038);
+ float eddy=(1-smoothstep(2,6,length(i.p.xz-_Backdrift.xy)))*_Backdrift.w;
+ q.x+=eddy*_Backdrift.z*.38;
  float a=SAMPLE_TEXTURE2D(_Noise,sampler_Noise,q).r;
  float b=SAMPLE_TEXTURE2D(_Noise,sampler_Noise,q*3.7-float2(.24*_DriftTime,0)).r;
  float w=sin(i.uv.x*3.14159)*pow(saturate(1-i.uv.y),2);

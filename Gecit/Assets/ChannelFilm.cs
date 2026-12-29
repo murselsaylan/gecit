@@ -7,7 +7,7 @@ public partial class Pass{
  IEnumerator ChannelFilm(){
  staging=true;subs=false;notice=0;Time.captureFramerate=30;
  Application.runInBackground=true;AudioListener.pause=false;
- string path=Path.GetFullPath(Application.dataPath+"/../../Band");
+ string path=Path.GetFullPath(Application.dataPath+"/../../Quiet");
  Directory.CreateDirectory(path);
  var buffer=new Texture2D(Screen.width,Screen.height,TextureFormat.RGB24,false);
  var rect=new Rect(0,0,Screen.width,Screen.height);
@@ -18,29 +18,39 @@ public partial class Pass{
  bool audio=AudioRenderer.Start();
  Debug.Log("FIELD "+audio+" "+AudioSettings.outputSampleRate+" "+AudioSettings.speakerMode);
  float peak=0,low=1,high=-1;float nearest=100;
- pos=P(0,7);yaw=lag=7;pitch=-5;rxDay=day;
- for(int frame=0;frame<1080;frame++){
+ pos=P(0,7);yaw=lag=7;pitch=-5;rxDay=hintDay=day;
+ bool watch=false,filtered=false,shifted=false,looked=false;
+ float maxAir=0;
+ for(int frame=0;frame<1440;frame++){
  float a=clock=frame*dt;
- if(frame==12)Dispatch(0);
- if(frame==397)Dispatch(1);
- if(frame==751)Dispatch(2);
- if(frame==77||frame==423||frame==437){PressChannel();Play(4,pos,.34f);}
- tool=frame<105||frame>=370&&frame<545?4:1;
- up=frame<300||tool==4;
- zoom=6.45f-SmoothStep(0,2.25f,(a-8.6f)/1.12f);
- yaw=7.25f+.35f*Sin(a)+SmoothStep(0,141,(a-10.5f)/1.32f)-SmoothStep(0,144,(a-13.4f)/1.41f);
- pitch=-5+SmoothStep(0,19,(a-10)/1.35f)-SmoothStep(0,14,(a-13)/1.4f)+SmoothStep(0,19,(a-26)/2);
- if(a>7&&a<10){
- var delta=birds[0].root.position+Vector3.up*2.39f-pos-Vector3.up*1.71f;
- float aim=SmoothStep(0,1,(a-7)/.9f);
- yaw=Lerp(yaw,Atan2(delta.x,delta.z)*Rad2Deg,aim);
- pitch=Lerp(pitch,-Asin(delta.normalized.y)*Rad2Deg,aim);}
- View(dt);Weather(dt);MountainTick(dt);ChannelTick();
+ tool=a<9?1:a>34?4:3;up=a>3.1f&&a<8.6f||a>35&&a<41;
+ zoom=6;
+ if(!watch&&frame>=72&&frame<=149&&Observer()!=null){BeginHint(Hint.Shelter);watch=sentinel!=null;}
+ if(frame==277)BeginHint(Hint.Breath);
+ if(frame==470)BeginHint(Hint.Tracks);
+ if(frame==658)BeginHint(Hint.Forecast);
+ if(frame==828)BeginHint(Hint.Recorder);
+ if(frame==1030){ClearHint();
+ fragment=new float[24000];
+ var sample=File.ReadAllBytes(Path.Combine(path,"../Ornek.raw"));
+ System.Buffer.BlockCopy(sample,0,fragment,0,96000);
+ parts.Enqueue(new EchoPart{samples=fragment,due=clock,expires=clock+90});fragment=null;
+ RadioAnswer(16000,1);}
+ if(radioArmed&&Ready())RadioAnswer(16000,1);
+ if(voiceMimicking&&clock>=gate)ClearEcho();
+ if(frame==1200)BeginHint(Hint.Crosswind);
+ if(a>9&&a<15.5f||a>28&&a<32||a>41){
+ yaw=0;float old=stride;Move(dt,true,true,false);
+ if(Floor(old/PI)!=Floor(stride/PI)){Stamp();Voice(1,pos,.29f,1,0,true);}
+ }else{speed=0;vel=Vector3.zero;}
+ yaw=7+.77f*Sin(a)+SmoothStep(0,174,(a-16)/1.83f)-SmoothStep(0,185,(a-21)/1.57f)+SmoothStep(0,39,(a-29)/2)-SmoothStep(0,52,(a-33)/1.5f);
+ pitch=-5+SmoothStep(0,12,(a-9)/2)+SmoothStep(0,23,(a-16)/2)-SmoothStep(0,21,(a-21)/2)-SmoothStep(0,12,(a-28)/2)+SmoothStep(0,19,(a-35)/2);
+ View(dt);Weather(dt);SuspicionTick(dt);MountainTick(dt);
  foreach(var b in birds)if(GroundRange(pos,b.root.position)<110){
  Hunt(b,Vector3.Distance(pos,b.root.position),dt,frame%4==0);
  nearest=Min(nearest,GroundRange(pos,b.root.position));}
- if(frame%30==0&&frame<360)Debug.Log("RUN "+frame+" "+birds[0].root.position+" "+birds[0].los+" "+runLength);
- Mix(dt);
+ if(sentinel!=null&&sentinel.goal==hintSpot)looked=true;
+ Mix(dt);maxAir=Max(maxAir,otherAir.volume);filtered|=windCeiling<2000&&windFilter.cutoffFrequency<2000;shifted|=Abs(stormPhase)>.3f;
  low=Min(iris,low);high=Max(iris,high);
  yield return new WaitForEndOfFrame();
  int count=AudioRenderer.GetSampleCountForCaptureFrame()*2;
@@ -55,9 +65,15 @@ public partial class Pass{
  if(frame%150==0)Debug.Log("FRAME "+frame+" "+pos+" stage "+beat+" exposure "+iris);
  }
  AudioRenderer.Stop();stream.Flush();
- Debug.Log((audio&&peak>.01f&&words>=9&&turns==3?"PASS ":"FAIL ")+"radio exchanges "+turns+" lines "+words+" peak "+peak);
- Debug.Log((cryCount>=2&&peak<1?"PASS ":"FAIL ")+"directional cries "+cryCount+" peak "+peak);
- Debug.Log((runLength>8&&nearest>13?"PASS ":"FAIL ")+"grounded sprint travel "+runLength+" nearest "+nearest);
+ void CheckHint(bool ok,string name)=>Debug.Log((ok?"PASS ":"FAIL ")+name);
+ CheckHint(audio&&peak>.01f&&peak<1&&cryCount==0,"quiet stereo peak "+peak+" no shrieks");
+ CheckHint(watch&&looked,"watcher turns toward empty terrain");
+ CheckHint(maxAir>.1f&&filtered,"second breathing and wind filtering");
+ CheckHint(stampsMade>=6,"parallel converging trail "+stampsMade);
+ CheckHint(forecastCount>=4,"predictive footfalls "+forecastCount);
+ CheckHint(heardGear>=5,"receiver foley "+heardGear);
+ CheckHint(answeredOverAir&&!voiceMimicking&&parts.Count==0,"synthetic local answer through radio and purge");
+ CheckHint(shifted,"crosswind patch and delayed shadow");
  Destroy(buffer);Time.captureFramerate=0;Application.Quit();
  }
 }

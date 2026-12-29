@@ -14,9 +14,9 @@ SHOT 4 Retreat 17,05003 (17.42, 17.68, 65.03)
 PASS walking past observer m 19,76522 off trail m 5,675
 PASS continuous actor max horizontal step (50 ms) 0,1025033 snow gap 0
 PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 74,9 allocated MiB 264 reserved MiB 364
-PASS head vertical delta 0,3550515 wind response 0,7181988
+PASS head vertical delta 0,3551602 wind response 0,719959
 PASS fixed pause and second rush
-PASS action sensor frames 1936 luminance reads 228
+PASS action sensor frames 1937 luminance reads 228
 PASS surface textures and sky
 PASS environment shaders and contact field
 PASS open arch
@@ -115,18 +115,11 @@ PASS tool 4
 PASS tool 5
 PASS tool 6
 PASS restart
-RUN 0 (8.30, 3.67, 52.28) False 0
-RUN 30 (8.30, 3.67, 52.28) False 0
-RUN 60 (7.37, 3.72, 52.28) False 0
-RUN 90 (5.80, 3.86, 52.28) True 0
-RUN 120 (6.24, 3.84, 52.28) True 0
-RUN 150 (7.81, 3.67, 52.28) False 0
-RUN 180 (7.85, 3.66, 52.28) False 0
-RUN 210 (7.55, 3.70, 52.28) False 0
-RUN 240 (6.86, 3.79, 52.28) True 0
-RUN 270 (3.40, 2.44, 39.16) True 13,90178
-RUN 300 (2.27, 1.78, 34.45) True 18,96844
-RUN 330 (2.70, 2.24, 37.92) True 18,96844
-PASS radio exchanges 3 lines 10 peak 0,6953349
-PASS directional cries 2 peak 0,6953349
-PASS grounded sprint travel 18,96844 nearest 27,54502
+PASS quiet stereo peak 0,5554196 no shrieks
+PASS watcher turns toward empty terrain
+PASS second breathing and wind filtering
+PASS parallel converging trail 10
+PASS predictive footfalls 5
+PASS receiver foley 9
+PASS synthetic local answer through radio and purge
+PASS crosswind patch and delayed shadow

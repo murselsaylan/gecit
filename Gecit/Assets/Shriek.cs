@@ -16,7 +16,7 @@ public partial class Pass{
  throat=Source("Çığlık");reflection=Source("Yankı");
  reflection.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency=2100;}
  void Cry(int variant,Vector3 p,Bird source=null){
- if(clock-cryAt<12||voiceMimicking||day==9)return;
+ if(clock-cryAt<105||voiceMimicking||day==9)return;
  vocal=source;cryAt=clock;cryCount++;
  throat.transform.position=p;
  reflection.transform.position=pos-(p-pos).normalized*19+Vector3.up*6;

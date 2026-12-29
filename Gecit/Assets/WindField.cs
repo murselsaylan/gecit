@@ -35,7 +35,8 @@ public partial class Pass{
  windProbe=clock+.12f;
  var cell=WakeAt(pos.x,pos.z);
  localWind=Lerp(localWind,Clamp(.23f+.77f*Exposure(pos,AirDirection)-(AirDirection.x>0?cell.r:cell.g)*.001f+.18f*cell.b/255,.19f,1.17f),.37f);
- windFilter.cutoffFrequency=Lerp(630,14200,Clamp01(localWind*localWind));}
+ }
+ windFilter.cutoffFrequency=Min(windCeiling,Lerp(630,14200,Clamp01(localWind*localWind)));
  wind.volume*=localWind;ridgeWind.volume*=.48f+.52f*localWind;
  }
 }

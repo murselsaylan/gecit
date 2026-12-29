@@ -16,7 +16,7 @@ public partial class Pass{
  across=Vector3.Cross(Vector3.up,axis)*(series%2==0?1:-1);
  lullAt=clock;lullLength=kind==0?8:6;incidentUntil=clock+11;
  runTime=restTime=travelled=0;stress=Clamp01(stress+.11f);
- pulseDue=clock+incidents.Next(21,33);
+ pulseDue=clock+incidents.Next(42,77);
  if(kind>=4)OpenHollow();
  if(kind==0){
  // The chase crosses the projected path. Its world-space course is fixed at the first sound.
@@ -32,10 +32,9 @@ public partial class Pass{
  if(jump>0||day==9||voiceMimicking||fade>0){
  if(beat>=0)EndStrange();return;}
  travelled+=speed*dt;runTime=running?runTime+dt:0;restTime=speed<.15f?restTime+dt:0;
- if(exchange<0&&runner==null&&beat<0&&clock>=pulseDue&&clock-lastMeeting>7&&quiet>.36f&&replies==0){
- bool firstEvent=series==0;
- if((firstEvent||clock>=incidentUntil)&&(travelled>(firstEvent?9:28)||runTime>2.1f||restTime>3.5f||clock>pulseDue+7)){
- int next=firstEvent?4:series==1?6:series==2?5:running?0:restTime>2?(series%2==0?6:3):tool==4||up?1:day%2==0?5:2;
+ if(!HintActive&&exchange<0&&runner==null&&beat<0&&clock>=pulseDue&&clock-lastMeeting>7&&quiet>.36f&&replies==0){
+ if(clock>=incidentUntil&&(travelled>28||runTime>2.1f||restTime>3.5f||clock>pulseDue+7)){
+ int next=running?0:restTime>2?incidents.Next(2,5):tool==4&&up?1:incidents.Next(7);
  if(next==sequence)next=(next+incidents.Next(1,7))%7;
  StartStrange(next);}}
  if(beat<0)return;
@@ -53,7 +52,7 @@ public partial class Pass{
  beat++;}
  if(beat==16&&age>4.1f){
  bool turned=Vector3.Dot(cam.transform.forward,across)>.42f;
- if(!turned)Cry(1,origin+across*12+Vector3.up);
+ if(!turned&&day>=6&&stress<.58f&&incidents.Next(6)==0)Cry(1,origin+across*12+Vector3.up);
  Voice(turned?10:13,turned?origin:origin+across*17,.42f,.64f,0,false);
  beat++;}}
  if(sequence==1){

@@ -1,12 +1,15 @@
-# GEÇİT 3.1 · Frekans
+# GEÇİT 4.0 · İzler
 
-[Windows paketi](Gecit-Windows.zip) · [Sesli oynanış](Gecit-Frekans.mp4) · [Testler](TESTLER.txt)
+[Windows paketi](Gecit-Windows.zip) · [Sesli gösterim](Gecit-Izler.mp4) · [Testler](TESTLER.txt)
 
-Ani yüksek çığlıklar içerir. Arşivi çıkartıp **Frekans/Gecit.exe** dosyasını aç. Esc menüsündeki Çığlık sürgüsü yalnızca yeni çığlıkları ve yankılarını ayarlar. Varsayılan düzey yüzde 78.
+Geçitte duraksaman, arkana bakman ve dürbünü indirmen olay seçimini etkiler. İkinci nefes, birleşen izler, adımlarını önden alan ses, telsizde ekipman yankısı, boş yamaca dönen gözcü ve ters rüzgâr her yürüyüşte aynı sırayla gelmez. Mikrofon ve ses taklidi ayrı izinlere bağlıdır.
+
+48 saniyelik gösterim için ShowcaseTools/Ornek.raw dosyasını derleme klasörünün üst dizinine kopyala. Gecit.exe -survey -receiver -force-d3d11 -screen-width 1280 -screen-height 720 -screen-fullscreen 0 komutu aynı üst dizindeki Quiet klasörüne 1440 kare ve stereo miks yazar. Yazılabilir bir test dizini kullan. Kamera ve olay zamanları programlıdır. Sentetik örnek bekleme süresi atlanarak kuyruğa girer.
+
+Ani yüksek çığlıklar içerir. Arşivi çıkartıp **Izler/Gecit.exe** dosyasını aç. Esc menüsündeki Çığlık sürgüsü yalnızca yeni çığlıkları ve yankılarını ayarlar. Varsayılan düzey yüzde 78.
 
 Ekipmanı aldıktan sonra alıcı kendiliğinden çağrı yakalayabilir. **4** ile telsizi seç, **sol tık** veya **E** ile mandala bas. İki basış için tuşu bırakıp tekrar bas. Sağ tık cihazı kaldırıp indirir. Telsiz hem konumunu belli edebilir hem de sesin başka bir yönden gelmesine neden olabilir. Mikrofon izni gerekmez. Dokuzuncu gün bu çağrılar ve yeni çığlıklar susar.
 
-Çekim için -survey -receiver -force-d3d11 -screen-width 1280 -screen-height 720 -screen-fullscreen 0 kullanılır. Kamera, mandal basışları ve üç çağrının zamanları programlıdır. Görüş, hareket, çarpışma ve ses oyunda hesaplanır. Band klasörüne 1080 kare ve stereo miks yazılır.
 ## GEÇİT 3.0 · Boğaz
 
 [Yan yana karşılaştırma](Gecit-3.mp4) · [Test günlüğü](TESTLER.txt) · [Varlıklar](KAYNAKLAR.md)

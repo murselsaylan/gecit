@@ -5,7 +5,7 @@ public partial class Pass{
  static readonly string[] rxText={"Sesimi alıyor musun?","Cevap verme.","Bir kişi daha var.","Sen durdun. O hâlâ yürüyor.","Beni duyuyorsan iki kere bas.","Şimdi de senin sesinle.","Sakın dönme.","Bana bakıyor.","Bir daha.","Duydum."};
  AudioSource receiver,farReply;
  int exchange=-1,rxStage,presses,turns,rxDay,lastRx=-1,words;
- float rxAt,dueRx=-1,stillRx,burstAt=-100,nextBurst,runLength;
+ float rxAt,dueRx=-1,burstAt=-100,nextBurst,runLength;
  Bird runner;
  Vector3 runGoal,returnPoint;
  bool response;
@@ -25,57 +25,49 @@ public partial class Pass{
  s.panStereo=outside?0:.32f;
  s.Play();words++;
  if(subs&&notice<=0)Say((outside?"":"Telsiz • ")+rxText[id],2);}
+ float replyDue,followDue,endRx;
  void PressChannel(){
  radio=clock;
- if(exchange>=0&&clock-rxAt<6)presses++;
- else if(exchange<0)dueRx=Min(dueRx<0?clock+1.7f:dueRx,clock+1.7f);}
+ if(exchange>=0){presses++;replyDue=Max(replyDue,clock+Between(.7f,2.4f));}
+ else dueRx=clock+Between(3,12);}
  void Dispatch(int kind){
- exchange=lastRx=kind;rxStage=presses=0;stillRx=0;rxAt=clock;
- turns++;incidentUntil=Max(incidentUntil,clock+10);
- lullAt=clock+.4f;lullLength=8;
+ exchange=lastRx=kind;rxStage=presses=0;rxAt=clock;
+ turns++;replyDue=clock+Between(3.4f,7.6f);
+ followDue=Between(2.7f,6.8f);endRx=clock+Between(15,23);
+ incidentUntil=Max(incidentUntil,endRx+Between(2,10));
  SpeakRx(kind==0?0:kind==1?4:2);}
  void ChannelTick(){
  if(day==9||!collected||jump>0||fade>0||rxDay!=day||voiceMimicking){
  if(exchange>=0||rxDay!=day){receiver.Stop();farReply.Stop();exchange=-1;dueRx=-1;}
  if(jump>0||fade>0||!collected||rxDay!=day)runner=null;
  rxDay=day;return;}
- if(dueRx<0)dueRx=clock+1.05f;
+ if(dueRx<0)dueRx=clock+Between(8,23);
  if(exchange<0){
- if(clock<dueRx||beat>=0||clock<incidentUntil||ptt>0||quiet<.46f)return;
- int kind=turns==0?0:(lastRx+1+(turns>3?incidents.Next(0,2):0))%3;
+ if(clock<dueRx||beat>=0||HintActive||clock<incidentUntil||ptt>0||quiet<.46f||runner!=null)return;
+ int kind=avoidRadio>2?1:incidents.Next(3);
+ if(kind==lastRx)kind=(kind+incidents.Next(1,3))%3;
  Dispatch(kind);return;}
- float t=clock-rxAt;
- stillRx=speed<.24f?stillRx+Time.deltaTime:0;
- if(rxStage==0&&t>3.25f){
- rxStage++;
- if(exchange==0)SpeakRx(presses>0?9:1);
- if(exchange==1)SpeakRx(presses>=2?9:8,true);
- if(exchange==2)SpeakRx(7,true);}
- if(rxStage==1&&t>5.42f){
- rxStage++;response=presses>0;
- stress=Clamp01(stress+(response?.13f:.067f));
+ if(clock>endRx){
+ exchange=-1;dueRx=clock+Between(33,78)+stress*20;return;}
+ if(clock<replyDue||ptt>0||rxStage>1)return;
+ if(rxStage++==0){
+ response=presses>0;replyDue=clock+followDue;
  if(exchange==0){
- if(response)SpeakRx(0,true);
- else Voice(10,pos-cam.transform.forward*2,.46f,.79f,0,false);
- StartRun();}
+ if(response)SpeakRx(9);
+ else if(incidents.Next(3)>0)Voice(10,pos-cam.transform.forward*3,.19f,.89f,0,false);}
  if(exchange==1){
- int taps=Clamp(presses,2,5);
- for(int j=0;j<taps;j++)Voice(4,pos-cam.transform.right*5,.3f,.72f,j*.47f,false);
- SpeakRx(presses>=2?5:6);}
+ for(int j=0;j<Clamp(presses,1,4);j++)Voice(4,pos-cam.transform.right*6,.18f,.82f,j*strideTime,false);
+ if(presses==1)SpeakRx(8,true);}
  if(exchange==2){
- var f=Quaternion.Euler(0,yaw,0)*Vector3.forward;
- Trace(pos+f*8,-f);SpeakRx(stillRx>.48f?3:6);
- chorus=clock;}}
- if(exchange==0&&rxStage==2&&runner==null&&t<8.6f)StartRun();
- if(exchange==0&&rxStage==2&&runner==null&&t>=8.6f)Cry(1,pos-cam.transform.right*9+Vector3.up*2);
- if(rxStage==3&&exchange==2&&t>10.4f){Cry(2,pos-cam.transform.forward*2+Vector3.up);rxStage=4;}
- if(rxStage==2&&t>8.65f){
- rxStage++;if(exchange==2)Voice(10,pos-cam.transform.forward,.49f,.88f,0,false);
- else if(exchange==1)SpeakRx(9,true);
- else Voice(4,pos,.24f,.89f,0,true);}
- if(t>11.6f){exchange=-1;dueRx=clock+incidents.Next(18,33);}
+ if(stoppedFor>1.2f)SpeakRx(3,true);
+ else if(response)SpeakRx(7,true);}
+ return;}
+ if(exchange==0&&response&&day>=3&&stress<.73f&&incidents.Next(5)==0)StartRun();
+ else if(exchange==1&&presses>=2)SpeakRx(9,true);
+ else if(exchange==2&&foot>=10&&turnsBack>1)TwinTrail();
+ else if(!response&&day>=2&&incidents.Next(3)==0)SpeakRx(0,true);
  }
- void StartRun(){
+  void StartRun(){
  if(clock<nextBurst||runner!=null||closeHunter!=null)return;
  float best=59;
  foreach(var b in birds){
