@@ -10,6 +10,7 @@ Shader "Gecit/ActionGlass" {
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
  #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
  float4 _Mount;
+ float _ExposureEV;
  float4 _LensState,_WeatherLens,_Readout;
  float hashCam(float2 uv){
  return frac(52.982*.999*frac(dot(uv,float2(.06711056,.00583715))));
@@ -174,6 +175,8 @@ Shader "Gecit/ActionGlass" {
  rgb=lerp(rgb,neutral.xxx,cast*(.22+.33*snowLight));
  rgb*=lerp(float3(.966,.992,1),float3(1.029,1.008,.98),snowLight);
  rgb=max(0,(rgb-.47)*1.074+.47);
+ // Apply gain before the highlight shoulder in the gamma-space player.
+ rgb*=exp2(_ExposureEV/2.2);
  float3 high=max(rgb-.82,0);
  rgb=min(.82,rgb)+.18*(1-exp(-high*6.25));
  return half4(rgb,1);

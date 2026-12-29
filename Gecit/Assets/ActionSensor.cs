@@ -69,6 +69,10 @@ public partial class Pass{
  total+=Log(Max(.16f,y))*weight;weights+=weight;
  white+=weight*SmoothStep(0,1,(y-.79f)/.19f);}
  float request=Clamp(1.12f*Log(.631f/Exp(total/weights),2)-.47f*white/weights,-.43f,.48f);
- if(readings==0||Abs(request-measuredEV)>.027f)measuredEV=Lerp(measuredEV,request,readings==0?1:.48f);readings++;
+ // Ease through small metering changes without a discrete exposure step.
+ float delta=Abs(request-measuredEV);
+ float response=SmoothStep(.08f,.66f,InverseLerp(.006f,.105f,delta));
+ measuredEV=Lerp(measuredEV,request,readings==0?1:response);
+ readings++;
  });}
 }

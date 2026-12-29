@@ -3,6 +3,7 @@ using UnityEngine.Rendering.Universal;
 using static UnityEngine.Mathf;
 public partial class Pass{
  ColorAdjustments cameraColour;
+ float exposureEV;
  ChromaticAberration dispersion;
  FilmGrain sensor;
  float iris,meterAt,targetEV,shoulder,settle,oldSpeed,roll,cameraYaw;
@@ -123,9 +124,12 @@ public partial class Pass{
  float echoAge=clock-mimicAt;
  float lost=Bell((clock-hideAt-.32f)*4);
  blinkEV=Lerp(blinkEV,lost*.61f+(caller!=null?.39f*Bell((echoAge-.23f)*6):0),Ease(dt,.115f));
- iris=Lerp(iris,targetEV,Ease(dt,(targetEV>iris?.71f:.26f)*(1+.48f*Exp(-9*Abs(iris-targetEV)))));
+ iris=Lerp(iris,targetEV,Ease(dt,(targetEV>iris?.46f:.26f)*(1+.48f*Exp(-9*Abs(iris-targetEV)))));
  meterLag=Lerp(meterLag,Clamp(targetEV-iris,-.29f,.29f),Ease(dt,.069f));
- cameraColour.postExposure.Override(iris-.36f*meterLag*intensity-(blinkEV+.077f)*intensity);
+ exposureEV=iris-.12f*meterLag*intensity-(blinkEV+.077f)*intensity;
+ bool useSensor=optical!=null&&optical.glass&&optical.glass.shader.isSupported;
+ if(useSensor)optical.glass.SetFloat("_ExposureEV",exposureEV);
+ cameraColour.postExposure.Override(useSensor?0:exposureEV);
  dispersion.intensity.Override(zoomed?.016f:intensity*.079f);
  sensor.intensity.Override(intensity*(.028f+.072f*Max(0,iris)));
  }
