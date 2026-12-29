@@ -13,10 +13,10 @@ SHOT 3 Retreat 9,800019 (10.04, 4.37, 53.37)
 SHOT 4 Retreat 17,05003 (17.42, 17.68, 65.03)
 PASS walking past observer m 19,76522 off trail m 5,675
 PASS continuous actor max horizontal step (50 ms) 0,1025033 snow gap 0
-PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 74,7 allocated MiB 264 reserved MiB 366
-PASS head vertical delta 0,2347441 wind response 0,7136419
+PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 74,9 allocated MiB 264 reserved MiB 364
+PASS head vertical delta 0,3550515 wind response 0,7181988
 PASS fixed pause and second rush
-PASS action sensor frames 1664 luminance reads 219
+PASS action sensor frames 1936 luminance reads 228
 PASS surface textures and sky
 PASS environment shaders and contact field
 PASS open arch
@@ -115,17 +115,18 @@ PASS tool 4
 PASS tool 5
 PASS tool 6
 PASS restart
-PASS walk stereo 0,2791562 distance 150,0357 steps 149 puffs 550 EV -0,01303981 to 0,3799631
-PASS matched 12 sampled positions 5 seconds apart
-PASS Baseline150 1800 nonempty frames and stereo audio 2879488 sample frames
-PASS Gorge150 1800 nonempty frames and stereo audio 2879488 sample frames
-PASS six timed listening segments verified against individual tracks
-PROBE package UnityEngine.Rendering.HighDefinition.HDRenderPipelineAsset
-PROBE Assets\ActionGlass.shader HDRP tag False messages 0
-PROBE Assets\Alpine.shader HDRP tag False messages 0
-PROBE Assets\ColdAir.shader HDRP tag False messages 0
-PROBE Assets\PassTerrain.shader HDRP tag False messages 0
-PROBE Assets\SnowDust.shader HDRP tag False messages 0
-PROBE Assets\Spindrift.shader HDRP tag False messages 0
-PROBE Assets\Squall.shader HDRP tag False messages 0
-PROBE Assets\Wake.shader HDRP tag False messages 0
+RUN 0 (8.30, 3.67, 52.28) False 0
+RUN 30 (8.30, 3.67, 52.28) False 0
+RUN 60 (7.37, 3.72, 52.28) False 0
+RUN 90 (5.80, 3.86, 52.28) True 0
+RUN 120 (6.24, 3.84, 52.28) True 0
+RUN 150 (7.81, 3.67, 52.28) False 0
+RUN 180 (7.85, 3.66, 52.28) False 0
+RUN 210 (7.55, 3.70, 52.28) False 0
+RUN 240 (6.86, 3.79, 52.28) True 0
+RUN 270 (3.40, 2.44, 39.16) True 13,90178
+RUN 300 (2.27, 1.78, 34.45) True 18,96844
+RUN 330 (2.70, 2.24, 37.92) True 18,96844
+PASS radio exchanges 3 lines 10 peak 0,6953349
+PASS directional cries 2 peak 0,6953349
+PASS grounded sprint travel 18,96844 nearest 27,54502

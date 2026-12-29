@@ -54,6 +54,10 @@ public partial class Pass{
  blur=GUI.Toggle(new Rect(287,210,180,28),blur," Hareket bulanıklığı");motion.intensity.Override(blur?.22f:0);
  GUI.Label(new Rect(56,242,115,25),"Sarsıntı",label);cfg.sway=GUI.HorizontalSlider(new Rect(196,252,228,25),cfg.sway,0,1);
  GUI.Label(new Rect(56,276,115,25),"Lens",label);cfg.lens=GUI.HorizontalSlider(new Rect(196,286,228,25),cfg.lens,0,.6f);lens.intensity.Override(-cfg.lens);}
+ if(!done){
+ GUI.Label(new Rect(345,375,158,25),"Çığlık "+RoundToInt(cryVolume*100)+"%",label);
+ float gain=GUI.HorizontalSlider(new Rect(348,405,151,21),cryVolume,0,1);
+ if(gain!=cryVolume){cryVolume=gain;PlayerPrefs.SetFloat("Gecit.Shrieks",gain);}}
  if(!done&&GUI.Button(new Rect(15,296,200,25),privacy?"Kontroller":"Mikrofon ve gizlilik"))privacy=!privacy;
  if(!done&&GUI.Button(new Rect(223,296,290,25),"Grafik   /   "+new[]{"Düşük","Orta","Yüksek","Ultra"}[quality]))QualityPreset((quality+1)%4);
  if(GUI.Button(new Rect(62,324,197,44),loading?"Kaydı yükle":done?"Serbest keşif":"Devam")){if(loading){if(!ResumeDay())loading=false;}else{free|=done;done=paused=false;Lock();}}

@@ -33,6 +33,7 @@ public partial class Pass{
  if(Floor(stride/PI)!=Floor(previousStride/PI))
  stepLoad=Clamp((Cos(stride)>0?1.16f:.86f)+.48f*N(pos.x,pos.z)+Abs(slant)*.63f,.53f,1.57f);
  previousStride=stride;
+ rig.rotation*=Quaternion.Euler(-3.1f*shock*shake,1.4f*shock*shake,2.3f*shock*shake);
  float energy=cfg.sway*move;
  float windHit=localWind*gust*(N(clock*1.5f,31)+.42f*N(clock*3.91f,12));
  float flinch=stress*stress*N(clock*3.6f,18);

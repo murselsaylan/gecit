@@ -119,6 +119,15 @@ public partial class Pass {
     neckRot*=Quaternion.Euler(-31*stretch,0,0);
    }
   }
+  if(b==runner||charge){
+   float effort=b==runner?SmoothStep(0,1,(clock-burstAt-.16f)/.57f)*(1-SmoothStep(0,1,(clock-burstAt-1.76f)/.32f)):flight;
+   float drive=effort*flight;
+   basePos.y-=.42f*effort+.103f*drive*Cos(phase*2);
+   basePos.z+=.26f*effort;
+   bodyRot=Quaternion.Slerp(bodyRot,Quaternion.Euler(38+4*Cos(phase*2),6*swing,-5*swing),effort);
+   neckRot=Quaternion.Slerp(neckRot,Quaternion.Euler(-31,-6*swing,5*swing),effort);
+   armRot=Quaternion.Slerp(armRot,Quaternion.Euler(-37+17*Sin(phase*2),24*swing,9*swing),effort);
+  }
   float blend=reset?1:Ease(dt,.081f);
   if(reset)m.shaft=basePos;
   m.shaft=Vector3.SmoothDamp(m.shaft,basePos,ref m.velocity,.096f,7,dt);
@@ -145,7 +154,7 @@ public partial class Pass {
    b.knees[j].localPosition=m.knees[j];
   }
   var aim=b.goal+Vector3.up*(study&&b.los?cam.transform.position.y-pos.y:1.49f)-b.face.position;
-  if((charge||study)&&aim.sqrMagnitude>.01f){
+  if((charge||study||b==runner)&&aim.sqrMagnitude>.01f){
    var look=Quaternion.LookRotation(aim)*Quaternion.Euler(-17+3*a,0,6+23*hold+a*(9+6*Sin(clock*.72f)+.64f*b.tilt));
    baseHead=Quaternion.Inverse(b.face.parent.rotation)*look;
   }

@@ -32,7 +32,7 @@ public partial class Pass{
  if(jump>0||day==9||voiceMimicking||fade>0){
  if(beat>=0)EndStrange();return;}
  travelled+=speed*dt;runTime=running?runTime+dt:0;restTime=speed<.15f?restTime+dt:0;
- if(beat<0&&clock>=pulseDue&&clock-lastMeeting>7&&quiet>.36f&&replies==0){
+ if(exchange<0&&runner==null&&beat<0&&clock>=pulseDue&&clock-lastMeeting>7&&quiet>.36f&&replies==0){
  bool firstEvent=series==0;
  if((firstEvent||clock>=incidentUntil)&&(travelled>(firstEvent?9:28)||runTime>2.1f||restTime>3.5f||clock>pulseDue+7)){
  int next=firstEvent?4:series==1?6:series==2?5:running?0:restTime>2?(series%2==0?6:3):tool==4||up?1:day%2==0?5:2;
@@ -53,6 +53,7 @@ public partial class Pass{
  beat++;}
  if(beat==16&&age>4.1f){
  bool turned=Vector3.Dot(cam.transform.forward,across)>.42f;
+ if(!turned)Cry(1,origin+across*12+Vector3.up);
  Voice(turned?10:13,turned?origin:origin+across*17,.42f,.64f,0,false);
  beat++;}}
  if(sequence==1){

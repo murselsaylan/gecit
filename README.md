@@ -1,8 +1,17 @@
-# GEÇİT 3.0 · Boğaz
+# GEÇİT 3.1 · Frekans
 
-[Windows arşivi](Gecit-Windows.zip) · [Yan yana karşılaştırma](Gecit-3.mp4) · [Test günlüğü](TESTLER.txt) · [Varlıklar](KAYNAKLAR.md)
+[Windows paketi](Gecit-Windows.zip) · [Sesli oynanış](Gecit-Frekans.mp4) · [Testler](TESTLER.txt)
 
-Arşivi çıkardıktan sonra **Bogaz/Gecit.exe** dosyasını çalıştır. Önceki kayıtlar korunur. Geçit başlangıçtaki rotanın 12. metresinde başlar. Esc menüsünde lens, sarsıntı ve hareket bulanıklığı ayarlanabilir.
+Ani yüksek çığlıklar içerir. Arşivi çıkartıp **Frekans/Gecit.exe** dosyasını aç. Esc menüsündeki Çığlık sürgüsü yalnızca yeni çığlıkları ve yankılarını ayarlar. Varsayılan düzey yüzde 78.
+
+Ekipmanı aldıktan sonra alıcı kendiliğinden çağrı yakalayabilir. **4** ile telsizi seç, **sol tık** veya **E** ile mandala bas. İki basış için tuşu bırakıp tekrar bas. Sağ tık cihazı kaldırıp indirir. Telsiz hem konumunu belli edebilir hem de sesin başka bir yönden gelmesine neden olabilir. Mikrofon izni gerekmez. Dokuzuncu gün bu çağrılar ve yeni çığlıklar susar.
+
+Çekim için -survey -receiver -force-d3d11 -screen-width 1280 -screen-height 720 -screen-fullscreen 0 kullanılır. Kamera, mandal basışları ve üç çağrının zamanları programlıdır. Görüş, hareket, çarpışma ve ses oyunda hesaplanır. Band klasörüne 1080 kare ve stereo miks yazılır.
+## GEÇİT 3.0 · Boğaz
+
+[Yan yana karşılaştırma](Gecit-3.mp4) · [Test günlüğü](TESTLER.txt) · [Varlıklar](KAYNAKLAR.md)
+
+Önceki kayıtlar korunur. Geçit başlangıçtaki rotanın 12. metresinde başlar. Esc menüsünde lens, sarsıntı ve hareket bulanıklığı ayarlanabilir.
 
 ## 150 metrelik karşılaştırma
 

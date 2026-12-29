@@ -22,3 +22,7 @@ AlpineImport.cs yalnızca bu klasörün doku içe aktarma ayarlarını yönetir.
 Granite.bytes, Poly Haven'ın CC0 lisanslı [Rock Face 01](https://polyhaven.com/a/rock_face_01), [Rock Face 02](https://polyhaven.com/a/rock_face_02), [Rock 09](https://polyhaven.com/a/rock_09) ve [Namaqualand Boulders 01](https://polyhaven.com/a/namaqualand_boulders_01) varlıklarından beş yüzey ağı içerir. glTF ve ikili dosyaların MD5 değerleri varlık listeleriyle karşılaştırıldı. Köşeler normalleştirildi, normal vektörleri ve üçgen indisleri saklandı. Duvarlar oyun içinde ölçeklenir ve katmanlı kaya dokusuyla kaplanır. Karşı sırt işlemsel üretilir.
 
 Kask görüş açısı hedefi için [GoPro HERO10 Black görüş açısı tablosu](https://community.gopro.com/s/article/HERO10-Black-Digital-Lenses-FOV-Informations?language=en_US) kullanıldı. Oyun kamerası bir simülasyondur. Karşılaştırma klibinde her iki görüntü ve iki ses kaynağı Unity'den alınmıştır. Saha kaydı, harici video ve müzik kullanılmadı.
+
+## Frekans
+
+RX0–RX9, bu proje için yazılmış kısa Türkçe ifadelerden Windows OneCore Tolga ile yerel olarak sentezlendi. Konuşma bant sınırlaması, doyum, kesinti, parazit ve mandal sesiyle işlendi. Cry0–Cry2 üç ayrı sentetik efekt. Değişken temel frekans, düzensiz alt harmonikler, gürültü ve rezonans filtreleriyle üretildi. Harici videolardan ses, model, doku veya animasyon alınmadı. Bu hazır efektler oyuncunun mikrofon verisini içermez.

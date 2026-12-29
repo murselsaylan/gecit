@@ -22,8 +22,9 @@ public partial class Pass{
  line=Oval(transform,red,Vector3.zero,.014f,.5f,.014f);
  Gear();
  foreach(var part in hand.GetComponentsInChildren<Renderer>(true))part.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
- SetupExhale();Optics();SoundSetup();survey=Array.IndexOf(Environment.GetCommandLineArgs(),"-survey")>=0;
+ SetupExhale();Optics();SoundSetup();SetupChannel();survey=Array.IndexOf(Environment.GetCommandLineArgs(),"-survey")>=0;
  StartDay();Lock();
+ if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-receiver")>=0){StartCoroutine(ChannelFilm());return;}
  if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-walk")>=0){StartCoroutine(WalkFilm());return;}
  if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-helmet")>=0){StartCoroutine(HeadFilm());return;}
  if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-field")>=0){StartCoroutine(FieldFilm());return;}
@@ -69,18 +70,18 @@ public partial class Pass{
  if(old&&!zoomed&&first){Play(3,pos+V(-15,3,6),.97f);first=false;}
  if(zoomed)zoom=Clamp(zoom+Input.mouseScrollDelta.y,3,17);
  if(Input.GetMouseButtonDown(0)||Hit(KeyCode.E))Use();
- if(tool==4&&up&&clock>nextSignal){Play(3,pos,.52f);radio=clock;nextSignal=clock+26;}
- if(clock-radio>3&&clock-radio<4){Play(3,pos+V(16,5,-8),1);radio=-90;}
+ if(tool==4&&up&&clock>nextSignal){Play(4,pos,.19f);nextSignal=clock+11;}
+
  }
  float sens=2.05f/(zoomed?zoom*.77f:1);yaw+=Input.GetAxisRaw("Mouse X")*sens;pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*sens,-81,84);
  if(tool==4&&up&&Input.GetMouseButton(0))ptt=Max(ptt,.2f);Move(dt);}
- View(dt);Weather(dt);if(collected&&!survey)MountainTick(dt);if(collected)Think(dt);if(!survey&&collected)PressureTick(dt);Mix(dt);if(!survey){Route(ref arch,pos);ProgressDay(dt);PressureAudio();return;}
+ View(dt);Weather(dt);if(collected&&!survey){MountainTick(dt);ChannelTick();}if(collected)Think(dt);if(!survey&&collected)PressureTick(dt);Mix(dt);if(!survey){Route(ref arch,pos);ProgressDay(dt);PressureAudio();return;}
  bool oldArch=arch;if(!free&&Route(ref arch,pos)){done=true;Lock();}if(arch&&!oldArch)Say("Kemer geçildi • Kuzey sırtına ilerle");
  }
  void Use(){gearNoise=clock+.4f;Voice(1,pos,.12f,1.7f,0,true);
  if(tool==1){up=!up;if(!up&&first){Play(3,pos+V(-14,3,3),1);first=false;}}
  if(tool==2||tool==3)up=!up;
- if(tool==4){up=true;ptt=1.4f;Play(4,pos,.43f);}
+ if(tool==4){up=true;ptt=1.4f;PressChannel();Play(4,pos,.43f);}
  if(tool==5){up=true;Say(hurt?"Bandaj uygulandı":"Yaralanma yok");hurt=false;}
  if(tool==6){up=true;if(rope)rope=false;else{foreach(var q in blocks)if(Vector2.Distance(new Vector2(q.x,q.z),new Vector2(pos.x,pos.z))<q.y+3){anchor=P(q.x,q.z,1);rope=true;break;}Say(rope?"İp bağlı • E ile çöz":"Kayaya yaklaş");}}
  }

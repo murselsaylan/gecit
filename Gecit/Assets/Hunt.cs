@@ -54,7 +54,7 @@ public partial class Pass{
  float step=Min(pace*dt,v.magnitude-stop);
  for(int i=0;i<9;i++){
  var q=p+Quaternion.Euler(0,h.side*((i+1)/2)*(i%2==1?24:-24),0)*v.normalized*step;
- float limit=closeHunter==b?2.74f:Spacing;
+ float limit=runner==b?13.6f:closeHunter==b?2.74f:Spacing;
  if(h.departed&&Dist(p.x,p.z)>5&&Dist(q.x,q.z)<5)continue;
  if(!SweepFree(p,q,pos,limit)||!Unoccupied(b,p,q,Space)||!Standable(q)||Physics.Linecast(p+Vector3.up,q+Vector3.up))continue;
  float y=SnowHeight(q.x,q.z);
@@ -82,6 +82,7 @@ public partial class Pass{
  h.last=cue;h.side=habits[5]>35?-1:h.side;h.Set(Intent.Coordinate,Flank(h,12));}
  if(b!=caller&&voiceMimicking&&d<55&&(h.mode==Intent.Observe||h.mode==Intent.Listen||h.mode==Intent.Idle||h.mode==Intent.SearchLastHeardPosition))h.Set(Intent.Mimic,voiceOrigin);
  }
+ if(Feint(b,h,dt)){Locomotion(b,dt,d);return;}
  if(!h.active){
  if(d<65&&clock>=b.rest&&clock>=ledges[b].next||b.los&&b.seen>.85f){
  h.last=b.los?pos:ledges[b].eye;h.Set(Intent.Observe,ledges[b].edge);}
@@ -113,7 +114,7 @@ public partial class Pass{
  if(h.mode==Intent.Rush){b.state=4;b.timer=age+.58f;}
  float rushPace=age<.42f?21:age<.79f?0:29;
  if(b.state==4&&age>=.42f&&age-dt<.42f)Voice(14,b.face.position,.49f,.71f,0,false);
- if(b.state==4&&age>=.79f&&age-dt<.79f)Voice(13,b.face.position,.36f,.66f,0,false);
+ if(b.state==4&&age>=.79f&&age-dt<.79f)Cry(1,b.face.position,b);
  if(b.state==4&&rushPace==0)break;
  if(Advance(b,h,b.state==4?rushPace:4.6f,b.los&&GroundRange(h.target,pos)<2?h.reach:.52f,dt)||age>10){
  if(closeHunter==b&&b.los&&d<4){h.quiet=0;h.Set(Intent.Inspect,pos);}else h.Set(Intent.SearchLastHeardPosition,h.target);}
