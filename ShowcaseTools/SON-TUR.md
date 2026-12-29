@@ -8,4 +8,4 @@ Son Windows derlemesinde 152 kontrol geçti. RTX 3050 Laptop üzerinde 120 karel
 
 Gelecek turlarda -survey ve -survey -receiver komutlarına -offscreen-test ekle. Unity penceresini gizli tut. Bu test doğrudan kamera yüzeyini alır ve IMGUI katmanını içermez. Dürbün maskesini bu kayıttan değerlendirme. Normal oyunda arayüz korunur. Sabit kayıt dizinlerini tekrar kullan. Dağıtım paketi ve tanıtım videosu 6.1 sürümünde kaldı.
 
-Kullanıcının son önceliği gerçek GoPro kaydı. Öncelik gerçek GoPro hissi. Sonraki hedef 932. karede kornişten zemine kadar uzanan ince parlak çizgiyi komşu karelerde izleyerek kar parçacığı, lens izi veya geometri kaynaklı olup olmadığını belirlemek.
+Kullanıcının son önceliği gerçek GoPro kaydı. Sonraki hedef 9–15 saniyelik yürüyüşte baş kamerasının adım darbesini ve ufuk salınımını ölçmek.
