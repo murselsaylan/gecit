@@ -38,11 +38,18 @@ Shader "Gecit/ActionGlass" {
  float full=sqrt(1+aspect*aspect);
  float theta=rho*atan(full*1.0176)/full;
  float2 lens=p*(tan(theta)/(1.0176*rho));
- lens=lerp(lens,p,.44+.16*q.x*(1-q.y));
+ // Keep the vertical projection more uniform while panning past the lateral edge.
+ lens=lerp(lens,p,.44);
+ float sideX=p.x*(.75+.25*q.x);
+ lens.x=lerp(lens.x,sideX,.84*q.x);
  p=lerp(p,lens,k);
- float rowTime=(uv.y-.5)*.0096;
- float2 sweep=radians(float2(_Readout.x/aspect,-_Readout.y))*rowTime;
- p+=sweep*(1+q*.67)*(1-q*.78)*k;
+ // Project the small residual rotation of each sensor row onto its view ray.
+ float rowTime=(uv.y-.5)*.0036;
+ float2 tangent=float2(aspect,1)*1.0176;
+ float2 ray=p*tangent;
+ float2 sweep=radians(float2(_Readout.x,-_Readout.y))*rowTime;
+ float2 delta=(sweep+ray*dot(sweep,ray))/tangent;
+ p+=delta*(1-smoothstep(.89,1,abs(p)))*k;
  p.x+=_Mount.z*rowTime*.29*k;
  float t=_WeatherLens.x;
  float wet=_WeatherLens.y;
