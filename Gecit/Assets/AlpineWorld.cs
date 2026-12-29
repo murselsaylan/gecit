@@ -171,8 +171,10 @@ public partial class Pass {
     for(int dz=Max(-j,-reach);dz<=Min(nh-1-j,reach);dz++)
     for(int dx=Max(-i,-reach);dx<=Min(nw-1-i,reach);dx++){
      int at=k+dz*nw+dx;
-     int r2=dx*dx+dz*dz;
-     float visibility=reach==1?105+55*r2:96+159*SmoothStep(0,1,Sqrt(r2)/(reach+.5f));
+     // A flat footprint projects too far down steep snow banks.
+     float rise=8*(SurfaceAt(x+dx*.125f,z+dz*.125f)-y);
+     float r2=dx*dx+dz*dz+rise*rise;
+     float visibility=reach==1?Min(255,105+55*r2):96+159*SmoothStep(0,1,Sqrt(r2)/(reach+.5f));
      near[at]=(byte)Min(near[at],visibility);
     }
    }
