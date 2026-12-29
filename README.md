@@ -1,12 +1,16 @@
-# GEÇİT 4.0 · İzler
+# GEÇİT 5.0 · Bakış
 
-[Windows paketi](Gecit-Windows.zip) · [Sesli gösterim](Gecit-Izler.mp4) · [Testler](TESTLER.txt)
+[Windows paketi](Gecit-Windows.zip) · [Sesli gösterim](Gecit-Bakis.mp4) · [Testler](TESTLER.txt)
+
+**B** tuşunu basılı tutarak koşmadığın sırada yaklaşık yedi saniye nefesini tutabilirsin. Yeniden denemeden önce tuşu bırakıp dinlen. **1** ile dürbünü seçip bir gözcüyü takip et. **2** ile pusulanı kontrol et. Ekipmanı açmak dünyayı durdurmaz.
+
+Bakış sürümünde geriye baktığında değişen kaya ve iz düzenleri, uzak bir yürüyüşçü, yamaç sesleri ve gözcünün kaçışı var. “Arkana bakma” uyarısı önceden sentezlenmiş bir telsiz repliğidir. Kişisel taklit yalnızca iki izinle RAM'deki kısa parçalardan üretilir. [Önceki sürümün videosu](Gecit-Izler.mp4)
 
 Geçitte duraksaman, arkana bakman ve dürbünü indirmen olay seçimini etkiler. İkinci nefes, birleşen izler, adımlarını önden alan ses, telsizde ekipman yankısı, boş yamaca dönen gözcü ve ters rüzgâr her yürüyüşte aynı sırayla gelmez. Mikrofon ve ses taklidi ayrı izinlere bağlıdır.
 
 48 saniyelik gösterim için ShowcaseTools/Ornek.raw dosyasını derleme klasörünün üst dizinine kopyala. Gecit.exe -survey -receiver -force-d3d11 -screen-width 1280 -screen-height 720 -screen-fullscreen 0 komutu aynı üst dizindeki Quiet klasörüne 1440 kare ve stereo miks yazar. Yazılabilir bir test dizini kullan. Kamera ve olay zamanları programlıdır. Sentetik örnek bekleme süresi atlanarak kuyruğa girer.
 
-Ani yüksek çığlıklar içerir. Arşivi çıkartıp **Izler/Gecit.exe** dosyasını aç. Esc menüsündeki Çığlık sürgüsü yalnızca yeni çığlıkları ve yankılarını ayarlar. Varsayılan düzey yüzde 78.
+Ani yüksek çığlıklar içerir. Arşivi çıkartıp **Bakis/Gecit.exe** dosyasını aç. Esc menüsündeki Çığlık sürgüsü yalnızca yeni çığlıkları ve yankılarını ayarlar. Varsayılan düzey yüzde 78.
 
 Ekipmanı aldıktan sonra alıcı kendiliğinden çağrı yakalayabilir. **4** ile telsizi seç, **sol tık** veya **E** ile mandala bas. İki basış için tuşu bırakıp tekrar bas. Sağ tık cihazı kaldırıp indirir. Telsiz hem konumunu belli edebilir hem de sesin başka bir yönden gelmesine neden olabilir. Mikrofon izni gerekmez. Dokuzuncu gün bu çağrılar ve yeni çığlıklar susar.
 

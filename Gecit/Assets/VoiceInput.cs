@@ -30,6 +30,7 @@ public partial class Pass{
  if(score<best){nearest=bird;best=score;}}
  return nearest;}
  void ClearEcho(){
+ if(secondReply){secondReply.Stop();secondReply.clip=null;Destroy(secondReply.gameObject);secondReply=null;}
  caller=null;mimicAt=-100;
  if(echoSource){echoSource.Stop();if(echoSource.clip)Destroy(echoSource.clip);Destroy(echoSource.gameObject);echoSource=null;}
  voiceMimicking=false;}
@@ -56,7 +57,7 @@ public partial class Pass{
  if(clock-started>3&&(!Microphone.IsRecording(null)||calibration==0)){Denied();return;}
  if(n<0)return;
  if(voiceMimicking&&clock>=gate){ClearEcho();cursor=n;return;}
- if(clock<gate){cursor=n;micLevel=0;return;}
+ if(clock<gate||radioArmed&&receiver.isPlaying||slopeVoice.isPlaying){cursor=n;micLevel=voicePeak=0;return;}
  int size=frame.Length/inputClip.channels;
  while((n-cursor+inputClip.samples)%inputClip.samples>=size){
  if(!inputClip.GetData(frame,cursor)){Denied();return;}
@@ -108,6 +109,12 @@ public partial class Pass{
  go.AddComponent<AudioLowPassFilter>().cutoffFrequency=2350;
  Voice(4,pos,.27f,.87f,0,true);}
  go.AddComponent<AudioEchoFilter>().delay=238;go.AddComponent<AudioReverbFilter>().reverbPreset=AudioReverbPreset.Mountains;
+ if(!handset&&variant==1){
+ secondReply=Node("Karşı yamaç",transform,pos-(voiceOrigin-pos).normalized*11+Vector3.up).gameObject.AddComponent<AudioSource>();
+ secondReply.spatialBlend=1;secondReply.minDistance=8;secondReply.clip=clip;
+ secondReply.pitch=.97f;secondReply.volume=.55f;
+ secondReply.gameObject.AddComponent<AudioLowPassFilter>().cutoffFrequency=1830;
+ secondReply.PlayDelayed(1.65f);}
  echoSource.Play();voiceMimicking=true;gate=clock+5;micLevel=voicePeak=0;}
  void VoicePanel(){
  GUI.Label(new Rect(0,57,530,85),"Ses düzeyi yalnızca cihazında ölçülür.\nKonuşma tanıma yapılmaz. Ses dosyaya kaydedilmez.\nDuraklatınca ve odağı kaybedince bellek temizlenir.",label);

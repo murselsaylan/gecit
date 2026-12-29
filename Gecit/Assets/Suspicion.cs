@@ -1,7 +1,7 @@
 using UnityEngine;
 using static UnityEngine.Mathf;
 public partial class Pass{
- enum Hint{Breath,Tracks,Forecast,Recorder,Shelter,Crosswind}
+ enum Hint{Breath,Tracks,Forecast,Recorder,Shelter,Crosswind,Twins,Ahead,Double,Murmur,Call,Howl}
  Hint hint,priorHint=(Hint)(-1);
  float hintAt=-100,untilHint,nextHint,flinchScore,hesitation,avoidRadio,gearAt,stampAt=-10;
  float strideTime=.47f,previousYaw,stoppedFor,lastTurn,glassDrop,duckEcho,chartEcho,turnsBack,stormPhase;
@@ -59,10 +59,16 @@ public partial class Pass{
  if(foot%4==1)RememberFoley(jacket.clip,jacket.pitch);}
  Hint DecideHint(){
  float best=-1;Hint selected=Hint.Breath;
- for(int i=0;i<6;i++){
- var k=(Hint)i;if(k==priorHint)continue;
+ for(int i=0;i<=(int)Hint.Howl;i++){
+ var k=(Hint)i;if(k==priorHint||k==Hint.Howl&&(day<2||cryVolume<=0)||k==Hint.Call&&tool==4&&up||k==Hint.Shelter&&clock<witnessDue)continue;
  if(k==Hint.Tracks&&foot<10||k==Hint.Recorder&&noteCount<6||k==Hint.Shelter&&Observer()==null)continue;
  float w=k switch{
+ Hint.Double=>1+turnsBack*.46f,
+ Hint.Ahead=>1+turnsBack*.37f,
+ Hint.Call=>1+avoidRadio*.39f,
+ Hint.Howl=>.88f,
+ Hint.Twins=>1.33f,
+ Hint.Murmur=>1.5f,
  Hint.Tracks=>1+turnsBack*.39f,
  Hint.Forecast=>1+hesitation*.52f+(stoppedFor>.6f?2:0),
  Hint.Recorder=>1+avoidRadio*.62f,
@@ -75,7 +81,7 @@ public partial class Pass{
  foreach(var b in birds)if(b.los&&b.state==1&&GroundRange(pos,b.root.position)>20&&GroundRange(pos,b.root.position)<86&&Brain(b).mode==Intent.Observe)return b;
  return null;}
  void BeginHint(Hint next){
- priorHint=hint=next;hintAt=clock;hintStage=0;
+ sentinel=null;priorHint=hint=next;hintAt=clock;hintStage=0;
  untilHint=clock+(hint==Hint.Breath?15:Between(8,12));
  nextHint=untilHint+Between(15,36)+stress*12;
  incidentUntil=Max(incidentUntil,untilHint+Between(3,8));
@@ -83,7 +89,7 @@ public partial class Pass{
  hintSpot=pos+Vector3.Cross(Vector3.up,heading)*(turnsBack>1?3:-3)-heading*2;
  if(hint==Hint.Shelter){sentinel=Observer();hintSpot=pos+heading*42+cam.transform.right*26;}
  if(hint==Hint.Crosswind)hintSpot=pos+heading*6;
- if(hint==Hint.Tracks)TwinTrail();
+ BeginBlind();if(hint==Hint.Tracks)TwinTrail();
  if(hint==Hint.Recorder){
  playLimit=noteCount;playIndex=Max(0,noteCount-diary.Length);
  while(playIndex<playLimit-6&&diary[playIndex%diary.Length].time<clock-36)playIndex++;
@@ -105,10 +111,10 @@ public partial class Pass{
  if(day!=hintDay||!collected||jump>0||fade>0||day==9){
  if(hintDay!=day||HintActive){
  windCeiling=20500;
- ClearHint();foreach(var a in doubles)a.position=V(0,-300,0);
+ ClearHint();ClearBlind();foreach(var a in doubles)a.position=V(0,-300,0);
  noteCount=0;hintDay=day;nextHint=clock+Between(10,21);}
  return;}
- FollowHabits(dt);
+ FollowHabits(dt);BlindTick(dt);
  if(!HintActive){
  if(sentinel!=null)sentinel=null;
  if(!survey&&clock>=nextHint&&exchange<0&&runner==null&&beat<0&&CanUnsettle())BeginHint(DecideHint());}
@@ -123,7 +129,7 @@ public partial class Pass{
  if(Abs(otherAir.time-phase)>.14f)otherAir.time=phase;
  otherAir.pitch=lungs.pitch+(age>4&&age<11?.1f:0);
  otherAir.transform.position=hintSpot+Vector3.up*1.57f;
- otherAir.volume=.185f*amount*(stoppedFor>1&&age<6?0:1);}
+ otherAir.volume=.185f*amount*(!holdingBreath&&stoppedFor>1&&age<6?0:1);}
  if(amount>0&&hint==Hint.Recorder){
  while(playIndex<playLimit){
  var mark=diary[playIndex%diary.Length];if(clock<mark.time+recallDelay)break;

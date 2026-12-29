@@ -77,7 +77,7 @@ public partial class Pass{
  float echoAge=clock-mimicAt;
  float lost=Bell((clock-hideAt-.32f)*4);
  blinkEV=Lerp(blinkEV,lost*.61f+(caller!=null?.39f*Bell((echoAge-.23f)*6):0),Ease(dt,.115f));
- iris=Lerp(iris,targetEV,Ease(dt,targetEV>iris?.82f:.28f));
+ iris=Lerp(iris,targetEV,Ease(dt,(targetEV>iris?.96f:.36f)*(1+.48f*Exp(-9*Abs(iris-targetEV)))));
  cameraColour.postExposure.Override(iris-(blinkEV+.077f)*intensity);
  dispersion.intensity.Override(zoomed?.016f:intensity*.079f);
  sensor.intensity.Override(intensity*(.047f+.095f*Max(0,iris)));

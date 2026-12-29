@@ -64,7 +64,7 @@ public partial class Pass{
  fragment=new float[24000];
  for(int i=0;i<fragment.Length;i++)fragment[i]=.001f*Sin(i*.13f);
  Replay(16000,1);verify(voiceMimicking&&echoSource.clip.samples==32000&&gate>clock&&fragment[22]==0,"synthetic RAM mimic and loop gate");
- SilenceMic();verify(fragment==null&&!voiceMimicking&&!echoSource,"purge on pause");QueueTests(verify);PressureChecks(verify);
+ SilenceMic();verify(fragment==null&&!voiceMimicking&&!echoSource,"purge on pause");QueueTests(verify);BlindChecks(verify);PressureChecks(verify);
  pos=P(PathX(416,true),416);hurt=true;
  for(tool=1;tool<=6;tool++){up=false;Use();verify(up&&(tool!=4||ptt>0)&&(tool!=5||!hurt)&&(tool!=6||rope),"tool "+tool);}
  tool=1;rope=up=false;ptt=0;

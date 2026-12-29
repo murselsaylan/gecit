@@ -11,6 +11,7 @@ SubShader{
    float t=_Time.y, phase=t*5.2-w.y*3.7+uv.y*9.1-uv.x*1.23;
    float gust=.88+.18*sin(phase)+.09*sin(2.6*phase+uv.y*66);
    float tip=uv.x*uv.x;
+ gust+=.14*tip*sin(phase*1.84-uv.x*3.7+uv.y*19);
    float3 bend=_Air*(.34*gust+.093*sin(phase*.6)) + _Trailing*(1+.23*sin(phase));
    float volume=lerp(.4,1,smoothstep(0,1.2,_Spine.y+3.56-w.y));
    float floorY=_Spine.y+dot(w.xz-_FloorPlane.xy,_FloorPlane.zw);
@@ -102,7 +103,8 @@ SubShader{
   lit*=occlusion;
   if(_Mode==3){
    float clump=sin(i.local.x*42+sin(i.local.y*6)*1.4+i.local.z*31);
-   lit*=.93+.085*clump+.055*sin(i.uv.y*246.);
+   lit*=lerp(.74,1.,smoothstep(.01,.63,i.uv.x))*(.98+.02*sin(i.uv.y*526+i.uv.x*5));
+     lit*=.93+.085*clump+.055*sin(i.uv.y*246.);
    lit*=lerp(float3(.86,.82,.77),float3(1.,1.,1.),smoothstep(.12,.77,i.uv.x));
   }
   if(_Mode==6){
@@ -114,7 +116,8 @@ SubShader{
 
   float watch=smoothstep(13,37,d)*(1-smoothstep(70,110,d));
   float squall=.5+.5*sin(_Time.y*1.23+i.p.x*.24+i.p.y*.58+i.p.z*.23);
-  float density=_Veil*lerp(1,.63+.28*squall,watch);
+  float density=_Veil*lerp(1,.46+.24*squall,watch);
+  if(_Mode==3)lit*=1-.18*watch;
   lit*=1-.17*watch;
   lit=lerp(lit,float3(.57,.657,.748),1-exp(-max(0,d-3)*.074*density));
   lit=lerp(lit,float3(.536,.65,.753),haze);

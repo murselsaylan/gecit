@@ -29,3 +29,7 @@ RX0–RX9, bu proje için yazılmış kısa Türkçe ifadelerden Windows OneCore
 ## İzler
 
 ShowcaseTools/Ornek.raw yalnızca otomatik çekimde kullanılan sentetik Türkçe test sesidir (16 kHz, mono, 32 bit kayan nokta, 1,5 saniye). Mikrofon kaydı değildir. Normal oyunun ses kuyruğuna yüklenmez.
+
+## Bakış
+
+Slope0, Slope1 ve Slope2 için özgün replikler Windows OneCore Tolga ile yerel olarak sentezlendi. FFmpeg ile frekans sınırlama, kompresyon, hız ve yankı uygulandı. Uzak yürüyüşçünün kapüşonu, montu, sırt çantası ve eklemli uzuvları kodla üretilir. Kayalar mevcut gnays ağını ve taş yüzey haritalarını kullanır.

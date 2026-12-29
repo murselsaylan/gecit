@@ -74,7 +74,7 @@ public partial class Pass {
  var r=Show(transform,dust,ivory,Vector3.zero,"Savruntu").GetComponent<Renderer>();r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
  }
  void Weather(float dt){
- needle.localEulerAngles=V(0,0,lag);
+ needle.localEulerAngles=V(0,0,lag-needleBias);
  for(int i=0;i<2;i++)bootsPivot[i].localEulerAngles=V(-Sin(stride+i*PI)*Min(speed*10,27)-(ducked?26:0),0,0);
  hand.localEulerAngles=V(1.4f*Sin(clock*2),.6f*Sin(stride),1.7f*Sin(stride*.5f));
  Exhale(dt);

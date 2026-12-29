@@ -14,9 +14,9 @@ SHOT 4 Retreat 17,05003 (17.42, 17.68, 65.03)
 PASS walking past observer m 19,76522 off trail m 5,675
 PASS continuous actor max horizontal step (50 ms) 0,1025033 snow gap 0
 PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 74,9 allocated MiB 264 reserved MiB 364
-PASS head vertical delta 0,3551602 wind response 0,719959
+PASS head vertical delta 0,3551254 wind response 0,7194019
 PASS fixed pause and second rush
-PASS action sensor frames 1937 luminance reads 228
+PASS action sensor frames 1935 luminance reads 228
 PASS surface textures and sky
 PASS environment shaders and contact field
 PASS open arch
@@ -101,6 +101,12 @@ PASS two local voice parts and first minute protected
 PASS first part consumed, feedback gate closed
 PASS second imitation available without another minute
 PASS purge buffered imitations
+PASS breath held six seconds
+PASS automatic breath recovery
+PASS breath reserve restored
+PASS three calls and spatial source
+PASS two directions one RAM clip
+PASS both directions purged
 PASS nonlethal sequence 0
 PASS nonlethal sequence 1
 PASS nonlethal sequence 2
@@ -115,7 +121,12 @@ PASS tool 4
 PASS tool 5
 PASS tool 6
 PASS restart
-PASS quiet stereo peak 0,5554196 no shrieks
+PASS quiet stereo peak 0,53516 no shrieks
+PASS observer moves away m 17,98293
+PASS distant hiker active
+PASS compass drift degrees 19,64196
+PASS behind warning 1
+PASS forward tracks 15
 PASS watcher turns toward empty terrain
 PASS second breathing and wind filtering
 PASS parallel converging trail 10

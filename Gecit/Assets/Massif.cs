@@ -42,6 +42,7 @@ public partial class Pass {
  m.copy=MoveTowards(m.copy,watcher&&b.los&&copiedDuck?1:0,dt*1.7f);
  m.locked=MoveTowards(m.locked,watcher&&b.los&&zoomed&&b.seen>.42f?1:0,dt*4);
  basePos.y-=.69f*m.copy;
+ if(watcher&&b!=sentinel){basePos.x+=peek*h.side*.18f;neck*=Quaternion.Euler(4*peek,0,14*h.side*peek);}
  neck*=Quaternion.Euler(14*m.copy,0,39*peek*h.side);
  if(b==caller&&voiceMimicking&&b.state!=4&&b.state!=5){
  float a=clock-mimicAt;
@@ -65,8 +66,11 @@ public partial class Pass {
  if(b==sentinel&&HintActive){
  float a=clock-hintAt;
  float shift=SmoothStep(0,1,(a-.52f)/1.4f);
- neck*=Quaternion.Euler(-12*shift,52*shift,16*shift);
- head=Quaternion.Slerp(head,Quaternion.Euler(5,33,-14),shift);}
+ float bow=SmoothStep(0,1,(a-2.46f)/1.22f)-SmoothStep(0,1,(a-4.35f)/.54f);
+ shift*=1-SmoothStep(0,1,(a-3.92f)/.76f);
+ basePos.y-=bow*.32f;
+ neck*=Quaternion.Euler(-12*shift+37*bow,28*shift,12*shift);
+ head=Quaternion.Slerp(head,Quaternion.Euler(9+bow*19,-23,-14),shift);}
  b.eyes.localRotation=Quaternion.Euler(0,m.locked*9*Sign(Sin(clock*2.27f)),0);}
  }
 }

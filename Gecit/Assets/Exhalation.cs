@@ -23,12 +23,13 @@ public partial class Pass{
  r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
  }
  void Exhale(float dt){
+
  var eye=cam.transform;
  float phase=lungs.time/4.5f;
  float effort=Clamp01(stress+.65f*(1-stamina)+.32f*Clamp01(speed/5));
  float flow=Bell((phase-.649f)*7.4f);
  toNext+=dt*(35+effort*26)*flow;
- if(zoomed||flying){toNext=0;System.Array.Clear(condensation,0,VaporCount);}
+ if(zoomed||flying||holdingBreath){toNext=0;System.Array.Clear(condensation,0,VaporCount);}
  while(toNext>=1){
  toNext--;
  int idx=puffCursor++%VaporCount;

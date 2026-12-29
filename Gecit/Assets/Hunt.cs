@@ -77,7 +77,7 @@ public partial class Pass{
  b.back=dot<-.6f&&d<37?b.back+.12f:0;
  if(!ducked||h.age>1)b.mimic=ducked;
  }else b.seen=b.back=0;
- Hear(b,h,d,open);
+ if(!(b==sentinel&&HintActive&&hint==Hint.Shelter))Hear(b,h,d,open);
  if(!h.active&&day>=5&&shared.Age(clock)<2&&shared.Recall(clock,2,out var cue)&&(cue-r.position).magnitude<100){
  h.last=cue;h.side=habits[5]>35?-1:h.side;h.Set(Intent.Coordinate,Flank(h,12));}
  if(b!=caller&&voiceMimicking&&d<55&&(h.mode==Intent.Observe||h.mode==Intent.Listen||h.mode==Intent.Idle||h.mode==Intent.SearchLastHeardPosition))h.Set(Intent.Mimic,voiceOrigin);
@@ -85,7 +85,14 @@ public partial class Pass{
  if(b==sentinel&&HintActive&&h.mode==Intent.Observe&&d>18){
  float time=clock-hintAt;
  b.goal=time<2.2f?h.last:hintSpot;b.state=1;
- if(time>3.4f){h.target=b.home;Advance(b,h,1.83f,.08f,dt);}
+ if(time<2.65f&&ledges.TryGetValue(b,out var cover)){
+ var peek=cover.edge+(cover.edge-b.home).normalized*.61f;
+ if(Dist(peek.x,peek.z)<5.02f)peek=cover.edge;
+ h.target=peek;Advance(b,h,1.48f,.055f,dt);}
+ if(time>2.75f&&time<4.55f){h.target=b.home;Advance(b,h,1.16f,.08f,dt);}
+ if(time>=4.55f){
+ h.target=b.home+escapeVector*23+Vector3.Cross(Vector3.up,escapeVector)*h.side*6;
+ b.goal=h.target;Advance(b,h,SmoothStep(1,8.4f,(time-4.55f)/.69f),.25f,dt);}
  Locomotion(b,dt,d);return;}
  if(Feint(b,h,dt)){Locomotion(b,dt,d);return;}
  if(!h.active){

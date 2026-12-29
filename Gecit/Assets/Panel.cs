@@ -49,7 +49,7 @@ public partial class Pass{
  Dark(new Rect(0,0,w,h));GUI.BeginGroup(new Rect(w/2-265,h/2-210,530,450));
  GUI.Label(new Rect(0,0,530,50),done?"Kuzey sırtına ulaştın":"G E Ç İ T",title);
  if(!done&&privacy)VoicePanel();else if(!done){
- GUI.Label(new Rect(0,54,530,147),"WASD  Yürü     Fare  Bak     Shift  Koş     Ctrl  Çömel\n1  Dürbün      2  Pusula      3  Harita\n4  Telsiz      5  İlk yardım      6  İp\nSağ  Kaldır / indir     Sol veya E  Kullan\nJ  Hedef    Tekerlek  Büyütme     Esc  Duraklat",label);
+ GUI.Label(new Rect(0,54,530,147),"WASD  Yürü     Fare  Bak     Shift  Koş     Ctrl  Çömel\n1  Dürbün      2  Pusula      3  Harita\n4  Telsiz      5  İlk yardım      6  İp\nSağ  Kaldır / indir     Sol veya E  Kullan\nB  Nefes tut   J  Hedef    Tekerlek  Büyüt    Esc  Duraklat",label);
  subs=GUI.Toggle(new Rect(78,210,176,28),subs," Ses altyazıları");
  blur=GUI.Toggle(new Rect(287,210,180,28),blur," Hareket bulanıklığı");motion.intensity.Override(blur?.22f:0);
  GUI.Label(new Rect(56,242,115,25),"Sarsıntı",label);cfg.sway=GUI.HorizontalSlider(new Rect(196,252,228,25),cfg.sway,0,1);

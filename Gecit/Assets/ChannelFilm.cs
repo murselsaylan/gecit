@@ -19,15 +19,17 @@ public partial class Pass{
  Debug.Log("FIELD "+audio+" "+AudioSettings.outputSampleRate+" "+AudioSettings.speakerMode);
  float peak=0,low=1,high=-1;float nearest=100;
  pos=P(0,7);yaw=lag=7;pitch=-5;rxDay=hintDay=day;
+ Bird filmed=null;Vector3 perch=Vector3.zero;float fled=0,deflection=0;bool mirrored=false;
  bool watch=false,filtered=false,shifted=false,looked=false;
  float maxAir=0;
  for(int frame=0;frame<1440;frame++){
  float a=clock=frame*dt;
- tool=a<9?1:a>34?4:3;up=a>3.1f&&a<8.6f||a>35&&a<41;
- zoom=6;
- if(!watch&&frame>=72&&frame<=149&&Observer()!=null){BeginHint(Hint.Shelter);watch=sentinel!=null;}
- if(frame==277)BeginHint(Hint.Breath);
- if(frame==470)BeginHint(Hint.Tracks);
+ tool=a<9?1:a>34?4:3;up=a>3.1f&&a<7.6f||a>35&&a<41;
+ zoom=8;
+ if(!watch&&frame>=72&&frame<=149&&Observer()!=null){BeginHint(Hint.Shelter);watch=sentinel!=null;filmed=sentinel;perch=filmed.root.position;}
+ if(frame==360)BeginHint(Hint.Breath);
+ if(frame==470){BeginHint(Hint.Double);TwinTrail();LeaveSigns();}
+ if(frame==610){BeginHint(Hint.Murmur);FutureSteps();}
  if(frame==658)BeginHint(Hint.Forecast);
  if(frame==828)BeginHint(Hint.Recorder);
  if(frame==1030){ClearHint();
@@ -43,12 +45,19 @@ public partial class Pass{
  yaw=0;float old=stride;Move(dt,true,true,false);
  if(Floor(old/PI)!=Floor(stride/PI)){Stamp();Voice(1,pos,.29f,1,0,true);}
  }else{speed=0;vel=Vector3.zero;}
- yaw=7+.77f*Sin(a)+SmoothStep(0,174,(a-16)/1.83f)-SmoothStep(0,185,(a-21)/1.57f)+SmoothStep(0,39,(a-29)/2)-SmoothStep(0,52,(a-33)/1.5f);
+ yaw=7+SmoothStep(0,168,(a-7.7f)/1.14f)-SmoothStep(0,168,(a-10.3f)/1.45f)+.77f*Sin(a)+SmoothStep(0,174,(a-16)/1.83f)-SmoothStep(0,185,(a-21)/1.57f)+SmoothStep(0,39,(a-29)/2)-SmoothStep(0,52,(a-33)/1.5f);
  pitch=-5+SmoothStep(0,12,(a-9)/2)+SmoothStep(0,23,(a-16)/2)-SmoothStep(0,21,(a-21)/2)-SmoothStep(0,12,(a-28)/2)+SmoothStep(0,19,(a-35)/2);
+ if(a>2.95f&&a<7.65f&&filmed!=null){
+ var dir=filmed.face.position-cam.transform.position;
+ float blend=SmoothStep(0,1,(a-2.95f)/.64f)*(1-SmoothStep(0,1,(a-7)/.65f));
+ yaw=LerpAngle(yaw,Atan2(dir.x,dir.z)*Rad2Deg,blend);
+ pitch=LerpAngle(pitch,-Asin(Clamp(dir.normalized.y,-1,1))*Rad2Deg,blend);}
  View(dt);Weather(dt);SuspicionTick(dt);MountainTick(dt);
  foreach(var b in birds)if(GroundRange(pos,b.root.position)<110){
  Hunt(b,Vector3.Distance(pos,b.root.position),dt,frame%4==0);
  nearest=Min(nearest,GroundRange(pos,b.root.position));}
+ if(frame<360&&filmed!=null)fled=Max(fled,GroundRange(perch,filmed.root.position));
+ deflection=Max(deflection,Abs(needleBias));mirrored|=hiker.gameObject.activeSelf;
  if(sentinel!=null&&sentinel.goal==hintSpot)looked=true;
  Mix(dt);maxAir=Max(maxAir,otherAir.volume);filtered|=windCeiling<2000&&windFilter.cutoffFrequency<2000;shifted|=Abs(stormPhase)>.3f;
  low=Min(iris,low);high=Max(iris,high);
@@ -62,11 +71,17 @@ public partial class Pass{
  System.Buffer.BlockCopy(values,0,raw,0,raw.Length);stream.Write(raw);}
  buffer.ReadPixels(rect,0,0,false);
  File.WriteAllBytes(Path.Combine(path,frame.ToString("D4")+".jpg"),buffer.EncodeToJPG(96));
+ if(filmed!=null&&frame<240&&frame%30==0)Debug.Log("LOOK "+frame+" "+filmed.root.position+" "+cam.WorldToViewportPoint(filmed.face.position)+" "+filmed.los);
  if(frame%150==0)Debug.Log("FRAME "+frame+" "+pos+" stage "+beat+" exposure "+iris);
  }
  AudioRenderer.Stop();stream.Flush();
  void CheckHint(bool ok,string name)=>Debug.Log((ok?"PASS ":"FAIL ")+name);
  CheckHint(audio&&peak>.01f&&peak<1&&cryCount==0,"quiet stereo peak "+peak+" no shrieks");
+ CheckHint(fled>4,"observer moves away m "+fled);
+ CheckHint(mirrored,"distant hiker active");
+ CheckHint(deflection>1,"compass drift degrees "+deflection);
+ CheckHint(warningCount==1,"behind warning "+warningCount);
+ CheckHint(forecastMarks>=6,"forward tracks "+forecastMarks);
  CheckHint(watch&&looked,"watcher turns toward empty terrain");
  CheckHint(maxAir>.1f&&filtered,"second breathing and wind filtering");
  CheckHint(stampsMade>=6,"parallel converging trail "+stampsMade);

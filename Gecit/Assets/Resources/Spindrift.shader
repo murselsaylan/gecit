@@ -18,6 +18,9 @@ SubShader {
  V o;o.p=TransformObjectToWorld(p);o.uv=uv;
  float3 field=SAMPLE_TEXTURE2D_LOD(_WindMap,sampler_WindMap,(p.xz+float2(160.5,100.5))/float2(360,1300),0).rgb;
  float wake=lerp(field.g,field.r,saturate(.5+.5*_Flow.x));
+ float swirl=sin(p.z*1.82+p.x*1.17-_DriftTime*3.4);
+ o.p.x+=uv.y*field.b*.54*swirl;
+ o.p.y+=uv.y*field.b*.34*cos(p.z*1.82+p.x*1.17-_DriftTime*3.4);
  o.p.z+=field.b*uv.y*.7*sin(_Time.y*2+p.x);
  o.p.y+=uv.y*(field.b*(.87+.54*sin(_Time.y*3+p.z))-.34*wake);
  o.p.y+=uv.y*.1*sin(_Time.y*.78+p.x*1.5);

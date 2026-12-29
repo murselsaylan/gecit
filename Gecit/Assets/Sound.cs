@@ -189,7 +189,7 @@ public partial class Pass {
         drone.pitch=.93f+.07f*windLevel;
         lungs.pitch=1+.44f*stress+.66f*(1-stamina);
         lungs.volume=.04f+.21f*stress+.14f*(1-stamina)+.12f*(1-windLevel);
-        FieldMix(dt);CryMix();
+        FieldMix(dt);CryMix();Regulate(dt);
         if(CanUnsettle()&&stress>.53f&&clock>nextWhisper){incidentUntil=clock+7;
             nextWhisper=clock+incidents.Next(24,49);
             Play(3,pos+V(17*Sin(clock),4,-17*Cos(clock)),.34f);

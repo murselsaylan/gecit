@@ -29,6 +29,7 @@ SubShader {
  TEXTURE2D(_WindMap);SAMPLER(sampler_WindMap);float3 _Flow;
  float _Veil;
  float4 _Massif,_After;
+ float4 _BootRims[8];
  float4 _Disturbance,_Crossing[16];
  float4 _Feet[4];float _SnowLoad;float _Mode, _PrintAge;float4 _PrintData;
  struct O{float4 clip:SV_POSITION;float3 p:TEXCOORD0;float3 n:TEXCOORD1;float2 uv:TEXCOORD2;};
@@ -136,6 +137,12 @@ SubShader {
  float seam=abs(sin(5.9*(p.y+.24*p.x-.17*p.z)+5.4*mass+1.12*fracture+.51*crystal+2.9*fb(q*.84)));
  float split=(1-smoothstep(.025,.13,seam))*smoothstep(.44,.72,fracture);
  float wear=smoothstep(.24,.82,crystal);
+ float2 fissureUV=detail*2.41+float2(.13,.59)+flake*.043;
+ float pores=SAMPLE(_Slate_Occlusion,fissureUV).r;
+ float2 chips=SAMPLE(_Slate_Normal,fissureUV).rg-.5;
+ float local=(1-smoothstep(2,11,d))*(1-snow);
+ slate*=1+local*(pores-.69)*.38;
+ n=normalize(n+local*float3(chips.x, chips.y,-chips.x*.62)*.53);
  slate*=1+detailFade*(.55*(wear-.45)-.24*split+.28*(relief-.68));
  float3 cut=float3(0,flake.y,flake.x)*scale.x+float3(flake.x,0,flake.y)*scale.y+float3(flake,0)*scale.z;
  n=normalize(n+detailFade*(1-snow)*(cut*1.6+float3(.22,1,-.18)*split*.49));
@@ -175,6 +182,11 @@ SubShader {
    contact*=1-nearGround*(.60*exp(-r2*2.9)+.15*exp(-r2*.52));
   }
  }
+ if(_Mode==1&&d<10){[unroll]for(int j=0;j<8;j++){
+ float4 boot=_BootRims[j];float2 dv=p.xz-boot.xy;
+ float2 shoe=float2(dot(dv,float2(boot.w,-boot.z)),dot(dv,boot.zw))*float2(11,5.4);
+ float edge=dot(shoe,shoe);contact*=1-.24*saturate(1-abs(edge-.96)*2.4);
+ base+=.046*saturate(1-abs(edge-1.55)*2.8);}}
  if(_Mode==1&&d<32&&_Crossing[0].z>.5){
   [unroll]for(int k=0;k<16;k++){
    float2 delta=p.xz-_Crossing[k].xy;

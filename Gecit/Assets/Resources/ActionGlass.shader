@@ -37,11 +37,15 @@ Shader "Gecit/ActionGlass" {
  float dew=(1-smoothstep(.013,.085+.063*seed,length(drop)))*smoothstep(.75,.94,seed)*wet*smoothstep(0,.08,life)*(1-smoothstep(.58,.98,life));
  p+=drop*dew*.084*k;
  p.y-=_Readout.y*.000042*p.y*(1-q.y);
+ float dirtSeed=hashCam(floor(uv*float2(91,52)));
+ float speck=length(frac(uv*float2(91,52))-.5);
+ float glassMask=1-k*.17*smoothstep(.982,1,dirtSeed)*(1-smoothstep(.019,.15,speck));
+ dew*=1+.25*sin(t*.46+uv.y*8);
  float fog=_WeatherLens.z*smoothstep(.27,1,-p.y)*(1-.81*q.x);
  float frost=smoothstep(.71,1.07,r+.055*sin(28*p.x+9*sin(p.y*12)))*wet;
  uv=.5+.5*p;
  float2 px=_BlitTexture_TexelSize.xy;
- half3 rgb=readGlass(uv);
+ half3 rgb=readGlass(uv)*glassMask;
  half3 neigh=(readGlass(uv+float2(px.x,0))+readGlass(uv-float2(px.x,0))+readGlass(uv+float2(0,px.y))+readGlass(uv-float2(0,px.y)))*.25;
  float2 trail=float2(_Readout.x,-_Readout.y+_Readout.w*13)*.000043*(1+r)*_Readout.z;
  rgb=lerp(rgb,.5*(readGlass(uv-trail)+readGlass(uv-.46*trail)),.53*saturate(_LensState.w+abs(_Readout.w)*.26));

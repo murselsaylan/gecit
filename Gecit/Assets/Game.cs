@@ -22,7 +22,7 @@ public partial class Pass{
  line=Oval(transform,red,Vector3.zero,.014f,.5f,.014f);
  Gear();
  foreach(var part in hand.GetComponentsInChildren<Renderer>(true))part.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
- SetupExhale();Optics();SoundSetup();SetupChannel();SuspicionSetup();survey=Array.IndexOf(Environment.GetCommandLineArgs(),"-survey")>=0;
+ SetupExhale();Optics();SoundSetup();SetupChannel();SuspicionSetup();SetupBlind();survey=Array.IndexOf(Environment.GetCommandLineArgs(),"-survey")>=0;
  StartDay();Lock();
  if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-receiver")>=0){StartCoroutine(ChannelFilm());return;}
  if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-walk")>=0){StartCoroutine(WalkFilm());return;}
@@ -56,7 +56,7 @@ public partial class Pass{
  yaw=Clamp(yaw+Input.GetAxisRaw("Mouse X")*2,-69,203);pitch=Clamp(pitch-Input.GetAxisRaw("Mouse Y")*2,-76,76);
  skip=Key(KeyCode.Space)?skip+dt:0;if(skip>1)FinishCrash();else Fly(flight+dt,dt);return;}
  wake=Max(0,wake-dt);jump=Max(0,jump-dt);
- if(fade>0){ClearHint();runner=null;exchange=-1;receiver.Stop();farReply.Stop();if(beat>=0)EndStrange();if(inputClip||voiceMimicking)SilenceMic();fade-=dt;if(fade<=0)Recover();return;}
+ if(fade>0){if(HintActive||magnetic!=null||hiker.gameObject.activeSelf)ClearBlind();ClearHint();runner=null;exchange=-1;receiver.Stop();farReply.Stop();if(beat>=0)EndStrange();if(inputClip||voiceMimicking)SilenceMic();fade-=dt;if(fade<=0)Recover();return;}
  if(!survey){
  VoiceTick();
  if(!collected){
