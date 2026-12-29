@@ -63,15 +63,16 @@ SubShader {
  float glare=saturate(dot(v,sun));
  return sqrt(lerp(saturate(sky+.14*pow(glare,10)+.65*pow(glare,400)),float3(.58,.68,.78),.39*_SnowLoad));
  }
+ // Use the same direction-dependent radiance on the shell and at the terrain cutoff.
+ float3 skyRadiance(float3 ray,float3 sun){
+ float horizon=1-smoothstep(.028,.44,ray.y);
+ float blanket=saturate(_Veil*.83+horizon)*smoothstep(0,.21,_Veil);
+ return lerp(atmosphere(ray,sun),float3(.755,.811,.858),lerp(blanket,1,_SnowFront.x));
+ }
  half4 frag(O i):SV_Target{
  float3 p=i.p, v=_WorldSpaceCameraPos-p;float d=max(.01,length(v));v/=d;
  Light l=GetMainLight(TransformWorldToShadowCoord(p));
- if(_Mode==4){
- float horizon=1-smoothstep(.028,.44,-v.y);
- float blanket=saturate(_Veil*.83+horizon)*smoothstep(0,.21,_Veil);
- blanket=lerp(blanket,1,_SnowFront.x);
- return half4(lerp(atmosphere(-v,l.direction),float3(.755,.811,.858),blanket),1);}
- if(_Veil>.23&&d>145)return half4(.755,.811,.858,1);
+ if(_Mode==4||(_Veil>.23&&d>=145))return half4(skyRadiance(-v,l.direction),1);
  float3 n=normalize(i.n);
  float3 facet=normalize(cross(ddy(p),ddx(p)));
  if(_Mode==2)n=normalize(lerp(n,facet*sign(dot(facet,n)),.245));
@@ -349,7 +350,12 @@ SubShader {
  c=lerp(c,float3(.57,.657,.748),max(blind,.72*cloudDeck*sheet));
  // Gentle shoulder to keep sunlit ridges from clipping.
  c=min(c,.67)+.33*(1-exp(-max(0,c-.67)*3.03));
- return half4(sqrt(max(.0001,c)),1);}
+ float3 encoded=sqrt(max(.0001,c));
+ if(d>74&&_Veil>.1){
+ float fade=smoothstep(74,145,d)*smoothstep(.1,.23,_Veil);
+ encoded=lerp(encoded,skyRadiance(-v,l.direction),fade);
+ }
+ return half4(encoded,1);}
  ENDHLSL
  }
  UsePass "Universal Render Pipeline/Lit/ShadowCaster"
