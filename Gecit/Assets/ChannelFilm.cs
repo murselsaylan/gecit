@@ -64,6 +64,7 @@ public partial class Pass{
  Mix(dt);rawJump=Max(rawJump,Abs(localWind-prevRaw));mixedJump=Max(mixedJump,Abs(audibleWind-prevMix));
  if(frame>=270&&frame<=450){
  var angles=(Quaternion.Inverse(Quaternion.Euler(pitch,lag,0))*cam.transform.rotation).eulerAngles;
+ Debug.Log($"HEIGHT {frame} {rawHeadY:F5} {cam.transform.position.y:F5} {pos.y:F5}");
  Debug.Log($"MOUNT {frame} {mountAngles.x:F4} {mountAngles.y:F4} {DeltaAngle(0,angles.x):F4} {DeltaAngle(0,angles.z):F4}");
  }
  if(frame>=240&&frame<=360&&frame%15==0)Debug.Log($"PAN {frame} {-Vector3.Dot(cam.transform.right,AirDirection):F3} {ridgeWind.panStereo:F3} {wind.panStereo:F3}");

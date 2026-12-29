@@ -11,6 +11,8 @@ public partial class Pass{
  float bracePitch,braceRoll,gustLean,impactStab,stepTilt,fatigueAngle,meterLag;
  float spineHeading,neckRoll,lastPitch,turnShock;
  Vector2 mountAngles,filteredAngles;
+ float rawHeadY,smoothedHeadY;
+ bool heightTracking;
  void HeadView(float dt){
  float lead=Clamp(DeltaAngle(spineHeading,lag),-53,53);
  spineHeading=lag-lead*Exp(-dt*(speed>1?9:5.4f));
@@ -43,6 +45,17 @@ public partial class Pass{
  float strike=stepLoad*(Bell((plant-.36f)*3.6f)-.52f*Bell((plant-1.24f)*2.5f));
  rig.position+=horizontal*V(.022f*shoulder,-.031f*strike*move,-.014f*settle)*shake;
  rig.rotation*=Quaternion.Euler(shake*V(.76f*strike*move-.59f*settle+windHit*.8f,flinch*2.6f+.51f*windHit,windHit*1.8f+.59f*shoulder));
+ // Absorb vertical impact without changing foot placement or delaying stance changes.
+ rawHeadY=rig.position.y;
+ if(zoomed||fall>0||rope||flying||!heightTracking||Abs(rawHeadY-smoothedHeadY)>.19f){
+ smoothedHeadY=rawHeadY;
+ }else{
+ smoothedHeadY=Lerp(smoothedHeadY,rawHeadY,Ease(dt,.066f));
+ float correctionY=Clamp(smoothedHeadY-rawHeadY,-.042f,.042f)*Clamp01(shake)*intensity;
+ if(Abs(correctionY)>.0001f&&!Physics.Raycast(rig.position,Vector3.up*Sign(correctionY),Abs(correctionY)+.055f))
+ rig.position+=Vector3.up*correctionY;
+ }
+ heightTracking=!zoomed&&!flying&&fall<=0&&!rope;
  float impulse=Pow(Max(0,Cos(2*stride-.4f)),6);
  shakePitch=Lerp(shakePitch,impulse,Ease(dt,.062f));
  pitchFollow=LerpAngle(pitchFollow,pitch,Ease(dt,.035f));
