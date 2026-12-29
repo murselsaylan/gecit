@@ -14,6 +14,7 @@ public partial class Pass {
   }
   return m;
  }
+ int contactSamples;
  void SurfaceDetail(){
   // Distance field around rock feet, sampled in world metres on the snow.
   const int w=720,h=2600;
@@ -54,11 +55,14 @@ public partial class Pass {
     float x=b.x+Cos(a)*d,z=b.z+Sin(a)*d;
     float r=R.Range(.06f,.54f)*Min(1,size);
     if(Dist(x,z)<4)r*=.23f;
-    var core=V(x,SnowHeight(x,z)-.19f*r,z);
+    var core=V(x,SurfaceAt(x,z)-.19f*r,z);
     var g=Loft(new[]{V(r,-r,r),V(r,0,.81f*r),V(.67f*r,.55f*r,.45f*r),V(.01f,.74f*r,.01f)},7,.37f);
     int start=chips.v.Count;
     var rot=Quaternion.Euler(R.Range(-21,21),R.Range(0,360),R.Range(-22,22));
-    foreach(var p in g.v)chips.Add(core+rot*p);
+    for(int m=0;m<g.v.Count;m++){
+     var q=core+rot*g.v[m];
+     if(m<7&&z>0&&z<200)q.y=Min(q.y,SurfaceAt(q.x,q.z)-.04f);
+     chips.Add(q);}
     foreach(int idx in g.t)chips.t.Add(start+idx);
     Shade(x,z,r*1.3f);
    }
@@ -79,14 +83,16 @@ public partial class Pass {
      float r=R.Range(.05f,.56f)/(1+.27f*k);
      if(Dist(x,z)<3.5f)r*=.39f;
      float depth=r*R.Range(.42f,1.2f);
-     float y=SnowHeight(x,z);
+     float y=SurfaceAt(x,z);
      var turn=Quaternion.Euler(R.Range(-18,23),az+R.Range(-14,14),R.Range(-23,11));
      int start=flakes.v.Count;
      for(int j=0;j<9;j++){
       float a=j*(2*PI/9),width=r*R.Range(.7f,1.15f);
       var v=V(Cos(a)*width,0,Sin(a)*width*.68f);
       var cap=turn*(v*.58f+V(.09f*r,depth*.53f,0));
-      flakes.Add(V(x,y-depth,z)+turn*v);
+      var footPoint=V(x,y-depth,z)+turn*v;
+      footPoint.y=Min(footPoint.y,SurfaceAt(footPoint.x,footPoint.z)-.025f);
+      flakes.Add(footPoint);
       flakes.Add(V(x,y,z)+turn*(v+Vector3.up*depth*R.Range(.04f,.35f)));
       flakes.Add(V(x,y,z)+cap);
      }
@@ -103,6 +109,27 @@ public partial class Pass {
   R.state=savedScree;
   occlusion.SetPixelData(values,0);occlusion.Apply(true,true);
   snow.SetTexture("_Shelter",occlusion);
+  // Only shade snow inside the projected edge of a solid rock or just beside it.
+  Physics.SyncTransforms();
+  contactSamples=0;
+  foreach(var rock in GetComponentsInChildren<MeshCollider>()){
+   var bounds=rock.bounds;
+   if(bounds.max.z<4||bounds.min.z>166||bounds.size.x>9||bounds.size.z>9)continue;
+   for(int j=Max(1,FloorToInt((bounds.min.z+4)*8));j<=Min(nh-2,CeilToInt((bounds.max.z+4)*8));j++)
+   for(int i=Max(1,FloorToInt((bounds.min.x+18)*8));i<=Min(nw-2,CeilToInt((bounds.max.x+18)*8));i++){
+    float x=(i+.5f)/8-18,z=(j+.5f)/8-4;
+    float y=SurfaceAt(x,z);
+    if(y<bounds.min.y-.08f||y>bounds.max.y)continue;
+    var origin=V(x,bounds.max.y+.1f,z);
+    if(!rock.Raycast(new Ray(origin,Vector3.down),out var hit,origin.y-y))continue;
+    if(!rock.Raycast(new Ray(V(x,bounds.min.y-.1f,z),Vector3.up),out var bottom,y-bounds.min.y+.18f))continue;
+    contactSamples++;
+    int k=j*nw+i;
+    for(int dz=-1;dz<=1;dz++)for(int dx=-1;dx<=1;dx++){
+     int at=k+dz*nw+dx;
+     near[at]=(byte)Min(near[at],105+55*(dx*dx+dz*dz));}
+   }
+  }
   detail.SetPixelData(near,0);detail.Apply(true,true);
   snow.SetTexture("_NearShelter",detail);
   // Low wind-blown veils follow the terrain. No camera dependency.

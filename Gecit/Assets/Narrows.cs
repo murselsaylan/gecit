@@ -24,16 +24,34 @@ public partial class Pass{
  float lip=.088f*flute+.17f*curl+.037f*N(x*2.4f,z*3.4f);
  return Lerp(floor,H(x,z)+lip*SmoothStep(0,1,Dist(x,z)/2),amount);
  }
+ Texture2D passFloor;
+ float[] passElevations;
+ float SurfaceAt(float x,float z){
+  float u=(x+15)*4,v=z*4;
+  int i=FloorToInt(u),j=FloorToInt(v);
+  if(i<0||j<0||i>=132||j>=800)return SnowHeight(x,z);
+  int k=i+133*j;u-=i;v-=j;
+  var h=passElevations;
+  return u+v<=1?h[k]*(1-u-v)+u*h[k+1]+v*h[k+133]:
+   h[k+134]*(u+v-1)+(1-u)*h[k+133]+(1-v)*h[k+1];
+ }
  void DenseSnow(){
+ passElevations=new float[133*801];
  const int width=133;
  for(int tile=0;tile<8;tile++){
  var face=new Geo();
  for(int j=0;j<=100;j++)for(int i=0;i<width;i++){
  float x=-15+i*.25f,z=tile*25+j*.25f;
  int k=face.v.Count;
- face.Add(V(x,FirnPoint(x,z),z));
+ float y=FirnPoint(x,z);
+ passElevations[(100*tile+j)*width+i]=y;
+ face.Add(V(x,y,z));
  if(i*j>0)face.Quad(k-width-1,k-1,k-width,k);}
- Show(transform,face.Mesh(),snow,Vector3.zero,"Rüzgâr kabuğu");}}
+ Show(transform,face.Mesh(),snow,Vector3.zero,"Rüzgâr kabuğu");}
+ passFloor=new Texture2D(width,801,TextureFormat.RFloat,false,true){wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Bilinear};
+ passFloor.SetPixelData(passElevations,0);passFloor.Apply(false,true);
+ stone.SetTexture("_PassFloor",passFloor);
+ }
  void ReadGranite(){
  using var reader=new BinaryReader(new MemoryStream(Resources.Load<TextAsset>("Granite").bytes));
  Vector3 Point()=>V(reader.ReadSingle(),reader.ReadSingle(),reader.ReadSingle());

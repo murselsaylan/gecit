@@ -12,6 +12,7 @@ Properties {
  _Slate_Base("Stone",2D)="gray"{}
  _Slate_Normal("Stone relief",2D)="gray"{}
  _Slate_Occlusion("Stone AO",2D)="white"{}
+ _PassFloor("Terrain height",2D)="black"{}
  _NearShelter("Fine contact",2D)="white"{}
  _Shelter("Contact",2D)="white"{}
   _Mode("Layer", Float)=1 _Cull("Cull",Float)=0 _BaseColor("Color",Color)=(1,1,1,1) }
@@ -30,6 +31,7 @@ SubShader {
  TEXTURE2D(_Firn_Base); SAMPLER(sampler_Firn_Base);
  TEXTURE2D(_Firn_Normal);TEXTURE2D(_Firn_Occlusion);
  TEXTURE2D(_Slate_Base);TEXTURE2D(_Slate_Normal);TEXTURE2D(_Slate_Occlusion);
+ TEXTURE2D(_PassFloor); SAMPLER(sampler_PassFloor);
  TEXTURE2D(_NearShelter);
  TEXTURE2D(_Shelter); SAMPLER(sampler_Shelter);
  #define SAMPLE(t,p) SAMPLE_TEXTURE2D(t,sampler_Firn_Base,p)
@@ -292,6 +294,12 @@ SubShader {
  if(_Mode==9)c+=float3(.065,.085,.125)*saturate(.85-n.y);
  float3 h=normalize(v+l.direction);
  if(_Mode==2){
+ if(d<24 && p.x> -14.9 && p.x<17.9 && p.z>0 && p.z<200){
+ float2 coords=(float2(p.x+15,p.z)*4+.5)/float2(133,801);
+ float clearance=p.y-SAMPLE_TEXTURE2D_LOD(_PassFloor,sampler_PassFloor,coords,0).r;
+ float seam=(1-smoothstep(.01,.17,abs(clearance)))*(1-smoothstep(13,24,d));
+ c*=1-.32*seam;
+ }
  float glint=pow(saturate(dot(h,n)),42);
  c+=direct*glint*.065*(1-snow);
  float rim=pow(1-saturate(dot(rawNormal,v)),4);
