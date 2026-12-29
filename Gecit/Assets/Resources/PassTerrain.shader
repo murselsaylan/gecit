@@ -296,7 +296,8 @@ SubShader {
  float3 c=base*cavity*(ambient*contact+ndl*direct*lerp(.38,1,contact)*float3(1,.926,.834)*1.24);
  c+=snow*direct*.067*pow(1-saturate(dot(n,v)),3);
  c=lerp(c,float3(.69,.79,.91),.29*leeMist);
- if(_Mode==9)c+=float3(.065,.085,.125)*saturate(.85-n.y);
+ if(_Mode==9)c*=1-.48*saturate(i.uv.x)*saturate(.94+.6*mass);
+ if(_Mode==8)c*=lerp(.63,1,smoothstep(0,.34,i.uv.x));
  float3 h=normalize(v+l.direction);
  if(_Mode==2){
  if(d<24 && p.x> -14.9 && p.x<17.9 && p.z>0 && p.z<200){

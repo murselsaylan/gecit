@@ -18,20 +18,30 @@ public partial class Pass {
  var lip=V(x-width,top-f*(.22f+.23f*ridge),z);
  shelf.Add(V(x+1.47f,h-.26f,z));
  shelf.Add(V(x-width*.55f,top,z));
- shelf.Add(lip);
- shelf.Add(lip+V(.17f,-f*(.19f+.21f*N(z*3,34)),0));
- shelf.Add(V(x+.6f,h-1,z));
- if(i>0)for(int j=0;j<4;j++){int t=start+i*5+j;shelf.Quad(t-5,t-4,t,t+1);}
+ float drip=Abs(N(z*2.6f,17))+.48f*Abs(N(z*6,8));
+ float depth=f*(.085f+.43f*drip);
+ shelf.Add(lip,.08f);
+ var rim=lip+V(.09f,-depth,0);
+ shelf.Add(rim,.32f+drip*.45f);
+ // Scalloped underside recedes into the bank, with less skylight at the seam.
+ var bank=V(x+.6f,h-.42f,z);
+ for(int row=1;row<=5;row++){
+ float u=row*.2f;
+ var p=Vector3.Lerp(rim,bank,u);
+ p.y+=f*Sin(PI*u)*(.11f+.36f*N(z*2.8f,u*3)+.17f*N(z*6,u*5));
+ shelf.Add(p,.45f+.53f*u);
+ }
+ if(i>0)for(int j=0;j<8;j++){int t=start+i*9+j;shelf.Quad(t-9,t-8,t,t+1);}
  if(f<.31f||Unit()<.47f+ridge*.4f)continue;
  float radius=.016f+.073f*Unit(),length=f*(.12f+1.24f*Unit()*Unit());
- var root=lip+V(.098f,-f*.037f,0);
+ var root=rim+V(.012f,.046f,0);
  int k=ice.v.Count;
  for(int j=0;j<=12;j++){
  float u=j/12f;
  float r=radius*Pow(1-u,.74f)*(.98f+.07f*Sin(z*48+u*31))+.001f;
  for(int b=0;b<10;b++){
  float a=b*PI*.2f;
- ice.Add(root+V(r*Cos(a)-u*.065f,-length*u,r*Sin(a)+.019f*u*u));
+ ice.Add(root+V(r*Cos(a)-u*.065f,-length*u,r*Sin(a)+.019f*u*u),u);
  if(j>0){int t=k+10*j+b,n=k+10*j+(b+1)%10;ice.Quad(t-10,n-10,t,n);}}}
  }
  }
