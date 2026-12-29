@@ -41,6 +41,7 @@ public partial class Pass{
  if(view!=cam||flying||zoomed||paused||loading)return;
  view.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(optical);}
  void ReleaseSensor(){
+ ReleaseSurveySurface();
  RenderPipelineManager.beginCameraRendering-=InsertSensor;
  if(optical==null)return;
  optical.probe.Release();Destroy(optical.glass);optical=null;}

@@ -69,7 +69,7 @@ public partial class Pass{
  var raw=new byte[count*4];var values=samples.ToArray();samples.Dispose();
  foreach(float s in values)peak=Max(peak,Abs(s));
  System.Buffer.BlockCopy(values,0,raw,0,raw.Length);stream.Write(raw);}
- buffer.ReadPixels(rect,0,0,false);
+ ReadFrame(buffer,rect);
  File.WriteAllBytes(Path.Combine(path,frame.ToString("D4")+".jpg"),buffer.EncodeToJPG(96));
  if(filmed!=null&&frame<240&&frame%30==0)Debug.Log("LOOK "+frame+" "+filmed.root.position+" "+cam.WorldToViewportPoint(filmed.face.position)+" "+filmed.los);
  if(frame%150==0)Debug.Log("FRAME "+frame+" "+pos+" stage "+beat+" exposure "+iris);

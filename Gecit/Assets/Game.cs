@@ -23,7 +23,7 @@ public partial class Pass{
  Gear();
  foreach(var part in hand.GetComponentsInChildren<Renderer>(true))part.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
  SetupExhale();Optics();SoundSetup();SetupChannel();SuspicionSetup();SetupBlind();survey=Array.IndexOf(Environment.GetCommandLineArgs(),"-survey")>=0;
- StartDay();Lock();
+ StartDay();Lock();SetupSurveySurface();
  if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-receiver")>=0){StartCoroutine(ChannelFilm());return;}
  if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-walk")>=0){StartCoroutine(WalkFilm());return;}
  if(survey&&Array.IndexOf(Environment.GetCommandLineArgs(),"-helmet")>=0){StartCoroutine(HeadFilm());return;}
@@ -39,7 +39,7 @@ public partial class Pass{
  if(i==4){pos=P(0,733);tool=2;up=true;pitch=-11;birds[0].root.position=birds[0].home;}
  if(i==5){var c=ledges[birds[0]];pos=P(0,c.edge.z-10);tool=4;up=false;pitch=-10;yaw=19;birds[0].state=1;birds[0].root.position=c.edge;birds[0].goal=pos;birds[0].last=-99;birds[0].seen=4;}
  yield return new WaitForSeconds(i==5?2.7f:1.7f);yield return new WaitForEndOfFrame();
- ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../View"+i+".png");yield return new WaitForSeconds(.42f);}
+ SurveyStill(Application.dataPath+"/../../View"+i+".png");yield return new WaitForSeconds(.42f);}
  pos=P(0,0);yaw=0;pitch=-9;yield return new WaitForSeconds(.5f);yield return RushCheck();RuntimeChecks();surveyReset=true;Restart();}
  void Lock(){AudioListener.pause=paused||done;if(paused||done)SilenceMic();Cursor.lockState=paused||done?CursorLockMode.None:CursorLockMode.Locked;Cursor.visible=paused||done;Time.timeScale=paused||done?0:1;}
  void Say(string s,float t=3){message=s;notice=t;}

@@ -11,7 +11,7 @@ try {
  $mix=Get-Item -LiteralPath "$Capture/mix.raw"
  if($logs[0].LastWriteTime -gt $logs[1].LastWriteTime -or $logs[1].LastWriteTime -gt $logs[2].LastWriteTime -or $frames[0].LastWriteTime -lt $logs[0].LastWriteTime){throw 'Eski veya karışık kayıtlar'}
  if(!(Select-String -LiteralPath $logs[0].FullName 'Exiting batchmode successfully' -Quiet)){throw 'Unity derlemesi tamamlanmadı'}
- $issues=Select-String -LiteralPath $logs.FullName -Pattern '^FAIL |Exception:|Shader error|error CS[0-9]|Missing surface|Can.t add component'
+ $issues=Select-String -LiteralPath $logs.FullName -Pattern 'ReadPixels was called|^FAIL |Exception:|Shader error|error CS[0-9]|Missing surface|Can.t add component'
  if($issues){$issues | Select-Object -First 12;throw 'Hata bulundu. Düzelt ve tekrar çalıştır.'}
  foreach($key in @('^PASS benchmark ','^PASS restart')){if(!(Select-String -LiteralPath $logs[2].FullName -Pattern $key -Quiet)){throw "Eksik test $key"}}
  if(!(Select-String -LiteralPath $logs[1].FullName -Pattern '^PASS quiet stereo peak ' -Quiet)){throw 'Stereo kontrolü yok'}

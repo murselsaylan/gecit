@@ -12,6 +12,7 @@ Properties {
  _Slate_Base("Stone",2D)="gray"{}
  _Slate_Normal("Stone relief",2D)="gray"{}
  _Slate_Occlusion("Stone AO",2D)="white"{}
+ _NearShelter("Fine contact",2D)="white"{}
  _Shelter("Contact",2D)="white"{}
   _Mode("Layer", Float)=1 _Cull("Cull",Float)=0 _BaseColor("Color",Color)=(1,1,1,1) }
 SubShader {
@@ -29,6 +30,7 @@ SubShader {
  TEXTURE2D(_Firn_Base); SAMPLER(sampler_Firn_Base);
  TEXTURE2D(_Firn_Normal);TEXTURE2D(_Firn_Occlusion);
  TEXTURE2D(_Slate_Base);TEXTURE2D(_Slate_Normal);TEXTURE2D(_Slate_Occlusion);
+ TEXTURE2D(_NearShelter);
  TEXTURE2D(_Shelter); SAMPLER(sampler_Shelter);
  #define SAMPLE(t,p) SAMPLE_TEXTURE2D(t,sampler_Firn_Base,p)
  TEXTURE2D(_WindMap);SAMPLER(sampler_WindMap);float3 _Flow;
@@ -185,7 +187,13 @@ SubShader {
  base=lerp(base,float3(.17,.39,.58)+frost*float3(.6,.49,.37),ice*.93);
  }
  float contact=1;
- if(_Mode==1)contact=SAMPLE_TEXTURE2D(_Shelter,sampler_Shelter,(p.xz+float2(160,100))/float2(360,1300)).r;
+ if(_Mode==1){
+ float coarse=SAMPLE_TEXTURE2D(_Shelter,sampler_Shelter,(p.xz+float2(160.25,100.25))/float2(360,1300)).r;
+ float2 localUV=(p.xz+float2(18,4))/float2(36,180);
+ float fineAO=SAMPLE_TEXTURE2D(_NearShelter,sampler_Shelter,localUV).r;
+ float2 border=min(localUV,1-localUV)*float2(36,180);
+ contact=lerp(coarse,fineAO,smoothstep(0,3,min(border.x,border.y)));
+ }
  if(_Mode==1 && _PrintAge>0 && _PrintAge<17 && d<27){
   float2 rel=p.xz-_PrintData.xy;float forward=dot(rel,_PrintData.zw);
   float k=clamp(round(forward/.83),0,8);

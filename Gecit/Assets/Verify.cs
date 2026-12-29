@@ -5,6 +5,8 @@ public partial class Pass{
  void Verify(bool ok,string name){Debug.Log((ok?"PASS ":"FAIL ")+name);}
  Verify(optical.frames>0&&readings>0&&optical.glass.shader.isSupported,"action sensor frames "+optical.frames+" luminance reads "+readings);
  Verify(snow.GetTexture("_Firn_Normal")!=null&&stone.GetTexture("_Slate_Base")!=null&&sky.GetTexture("_Clouds").width==4096,"surface textures and sky");
+ var microAO=snow.GetTexture("_NearShelter");
+ Verify(microAO&&microAO.width==288&&microAO.height==1440&&microAO.mipmapCount>1,"high resolution snow contact field");
  Verify(snow.shader.isSupported&&spindrift.shader.isSupported&&snow.GetTexture("_Shelter")!=null&&snow.GetTexture("_Shelter").width==720,"environment shaders and contact field");
  Verify(Visible(P(0,815,1.5f),P(0,825,1.5f)),"open arch");
  Verify(sounds[8]!=null&&sounds[8].length>4&&mufflers[0]!=null,"ice and acoustic filters");

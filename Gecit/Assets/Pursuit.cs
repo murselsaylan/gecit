@@ -191,8 +191,8 @@ public partial class Pass {
    if(i==32)hold=b.root.position;
    if(i==37)stopped=(hold-b.root.position).sqrMagnitude<.0001f&&b.body.localPosition.y<1.94f;
    if(i==69)closed=(hold-b.root.position).magnitude>6;
-   if(record)ScreenCapture.CaptureScreenshot(folder+i.ToString("D3")+".png");
-   else if(i==32||i==52)ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../Rush"+(i==32?0:1)+".png");
+   if(record)SurveyStill(folder+i.ToString("D3")+".png");
+   else if(i==32||i==52)SurveyStill(Application.dataPath+"/../../Rush"+(i==32?0:1)+".png");
   }
   Time.captureFramerate=0;
   Debug.Log((maxJump<.47f&&maxBend>.12f?"PASS ":"FAIL ")+"head vertical delta "+maxJump+" wind response "+maxBend);
@@ -201,7 +201,7 @@ public partial class Pass {
   Trace(pos+V(2,0,9),V(-.23f,0,-1).normalized);
   yield return new WaitForSeconds(4.98f);
   yield return new WaitForEndOfFrame();
-  ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../Trace.png");
+  SurveyStill(Application.dataPath+"/../../Trace.png");
   yield return new WaitForSeconds(.44f);
  }
 }

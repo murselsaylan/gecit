@@ -5,7 +5,7 @@ public partial class Pass{
  bool staging;
  IEnumerator Capture(string file){
  yield return null;yield return new WaitForEndOfFrame();
- ScreenCapture.CaptureScreenshot(Application.dataPath+"/../../"+file+".png");
+ SurveyStill(Application.dataPath+"/../../"+file+".png");
  yield return new WaitForSeconds(.24f);}
  IEnumerator Trial(){
  staging=true;var b=birds[0];var p=b.root.position;

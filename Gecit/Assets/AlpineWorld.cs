@@ -19,7 +19,23 @@ public partial class Pass {
   const int w=720,h=2600;
   var occlusion=new Texture2D(w,h,TextureFormat.R8,true,true){wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Trilinear};
   var values=new byte[w*h];System.Array.Fill(values,(byte)255);
+  // 8 samples per metre across the pass. Keep sub-texel fragments out of the coarse field.
+  const int nw=288,nh=1440;
+  var detail=new Texture2D(nw,nh,TextureFormat.R8,true,true){wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Trilinear};
+  var near=new byte[nw*nh];System.Array.Fill(near,(byte)255);
   void Shade(float x,float z,float width){
+   if(width<=0)return;
+   if(z>-4&&z<184&&Abs(x)<26){
+    float px=(x+18)*8-.5f,pz=(z+4)*8-.5f;
+    float radius=Max(1.2f,width*8);
+    int reach=CeilToInt(radius*1.55f);
+    for(int j=Max(0,FloorToInt(pz)-reach);j<=Min(nh-1,CeilToInt(pz)+reach);j++)
+    for(int i=Max(0,FloorToInt(px)-reach);i<=Min(nw-1,CeilToInt(px)+reach);i++){
+     float r=Sqrt((i-px)*(i-px)+(j-pz)*(j-pz))/radius;
+     float visibility=Lerp(1,SmoothStep(.42f,1,(r-.34f)/1.12f),Clamp01(width*5));
+     near[j*nw+i]=(byte)Min(near[j*nw+i],RoundToInt(visibility*255));}
+   }
+   if(width<.28f)return;
    int cx=RoundToInt((x+160)*2),cy=RoundToInt((z+100)*2),lim=CeilToInt(width*3.9f);
    for(int y=Max(0,cy-lim);y<=Min(h-1,cy+lim);y++)for(int u=Max(0,cx-lim);u<=Min(w-1,cx+lim);u++){
     float d=Sqrt((y-cy)*(y-cy)+(u-cx)*(u-cx))/(2*width);
@@ -38,7 +54,7 @@ public partial class Pass {
     float x=b.x+Cos(a)*d,z=b.z+Sin(a)*d;
     float r=R.Range(.06f,.54f)*Min(1,size);
     if(Dist(x,z)<4)r*=.23f;
-    var core=P(x,z,-.16f*r);
+    var core=V(x,SnowHeight(x,z)-.19f*r,z);
     var g=Loft(new[]{V(r,-r,r),V(r,0,.81f*r),V(.67f*r,.55f*r,.45f*r),V(.01f,.74f*r,.01f)},7,.37f);
     int start=chips.v.Count;
     var rot=Quaternion.Euler(R.Range(-21,21),R.Range(0,360),R.Range(-22,22));
@@ -79,7 +95,7 @@ public partial class Pass {
       flakes.Quad(a,a+1,b,b+1);flakes.Quad(a+1,a+2,b+1,b+2);
       if(j>0&&j<8){flakes.t.Add(start+2);flakes.t.Add(b+2);flakes.t.Add(a+2);}
      }
-     if(r>.16f)Shade(x,z,r*1.37f);
+     Shade(x,z,r*1.09f);
     }
    }
    if(flakes.v.Count>0)Show(transform,flakes.Mesh(true),stone,Vector3.zero,"Şist");
@@ -87,6 +103,8 @@ public partial class Pass {
   R.state=savedScree;
   occlusion.SetPixelData(values,0);occlusion.Apply(true,true);
   snow.SetTexture("_Shelter",occlusion);
+  detail.SetPixelData(near,0);detail.Apply(true,true);
+  snow.SetTexture("_NearShelter",detail);
   // Low wind-blown veils follow the terrain. No camera dependency.
   spindrift=new Material(Resources.Load<Shader>("Spindrift"));
   spindrift.SetTexture("_Noise",Resources.Load<Texture2D>("AlpineData/Firn_Occlusion"));
