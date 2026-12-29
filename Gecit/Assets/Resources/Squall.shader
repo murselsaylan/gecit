@@ -34,6 +34,9 @@ Shader "Gecit/Squall" {
  float3 p=_WorldSpaceCameraPos+rel+scale*(drift*uv.x*lerp(.019+.039*s,4.6,wisp)+wide*uv.y*lerp(.005+.005*s,1.52,wisp));
  o.p=TransformWorldToHClip(p);o.uv=uv;
  o.alpha=lerp(.63,.105,wisp)*_SnowLoad*smoothstep(.19,1.94,d)*(1-.72*closeFlake)*(1-smoothstep(12,21,d))*(1-smoothstep(5.8,7.45,abs(rel.y)));
+ // Large snow sheets crossing the lens can brighten the entire frame in a few ticks.
+ // Keep the full sheet beyond its own half-length and retain close individual flakes.
+ o.alpha*=lerp(1,smoothstep(.55,1.28,d/(4.6*scale)),wisp);
  o.alpha*=(1-.82*wake)*(1+_Veil*1.5);
  o.alpha*=.82+.68*pow(saturate(dot(normalize(rel),float3(.71,.438,-.54))),5);
  return o;

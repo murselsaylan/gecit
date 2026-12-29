@@ -72,6 +72,7 @@ public partial class Pass{
  ReadFrame(buffer,rect);
  File.WriteAllBytes(Path.Combine(path,frame.ToString("D4")+".jpg"),buffer.EncodeToJPG(96));
  if(filmed!=null&&frame<240&&frame%30==0)Debug.Log("LOOK "+frame+" "+filmed.root.position+" "+cam.WorldToViewportPoint(filmed.face.position)+" "+filmed.los);
+ if(frame>=1175&&frame<=1225)Debug.Log($"LIGHT {frame} {cameraColour.postExposure.value:F4} {stormDensity:F4} {whiteFront:F4} {cam.transform.forward.y:F4}");
  if(frame%150==0)Debug.Log("FRAME "+frame+" "+pos+" stage "+beat+" exposure "+iris);
  }
  AudioRenderer.Stop();stream.Flush();
