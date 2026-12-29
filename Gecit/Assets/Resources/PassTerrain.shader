@@ -289,14 +289,18 @@ SubShader {
  }
  if(_Mode==1&&d<50){
  float2 slip=float2(p.x*.82+p.z*.2,p.z*3.84-p.x*.86);
+ // Break up straight wind ribbons where the snow rises around outcrops.
+ float bankWeight=saturate((1-rawNormal.y)*5.5);
+ float bend=fracture-.5;
+ slip+=float2(.35,.87)*bend*(.63+1.37*bankWeight);
  float crust=fb(slip+mass*5);
  float dune=fb(slip*float2(.27,.63)+float2(mass*3,crust*.75));
  float crustEdge=smoothstep(.47,.63,dune);
  float profile=crustEdge*(1-crustEdge)*4;
- float detailWeight=(1-smoothstep(14,49,d))*snow;
+ float detailWeight=(1-smoothstep(14,49,d))*snow*(1-.46*bankWeight);
  base*=1+detailWeight*(.19*(dune-.5)-.081*profile);
  n=normalize(n+detailWeight*float3(.033,0,-.17)*profile);
- float windLip=smoothstep(.46,.78,crust)*(1-smoothstep(13,50,d));
+ float windLip=smoothstep(.46,.78,crust)*(1-smoothstep(13,50,d))*(1-.36*bankWeight);
  base*=1+.15*(crust-.5)-.16*windLip;
  n=normalize(n+float3(.032,0,-.103)*windLip);
  base*=lerp(float3(.71,.79,.91),float3(1,1,1),smoothstep(.19,.91,contact));
