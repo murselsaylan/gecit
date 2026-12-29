@@ -61,6 +61,12 @@ public partial class Pass {
   if(z>10&&z<162&&Abs(z-47)>1&&Abs(x)<26){
    parent.localEulerAngles=V(0,parent.localEulerAngles.y,0);
    parent.localScale=V(w*2.06f,h*1.28f,w*2.06f);
+   if(x<0 && h<w){
+    float height=parent.localScale.y;
+    float top=SurfaceAt(x,z);
+    float edge=SurfaceAt(x-.7f*w,z);
+    parent.localPosition+=Vector3.down*(.16f*height+Clamp(.45f*(top-edge),0,.22f*height));
+   }
    var form=Show(parent,granite[2+shape/2%3],stone,V(0,-.34f,0));
    if(block){blocks.Add(V(x,w*1.18f+.45f,z));form.gameObject.AddComponent<MeshCollider>().sharedMesh=granite[2+shape/2%3];}
    return;}

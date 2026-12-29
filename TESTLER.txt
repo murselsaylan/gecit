@@ -18,7 +18,7 @@ PASS 4K Slate_Rough
 PASS 4K Ice_Base
 PASS 4K Ice_Normal
 PASS 4K Ice_Rough
-PASS quiet stereo peak 0,5260907 no shrieks
+PASS quiet stereo peak 0,5006412 no shrieks
 PASS observer moves away m 17,98293
 PASS distant hiker active
 PASS compass drift degrees 19,64196
@@ -39,12 +39,12 @@ SHOT 4 Retreat 17,05003 (17.42, 17.68, 65.03)
 PASS walking past observer m 19,76522 off trail m 5,675
 PASS continuous actor max horizontal step (50 ms) 0,1025033 snow gap 0
 PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 74,9 allocated MiB 275 reserved MiB 358
-PASS head vertical delta 0,3547258 wind response 0,7119885
+PASS head vertical delta 0,3547301 wind response 0,7120525
 PASS fixed pause and second rush
 PASS camera edge filter at quality 2
 PASS action sensor frames 1712 luminance reads 204
 PASS surface textures and sky
-PASS rock contacts sampled against pass surface 7236
+PASS rock contacts sampled against pass surface 7295
 PASS spindrift uses pass elevation texture
 PASS scan fragments and snow crest vertices 355 25461
 PASS high resolution snow contact field
