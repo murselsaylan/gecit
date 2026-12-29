@@ -14,7 +14,7 @@ public partial class Pass {
   }
   return m;
  }
- int contactSamples;
+ int contactSamples,scanFragments,snowCrests;
  void SurfaceDetail(){
   // Distance field around rock feet, sampled in world metres on the snow.
   const int w=720,h=2600;
@@ -24,7 +24,7 @@ public partial class Pass {
   const int nw=288,nh=1440;
   var detail=new Texture2D(nw,nh,TextureFormat.R8,true,true){wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Trilinear};
   var near=new byte[nw*nh];System.Array.Fill(near,(byte)255);
-  void Shade(float x,float z,float width){
+  void Shade(float x,float z,float width,float weight=1){
    if(width<=0)return;
    if(z>-4&&z<184&&Abs(x)<26){
     float px=(x+18)*8-.5f,pz=(z+4)*8-.5f;
@@ -33,7 +33,7 @@ public partial class Pass {
     for(int j=Max(0,FloorToInt(pz)-reach);j<=Min(nh-1,CeilToInt(pz)+reach);j++)
     for(int i=Max(0,FloorToInt(px)-reach);i<=Min(nw-1,CeilToInt(px)+reach);i++){
      float r=Sqrt((i-px)*(i-px)+(j-pz)*(j-pz))/radius;
-     float visibility=Lerp(1,SmoothStep(.42f,1,(r-.34f)/1.12f),Clamp01(width*5));
+     float visibility=Lerp(1,SmoothStep(.42f,1,(r-.34f)/1.12f),Clamp01(width*5)*weight);
      near[j*nw+i]=(byte)Min(near[j*nw+i],RoundToInt(visibility*255));}
    }
    if(width<.28f)return;
@@ -46,6 +46,38 @@ public partial class Pass {
   }
   var saved=R.state;R.InitState(892);
   var chips=new Geo();
+  // Reuse the four decimated scans. Choose a variant by position without advancing the world RNG.
+  var shapes=new Vector3[4][];var indices=new int[4][];
+  for(int j=0;j<4;j++){shapes[j]=crags[2*j+1].vertices;indices[j]=crags[2*j+1].triangles;}
+  var beds=new Geo[6];for(int j=0;j<beds.Length;j++)beds[j]=new Geo();
+  bool Deposit(float x,float z,float radius,float thickness,Quaternion turn){
+   if(radius<.115f||z<5||z>=155||x< -14||x>16)return false;
+   var group=beds[FloorToInt((z-5)/25)];
+   int first=group.v.Count,id=Abs(RoundToInt(193*x+137*z))%4;
+   float ground=SurfaceAt(x,z);
+   float baseY=ground-.075f*radius;
+   float slopeX=(SurfaceAt(x+radius,z)-SurfaceAt(x-radius,z))/(2*radius);
+   float slopeZ=(SurfaceAt(x,z+radius)-SurfaceAt(x,z-radius))/(2*radius);
+   float contactWeight=0;var centroid=Vector3.zero;
+   var scale=V(radius,Clamp(thickness*.63f,.34f*radius,.78f*radius),radius*.76f);
+   float drift=.62f+.33f*Sin(1.83f*x+z*.79f);
+   foreach(var p in shapes[id]){
+    var delta=turn*Vector3.Scale(p,scale);
+    float cap=SmoothStep(0,1,(delta.y/scale.y+.12f)*1.24f)*drift;
+    delta.y+=radius*.072f*cap;
+    float above=baseY+delta.y-ground-delta.x*slopeX-delta.z*slopeZ;
+    float sampleWeight=Clamp01(1-Abs(above)/(radius*.31f));
+    centroid+=delta*sampleWeight;contactWeight+=sampleWeight;
+    group.Add(V(x,baseY,z)+delta,cap,1);
+    if(cap>.52f)snowCrests++;
+   }
+   foreach(int idx in indices[id])group.t.Add(first+idx);
+   if(contactWeight>0){
+    centroid/=contactWeight;
+    Shade(x+centroid.x,z+centroid.z,radius*.89f,.68f);
+   }
+   scanFragments++;return true;
+  }
   foreach(var b in blocks){
    float size=(b.y-.45f)/1.18f;Shade(b.x,b.z,size);
    if(Dist(b.x,b.z)>26)continue;
@@ -59,6 +91,7 @@ public partial class Pass {
     var g=Loft(new[]{V(r,-r,r),V(r,0,.81f*r),V(.67f*r,.55f*r,.45f*r),V(.01f,.74f*r,.01f)},7,.37f);
     int start=chips.v.Count;
     var rot=Quaternion.Euler(R.Range(-21,21),R.Range(0,360),R.Range(-22,22));
+    if(Deposit(x,z,r,r,rot))continue;
     for(int m=0;m<g.v.Count;m++){
      var q=core+rot*g.v[m];
      if(m<7&&z>0&&z<200)q.y=Min(q.y,SurfaceAt(q.x,q.z)-.04f);
@@ -96,6 +129,11 @@ public partial class Pass {
       flakes.Add(V(x,y,z)+turn*(v+Vector3.up*depth*R.Range(.04f,.35f)));
       flakes.Add(V(x,y,z)+cap);
      }
+     if(Deposit(x,z,r,depth,turn)){
+      // Keep the original draw sequence for neighbouring fragments.
+      flakes.v.RemoveRange(start,27);flakes.uv.RemoveRange(start,27);
+      continue;
+     }
      for(int j=0;j<9;j++){
       int a=start+j*3,b=start+((j+1)%9)*3;
       flakes.Quad(a,a+1,b,b+1);flakes.Quad(a+1,a+2,b+1,b+2);
@@ -106,6 +144,7 @@ public partial class Pass {
    }
    if(flakes.v.Count>0)Show(transform,flakes.Mesh(true),stone,Vector3.zero,"Şist");
   }
+  foreach(var bed in beds)if(bed.v.Count>0)Show(transform,bed.Mesh(),stone,Vector3.zero,"Ayrışmış moren");
   R.state=savedScree;
   occlusion.SetPixelData(values,0);occlusion.Apply(true,true);
   snow.SetTexture("_Shelter",occlusion);

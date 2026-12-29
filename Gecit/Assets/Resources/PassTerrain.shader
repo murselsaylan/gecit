@@ -83,6 +83,10 @@ SubShader {
  float fracture=fb(float2(q.x*.85,p.y*2.1+p.z*.4+mass*4));
  float snow=smoothstep(.40,.71,n.y+(ridges-.5)*.52+mass*.24);
  if(_Mode==2)snow=smoothstep(.64,.93,n.y+.35*(ridges-.5)+.15*(fracture-.55));
+ if(_Mode==2&&i.uv.y>.99){
+  float crest=saturate(i.uv.x+.35*(fracture-.5));
+  snow=max(snow,smoothstep(.25,.8,n.y+.43*crest-.12)*smoothstep(.09,.52,crest));
+ }
  if(_Mode==7)snow=smoothstep(.57,.77,n.y+.42*(ridges-.5)+.36*(mass-.48)+.14*(fracture-.5)+clamp(p.y*.00021,-.11,.15));
  float2 windUV=p.xz+float2(.3,-.11)*mass;
  if(_Mode==1){

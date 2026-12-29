@@ -2,10 +2,10 @@
 
 29 Aralık 2026 · Drift
 
-937. karede kayanın havada görünmesine yol açan eksik temas gölgesi giderildi. Geçitte ağın yüksekliği ve çift yönlü ışınlarla 7.236 temas örneği elde edildi. Eğimdeki küçük taşların alt kenarları karın içine uzatıldı. [Önce ve sonra](Contact.jpg) görselinde yeni sonuç sağda.
+1030. karedeki taşların düz silüetleri için mevcut dört kaya taramasından geçide 355 parça yerleştirildi. Kar yüzeye ve yüksekliğe göre birikiyor. İlk denemedeki koyu haleler için gölge merkezleri eğimdeki temas noktalarına kaydırıldı. [Önce ve sonra](Scree.jpg) görselinde yeni sonuç sağda.
 
-147 kontrol geçti. RTX 3050 Laptop üzerinde 120 karelik 1080p ekran dışı test 74,9 FPS verdi. Tüm oyunun hızını temsil etmez. 48 saniyelik stereo kayıtta 30–35 saniye arası ses tepe değeri -8,2 dB.
+148 kontrol geçti. RTX 3050 Laptop üzerinde 120 karelik 1080p ekran dışı test 74,9 FPS verdi. Ayrılan bellek 268 MiB değerinden 275 MiB değerine çıktı. 48 saniyelik stereo kaydın 33–36 saniye arası tepe değeri -8,0 dB.
 
 Gelecek turlarda -survey ve -survey -receiver komutlarına -offscreen-test ekle. Unity penceresini gizli tut. Bu test doğrudan kamera yüzeyini alır ve IMGUI katmanını içermez. Dürbün maskesini bu kayıttan değerlendirme. Normal oyunda arayüz korunur. Sabit kayıt dizinlerini tekrar kullan. Dağıtım paketi ve tanıtım videosu 6.1 sürümünde kaldı.
 
-Sonraki hedef 1030. karede uçurum kenarındaki küçük taşların düz, köşeli silüetini ve kar birikimini iyileştirmek.
+Sonraki hedef 1030. karedeki çapraz kar ufkunda basamaklanmayı azaltmak. Kameranın kenar yumuşatma ayarlarını ve uzak dokuların titreşimini hareketli çekimde karşılaştır.
