@@ -49,13 +49,21 @@ Shader "Gecit/ActionGlass" {
  float seed2=hashCam(floor(grid)+42);
  float age=frac(t*(.108+.066*seed2)+seed2*17);
  float melt=smoothstep(.18,.8,age);
- float2 fleck=frac(grid)-float2(.21+.58*frac(seed2*41),.69-.45*melt*melt);
- fleck.x+=.019*sin(fleck.y*53+seed2*39)*melt;
- float radius=(.038+.094*frac(seed2*26))*(1-.52*melt);
- float wetEdge=length(fleck*float2(1.11,1-.34*melt));
- float stuck=(1-smoothstep(radius*.36,radius,wetEdge))*smoothstep(.73,.92,seed2)*smoothstep(0,.024,age)*(1-smoothstep(.76,1,age))*saturate(wet+.44*_Mount.x);
- p+=k*fleck*stuck*melt*.39;
- dew+=stuck*.81;
+ // Adhesion, intermittent sliding and a thin trail behind thawing grains.
+ float phase=seed2*39;
+ float slide=.25*smoothstep(.28,.52,age)+.75*smoothstep(.56,.95,age);
+ float2 fleck=frac(grid)-float2(.23+.54*frac(seed2*41),.69-.45*slide);
+ fleck.x+=.018*sin((frac(grid.y)-.69)*18+phase)*melt+.009*slide*_Mount.w;
+ float radius=(.043+.079*frac(seed2*26))*(1-.48*melt);
+ float2 bead=fleck*float2(aspect*.6,1-.29*melt)/radius;
+ float irregular=.14*sin(4.8*bead.x+phase)*cos(3.3*bead.y-phase)+.085*sin(dot(bead,float2(7.2,5.7))+phase);
+ float wetEdge=length(bead)*(1+irregular*(1-.85*melt)+.11*clamp(bead.y,-1,1)*melt);
+ float strength=smoothstep(.73,.92,seed2)*smoothstep(0,.035,age)*(1-smoothstep(.76,1,age))*saturate(wet+.44*_Mount.x);
+ float stuck=(1-smoothstep(.08,1.24,wetEdge))*strength;
+ float meniscus=(1-smoothstep(.0,.36,abs(wetEdge-.69)))*strength*melt;
+ float film=(1-smoothstep(.0,.38,abs(bead.x)))*smoothstep(.45,1.2,bead.y)*(1-smoothstep(1.2,4.1,bead.y))*slide*strength;
+ p+=k*fleck*melt*(stuck*.24+meniscus*.12);
+ dew+=stuck*.55+film*.4;
  float dirtSeed=hashCam(floor(uv*float2(91,52)));
  float speck=length(frac(uv*float2(91,52))-.5);
  float glassMask=1-k*.17*smoothstep(.982,1,dirtSeed)*(1-smoothstep(.019,.15,speck));
@@ -68,7 +76,15 @@ Shader "Gecit/ActionGlass" {
  half3 neigh=(readGlass(uv+float2(px.x,0))+readGlass(uv-float2(px.x,0))+readGlass(uv+float2(0,px.y))+readGlass(uv-float2(0,px.y)))*.25;
  float2 trail=float2(_Readout.x,-_Readout.y+_Readout.w*13)*.000023*(1+.68*r)*_Readout.z;
  rgb=lerp(rgb,.5*(readGlass(uv-trail)+readGlass(uv-.46*trail)),.53*saturate(_LensState.w+abs(_Readout.w)*.26));
- rgb=lerp(rgb,float3(.85,.91,.97),stuck*k*(1-melt)*.68);
+ if(stuck+meniscus+film>.002 && k>.001){
+ float2 aperture=px*(3.5+6.5*(1-melt))*(_ScreenParams.y/720);
+ float2 crossAxis=float2(-aperture.y/aspect,aperture.x*aspect);
+ float3 scattered=.25*(readGlass(uv+aperture)+readGlass(uv-aperture)+readGlass(uv+crossAxis)+readGlass(uv-crossAxis));
+ rgb=lerp(rgb,scattered,k*saturate(.77*stuck+.32*meniscus+.33*film));
+ float light=saturate(.45+.48*_LensState.z+.31*dot(scattered,float3(.213,.715,.072)));
+ rgb+=k*(float3(.76,.89,1)-rgb)*stuck*(1-melt)*light*.69;
+ rgb+=k*meniscus*(.041*clamp(bead.y,-1,1)+.012)*light;
+ }
  float lum=dot(rgb,float3(.213,.715,.072));
  // Preserve grain contrast without adding a halo to snow silhouettes before SMAA.
  float boundary=smoothstep(.014,.069,abs(dot(neigh,float3(.213,.715,.072))-lum));

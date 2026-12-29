@@ -3,7 +3,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using static UnityEngine.Mathf;
 public partial class Pass{
- Texture2D crystal,mask;GUIStyle title,label; LensDistortion lens;MotionBlur motion;
+ Texture2D mask;GUIStyle title,label; LensDistortion lens;MotionBlur motion;
  void Optics(){
  SetupSensor();
  cam.GetUniversalAdditionalCameraData().renderPostProcessing=true;
@@ -19,24 +19,11 @@ public partial class Pass{
  mask=new Texture2D(1024,512,TextureFormat.RGBA32,false);
  var pix=new Color32[1024*512];for(int y=0;y<512;y++)for(int x=0;x<1024;x++){
  float r=Sqrt(Pow(Abs(x-512)-131,2)+(y-256)*(y-256));pix[y*1024+x]=new Color(0,0,0,Clamp01((r-180)/72)*.55f+.45f*Clamp01((r-248)/3));}
- crystal=new Texture2D(64,64,TextureFormat.RGBA32,false);
- for(int y=0;y<64;y++)for(int x=0;x<64;x++){
- float u=(x-32)/31f,v=(y-32)/31f,r=Sqrt(u*u+v*v)+.09f*N(x*.27f,y*.27f);
- float glow=Bell((r-.62f)*6)*(.6f+.4f*v)+.18f*Clamp01(1-r);
- crystal.SetPixel(x,y,new Color(.92f,.97f,1,glow));}
- crystal.Apply();
  mask.SetPixels32(pix);mask.Apply();MakeMap();}
  void OnGUI(){
  if(label==null){label=new GUIStyle(GUI.skin.label){fontSize=17,alignment=TextAnchor.MiddleCenter};title=new GUIStyle(label){fontSize=28,fontStyle=FontStyle.Bold};}
  float w=Screen.width,h=Screen.height;
  void Dark(Rect a,float opacity=.82f){GUI.color=new Color(.024f,.052f,.079f,opacity);GUI.DrawTexture(a,Texture2D.whiteTexture);GUI.color=Color.white;}
- if(!flying&&!zoomed&&cfg.lens>.01f){
- for(int i=0;i<5;i++){
- float life=Repeat(clock*.088f+i*.217f,1);
- float k=h*(.023f+.021f*Abs(Sin(i*4)));
- GUI.color=new Color(1,1,1,cfg.lens*(.29f+.8f*Clamp01(Vector3.Dot(cam.transform.forward,keyDirection)))*Bell((life-.18f)*7));
- GUI.DrawTexture(new Rect(w*(.5f+.43f*Cos(i*3.62f)),h*(.37f+.31f*Sin(i*1.8f)+life*.09f),k,k),crystal);}
- GUI.color=Color.white;}
  CrashGUI(w,h);
  if(zoomed){GUI.DrawTexture(new Rect(0,0,w,h),mask);GUI.Label(new Rect(w*.5f-45,h*.82f,90,34),zoom.ToString("0.#")+" ×",label);}
  if(up&&tool==3)DrawMap();
