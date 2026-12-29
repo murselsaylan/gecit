@@ -11,7 +11,7 @@ Shader "Gecit/Squall" {
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
  TEXTURE2D(_WindMap);SAMPLER(sampler_WindMap);float3 _Flow;
  float _Veil,_Travel,_SnowLoad;float4 _Disturbance;
- struct O{float4 p:SV_POSITION;float2 uv:TEXCOORD0;float alpha:TEXCOORD1;};
+ struct O{float4 p:SV_POSITION;float2 uv:TEXCOORD0;float alpha:TEXCOORD1;half skyMix:TEXCOORD2;};
  O vert(float3 seed:POSITION,float2 uv:TEXCOORD0,uint id:SV_VertexID){
  O o;
  float3 box=float3(42,15,42);
@@ -36,6 +36,8 @@ Shader "Gecit/Squall" {
  o.alpha=lerp(.63,.105,wisp)*_SnowLoad*smoothstep(.19,1.94,d)*(1-.72*closeFlake)*(1-smoothstep(12,21,d))*(1-smoothstep(5.8,7.45,abs(rel.y)));
  // Large snow sheets crossing the lens can brighten the entire frame in a few ticks.
  // Keep the full sheet beyond its own half-length and retain close individual flakes.
+ // Elevated drifting powder is backlit against the overcast sky.
+ o.skyMix=wisp*smoothstep(.02,.34,rel.y/max(d,.001));
  o.alpha*=lerp(1,smoothstep(.55,1.28,d/(4.6*scale)),wisp);
  o.alpha*=(1-.82*wake)*(1+_Veil*1.5);
  o.alpha*=.82+.68*pow(saturate(dot(normalize(rel),float3(.71,.438,-.54))),5);
@@ -43,7 +45,8 @@ Shader "Gecit/Squall" {
  }
  half4 frag(O i):SV_Target{
  float a=saturate(1-dot(i.uv,i.uv));
- return half4(.91,.96,1,i.alpha*a*a);
+ half3 tint=lerp(half3(.91,.96,1),half3(.735,.788,.835),i.skyMix);
+ return half4(tint,i.alpha*a*a);
  }
  ENDHLSL
  }
