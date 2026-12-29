@@ -70,7 +70,7 @@ public partial class Pass{
  wetGlass=Lerp(wetGlass,Clamp01(localWind*stormDensity+.21f*gust),Ease(dt,2.3f));
  optical.glass.SetVector("_WeatherLens",new Vector4(clock,wetGlass,fogGlass,stormDensity));
  optical.glass.SetVector("_Readout",new Vector4(yawSpeed,pitchRate,blur?1:0,strike*move)*intensity);
- optical.glass.SetVector("_LensState",new Vector4(intensity,Clamp(yawSpeed*.000056f,-.012f,.012f)*cfg.sway,Vector3.Dot(rig.forward,keyDirection),turnShock*cfg.sway*intensity));}
+ optical.glass.SetVector("_LensState",new Vector4(intensity,iris,Vector3.Dot(rig.forward,keyDirection),turnShock*cfg.sway*intensity));}
  lens.intensity.Override(zoomed?-.035f*intensity:0);
  lens.scale.Override(zoomed?1:1.015f);
  if(clock>=meterAt||meterAt>clock+.2f){

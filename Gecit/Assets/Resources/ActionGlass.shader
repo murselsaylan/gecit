@@ -110,8 +110,18 @@ Shader "Gecit/ActionGlass" {
  half3 edgePair=.5*(readGlass(uv-along)+readGlass(uv+along));
  rgb=lerp(rgb,edgePair,.51*smoothstep(.105,.31,edgeStrength));
  }
- float2 trail=float2(_Readout.x,-_Readout.y+_Readout.w*13)*.000023*(1+.68*r)*_Readout.z;
- rgb=lerp(rgb,.5*(readGlass(uv-trail)+readGlass(uv-.46*trail)),.53*saturate(_LensState.w+abs(_Readout.w)*.26));
+ // Centre the shutter on the rolling readout. Short exposures in bright snow
+ // prevent separate images of high-contrast objects during fast head turns.
+ float2 rate=radians(float2(_Readout.x/aspect,-_Readout.y+_Readout.w*13));
+ float shutter=.0028*exp2(clamp(_LensState.y,-.38,.38));
+ float2 span=rate*(.24*shutter)*(1+.68*r)*_Readout.z;
+ float motionPixels=length(span/px);
+ if(motionPixels>.16){
+ float2 tap=span*min(1,2.1/motionPixels);
+ half3 integrated=rgb*.28+.23*(readGlass(uv-tap*.5)+readGlass(uv+tap*.5))
+                       +.13*(readGlass(uv-tap)+readGlass(uv+tap));
+ rgb=lerp(rgb,integrated,smoothstep(.16,.74,motionPixels));
+ }
  if(stuck+meniscus+film>.002 && k>.001){
  float2 aperture=px*(3.5+6.5*(1-melt))*(_ScreenParams.y/720);
  float2 crossAxis=float2(-aperture.y/aspect,aperture.x*aspect);

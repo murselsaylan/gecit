@@ -15,7 +15,7 @@ public partial class Pass{
  colour.contrast.Override(10);colour.saturation.Override(1);
  var vignette=volume.profile.Add<Vignette>(true);
  vignette.intensity.Override(.085f);vignette.smoothness.Override(.38f);
- motion=volume.profile.Add<MotionBlur>(true);motion.intensity.Override(blur?.22f:0);
+ motion=volume.profile.Add<MotionBlur>(true);motion.intensity.Override(blur?.055f:0);
  mask=new Texture2D(1024,512,TextureFormat.RGBA32,false);
  var pix=new Color32[1024*512];for(int y=0;y<512;y++)for(int x=0;x<1024;x++){
  float r=Sqrt(Pow(Abs(x-512)-131,2)+(y-256)*(y-256));pix[y*1024+x]=new Color(0,0,0,Clamp01((r-180)/72)*.55f+.45f*Clamp01((r-248)/3));}
@@ -38,7 +38,7 @@ public partial class Pass{
  if(!done&&privacy)VoicePanel();else if(!done){
  GUI.Label(new Rect(0,54,530,147),"WASD  Yürü     Fare  Bak     Shift  Koş     Ctrl  Çömel\n1  Dürbün      2  Pusula      3  Harita\n4  Telsiz      5  İlk yardım      6  İp\nSağ  Kaldır / indir     Sol veya E  Kullan\nB  Nefes tut   J  Hedef    Tekerlek  Büyüt    Esc  Duraklat",label);
  subs=GUI.Toggle(new Rect(78,210,176,28),subs," Ses altyazıları");
- blur=GUI.Toggle(new Rect(287,210,180,28),blur," Hareket bulanıklığı");motion.intensity.Override(blur?.22f:0);
+ blur=GUI.Toggle(new Rect(287,210,180,28),blur," Hareket bulanıklığı");motion.intensity.Override(blur?.055f:0);
  GUI.Label(new Rect(56,242,115,25),"Sarsıntı",label);cfg.sway=GUI.HorizontalSlider(new Rect(196,252,228,25),cfg.sway,0,1);
  GUI.Label(new Rect(56,276,115,25),"Lens",label);cfg.lens=GUI.HorizontalSlider(new Rect(196,286,228,25),cfg.lens,0,.6f);lens.intensity.Override(-cfg.lens);}
  if(!done){
