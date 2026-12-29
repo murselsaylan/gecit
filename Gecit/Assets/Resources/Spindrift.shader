@@ -33,7 +33,11 @@ SubShader {
  float a=SAMPLE_TEXTURE2D(_Noise,sampler_Noise,q).r;
  float b=SAMPLE_TEXTURE2D(_Noise,sampler_Noise,q*3.7-float2(.24*_DriftTime,0)).r;
  float ribbon=saturate(.52+.48*sin(q.y*4.2+1.9*a+q.x*1.7));
- float w=sin(i.uv.x*3.14159)*pow(saturate(1-i.uv.y),2);
+ // Hide the paper-thin ribbon when it turns edge-on to the lens.
+ float3 plane=cross(ddy(i.p),ddx(i.p));
+ float facing=abs(dot(plane,_WorldSpaceCameraPos-i.p))/max(1e-9,length(plane)*d);
+ float feather=smoothstep(.035,.23,facing)*smoothstep(0,.18,i.uv.y);
+ float w=feather*sin(i.uv.x*3.14159)*pow(saturate(1-i.uv.y),2);
  float bank=saturate(.44+.36*sin(q.x*6+i.p.z)+.24*sin(q.x*8.6));
  float alpha=saturate((a+b-.986)*4.3)*bank*w*smoothstep(1,5,d)*(1-smoothstep(32,73,d));
  float3 field=SAMPLE_TEXTURE2D(_WindMap,sampler_WindMap,(i.p.xz+float2(160.5,100.5))/float2(360,1300)).rgb;
