@@ -17,6 +17,7 @@ public partial class Pass{
  using var stream=new BinaryWriter(File.Create(Path.Combine(path,"mix.raw")));
  bool audio=AudioRenderer.Start();
  Debug.Log("FIELD "+audio+" "+AudioSettings.outputSampleRate+" "+AudioSettings.speakerMode);
+ float rawJump=0,mixedJump=0;
  float peak=0,low=1,high=-1;float nearest=100;
  pos=P(0,7);yaw=lag=7;pitch=-5;rxDay=hintDay=day;
  Bird filmed=null;Vector3 perch=Vector3.zero;float fled=0,deflection=0;bool mirrored=false;
@@ -59,7 +60,10 @@ public partial class Pass{
  if(frame<360&&filmed!=null)fled=Max(fled,GroundRange(perch,filmed.root.position));
  deflection=Max(deflection,Abs(needleBias));mirrored|=hiker.gameObject.activeSelf;
  if(sentinel!=null&&sentinel.goal==hintSpot)looked=true;
- Mix(dt);maxFront=Max(maxFront,whiteFront);maxGap=Max(maxGap,blueGap);maxAir=Max(maxAir,otherAir.volume);filtered|=windCeiling<2000&&windFilter.cutoffFrequency<2000;shifted|=Abs(stormPhase)>.3f;
+ float prevRaw=localWind,prevMix=audibleWind;
+ Mix(dt);rawJump=Max(rawJump,Abs(localWind-prevRaw));mixedJump=Max(mixedJump,Abs(audibleWind-prevMix));
+ if(frame>=1140&&frame<1290&&frame%15==0)Debug.Log($"WIND {frame} {wind.volume:F4} {ridgeWind.volume:F4} {buffeting.volume:F4} {windFilter.cutoffFrequency:F0}");
+ maxFront=Max(maxFront,whiteFront);maxGap=Max(maxGap,blueGap);maxAir=Max(maxAir,otherAir.volume);filtered|=windCeiling<2000&&windFilter.cutoffFrequency<2000;shifted|=Abs(stormPhase)>.3f;
  low=Min(iris,low);high=Max(iris,high);
  yield return new WaitForEndOfFrame();
  int count=AudioRenderer.GetSampleCountForCaptureFrame()*2;
@@ -76,6 +80,7 @@ public partial class Pass{
  if(frame%150==0)Debug.Log("FRAME "+frame+" "+pos+" stage "+beat+" exposure "+iris);
  }
  AudioRenderer.Stop();stream.Flush();
+ Debug.Log($"Wind max step raw {rawJump:F5} audible {mixedJump:F5}");
  void CheckHint(bool ok,string name)=>Debug.Log((ok?"PASS ":"FAIL ")+name);
  CheckHint(maxFront>.8f&&maxGap>.95f,"whiteout and clearing "+maxFront+" "+maxGap);
  foreach(string tex in new[]{"Firn_Base","Firn_Normal","Firn_Occlusion","Firn_Rough","Slate_Base","Slate_Normal","Slate_Occlusion","Slate_Rough","Ice_Base","Ice_Normal","Ice_Rough"}){

@@ -5,7 +5,7 @@ public partial class Pass{
  Texture2D lee;
  Color32[] cells;
  const int FieldWidth=360,FieldHeight=1300;
- float localWind=1,windProbe;
+ float localWind=1,windProbe,audibleWind=1;
  AudioLowPassFilter windFilter;
  void WindMap(){
  cells=new Color32[FieldWidth*FieldHeight];
@@ -36,10 +36,12 @@ public partial class Pass{
  var cell=WakeAt(pos.x,pos.z);
  localWind=Lerp(localWind,Clamp(.23f+.77f*Exposure(pos,AirDirection)-(AirDirection.x>0?cell.r:cell.g)*.001f+.18f*cell.b/255,.19f,1.17f),.37f);
  }
- windFilter.cutoffFrequency=Min(windCeiling,Lerp(630,14200,Clamp01(localWind*localWind)));
- float openAir=SmoothStep(0,1,(localWind-.29f)/.43f);
+ // Interpolate the low-rate shelter probes only in the audio path.
+ audibleWind=Lerp(audibleWind,localWind,1-Exp(-dt/.085f));
+ windFilter.cutoffFrequency=Min(windCeiling,Lerp(630,14200,Clamp01(audibleWind*audibleWind)));
+ float openAir=SmoothStep(0,1,(audibleWind-.29f)/.43f);
  leeGain=Lerp(leeGain,openAir,1-Exp(-dt*(openAir<leeGain?14:3)));
- wind.volume*=localWind*Lerp(.17f,1,leeGain)*(1+.24f*whiteFront);
- ridgeWind.volume*=Lerp(.14f,1,leeGain)*(.48f+.52f*localWind);
+ wind.volume*=audibleWind*Lerp(.17f,1,leeGain)*(1+.24f*whiteFront);
+ ridgeWind.volume*=Lerp(.14f,1,leeGain)*(.48f+.52f*audibleWind);
  }
 }

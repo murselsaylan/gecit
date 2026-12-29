@@ -36,7 +36,7 @@ public partial class Pass{
  }
  void FieldMix(float dt){
  float headwind=Abs(Vector3.Dot(cam.transform.forward,AirDirection));
- float pressure=Clamp01(localWind*(.37f+.58f*gust+.18f*headwind)+turnShock*.25f);
+ float pressure=Clamp01(audibleWind*(.37f+.58f*gust+.18f*headwind)+turnShock*.25f);
  limiter=Lerp(limiter,1/(1+.52f*pressure*pressure),Ease(dt,.23f));
  buffeting.volume=.24f*pressure*pressure*limiter*windLevel;
  buffeting.pitch=.81f+.23f*pressure;
