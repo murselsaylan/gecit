@@ -88,7 +88,13 @@ Shader "Gecit/ActionGlass" {
  float dustAmount=featherDust*smoothstep(.971,1,dust.z)*(.027+.027*dust.x)*k;
  dew*=1+.25*sin(t*.46+uv.y*8);
  float fog=_WeatherLens.z*smoothstep(.27,1,-p.y)*(1-.81*q.x);
- float frost=smoothstep(.71,1.07,r+.055*sin(28*p.x+9*sin(p.y*12)))*wet;
+ // Patchy deposits stay on the cover glass as the rolling shutter skews the scene.
+ float frost=0;
+ float2 glass=i.texcoord*float2(aspect,1);
+ if(r>.64 && wet>0){
+ float edgeField=.66*frostGrain(glass*13.7)+.34*frostGrain(glass*39.2+7.1);
+ frost=smoothstep(.71,1.07,r+.136*(edgeField-.5))*wet;
+ }
  uv=.5+.5*p;
  float2 px=_BlitTexture_TexelSize.xy;
  half3 rgb=readGlass(uv);
@@ -139,7 +145,6 @@ Shader "Gecit/ActionGlass" {
  rgb+=k*(.019+.083*_LensState.w)*(diff-dot(diff,float3(.213,.715,.072)));
  float ice=.5;
  if(frost>.001){
- float2 glass=i.texcoord*float2(aspect,1);
  ice=.62*frostGrain(glass*247)+.38*frostGrain(float2(glass.x+.47*glass.y,glass.y-.47*glass.x)*86);
  }
  rgb+=k*(grain*(.006+.007*abs(_Mount.y)+.020*saturate(1-lum*1.4))+codec*(.003+.014*_LensState.w));
