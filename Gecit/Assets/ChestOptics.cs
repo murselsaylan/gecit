@@ -10,6 +10,7 @@ public partial class Pass{
  float wetGlass,fogGlass,stepLoad,previousStride,blinkEV;
  float bracePitch,braceRoll,gustLean,impactStab,stepTilt,fatigueAngle,meterLag;
  float spineHeading,neckRoll,lastPitch,turnShock;
+ Vector2 mountAngles,filteredAngles;
  void HeadView(float dt){
  float lead=Clamp(DeltaAngle(spineHeading,lag),-53,53);
  spineHeading=lag-lead*Exp(-dt*(speed>1?9:5.4f));
@@ -49,6 +50,7 @@ public partial class Pass{
  float pitchRate=Clamp(DeltaAngle(lastPitch,pitch)/Max(.001f,dt),-220,220);
  lastPitch=pitch;turnShock=Lerp(turnShock,turn,Ease(dt,.088f));
  neckRoll=Lerp(neckRoll,-lead*.042f,Ease(dt,.11f));
+ if(zoomed)filteredAngles=Vector2.zero;
  if(!zoomed){
  float residual=Clamp(DeltaAngle(pitch,pitchFollow),-6,6)*.46f;
  rig.rotation*=Quaternion.Euler(cfg.sway*residual+energy*(shakePitch-.29f)*.81f,-roll*.34f*cfg.sway+neckRoll*cfg.sway,energy*(.46f*Sin(.5f*stride+.62f)+.22f*Sin(clock*4.5f)));
@@ -63,6 +65,16 @@ public partial class Pass{
  bracePitch=Lerp(bracePitch,fatigueAngle+.46f*impactStab+.21f*gustLean,Ease(dt,.125f));
  braceRoll=Lerp(braceRoll,stepTilt*2.7f-gustLean*1.6f-.34f*shoulder,Ease(dt,.154f));
  rig.rotation*=Quaternion.Euler(shake*(bracePitch-.66f*(strike*move-impactStab)),0,shake*braceRoll);
+ // Stabilize only mount residuals. Keep the player's aim and yaw response intact.
+ var aim=Quaternion.Euler(pitch,lag,0);
+ var relative=(Quaternion.Inverse(aim)*rig.rotation).eulerAngles;
+ mountAngles=new Vector2(DeltaAngle(0,relative.x),DeltaAngle(0,relative.z));
+ filteredAngles=Vector2.Lerp(filteredAngles,mountAngles,Ease(dt,.092f));
+ float weight=intensity*Clamp01(shake)*(1-.74f*turnShock);
+ var correction=Vector2.ClampMagnitude(filteredAngles-mountAngles,1.25f)*weight;
+ relative.x+=correction.x*.69f;
+ relative.z+=correction.y*.86f;
+ rig.rotation=aim*Quaternion.Euler(relative);
  cam.fieldOfView=Lerp(72,91,intensity);
  optical.glass.SetVector("_Mount",new Vector4(whiteFront,meterLag,impactStab*shake,localWind));
  float moist=holdingBreath?0:Bell((lungs.time/4.5f-.779f)*10);

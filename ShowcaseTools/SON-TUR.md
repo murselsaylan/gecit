@@ -2,10 +2,10 @@
 
 29 Aralık 2026 · Drift
 
-İlk yamaçtaki dikey şeritlerin kaynağı x=11 m çizgisindeki ani eğim değişimiydi. Dört metre boyunca kademeli geçiş ekledim. İkinci denemede fazla yüksek kalan graniti alçalttım. [246. karede](FirstSlope.jpg) sağdaki sonuçta düz duvar kayboldu. 243, 330 ve 932. kareleri de inceledim. Yeni testte z=6–21 m arasında x=11 ile 11,25 m arasındaki en büyük yükseklik farkı 0,601 m oldu. Değişiklik yalnız ilk yamaca uygulandı.
+Kameranın oyuncu bakışına göre düşey ve yana salınımını 92 ms zaman sabitiyle süzdüm. Hızlı dönüşte düzeltme azalıyor. MOUNT ölçümlerinde 9–15 saniye boyunca kareler arası açısal değişimin standart sapması düşeyde 0,164° → 0,113°, yana yatışta 0,154° → 0,117° oldu. Bunlar filtre öncesi ve sonrası değerler. Gerçek GoPro ile eşdeğerlik ölçülmedi. [370. kare](Mount.jpg) ve [yerel sesli karşılaştırma](../Gecit/Logs/Stabilization.mp4) sağda yeni görüntüyü gösteriyor.
 
-Son Windows derlemesinde 152 kontrol geçti. RTX 3050 Laptop üzerinde 120 karelik 1080p ekran dışı testler 74,8 FPS ve 279 MiB ayrılmış bellek gösterdi. Bu kısa test sürekli performansı ölçmüyor. Stereo kaydın 8–12 saniye arasında ortalama seviye -29,8 dB, tepe -13,5 dB.
+Windows derlemesinde 152 kontrol geçti. RTX 3050 Laptop üzerinde 120 karelik 1080p ekran dışı testler 74,8 FPS ve 279 MiB ayrılmış bellek gösterdi. Bu kısa test sürekli performansı ölçmüyor. Stereo kaydın 9–15 saniye arasında ortalama seviye -27,7 dB, tepe -11,1 dB.
 
 Gelecek turlarda -survey ve -survey -receiver komutlarına -offscreen-test ekle. Unity penceresini gizli tut. Bu test doğrudan kamera yüzeyini alır ve IMGUI katmanını içermez. Dürbün maskesini bu kayıttan değerlendirme. Normal oyunda arayüz korunur. Sabit kayıt dizinlerini tekrar kullan. Dağıtım paketi ve tanıtım videosu 6.1 sürümünde kaldı.
 
-Kullanıcının son önceliği gerçek GoPro kaydı. Sonraki hedef 9–15 saniyelik yürüyüşte baş kamerasının adım darbesini ve ufuk salınımını ölçmek.
+Kullanıcının son önceliği gerçek GoPro kaydı. Sonraki hedef 12–15 saniyede adımın düşey konum sıçramalarını ve eğimde görüntünün salınımını incelemek.

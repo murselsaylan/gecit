@@ -62,6 +62,10 @@ public partial class Pass{
  if(sentinel!=null&&sentinel.goal==hintSpot)looked=true;
  float prevRaw=localWind,prevMix=audibleWind;
  Mix(dt);rawJump=Max(rawJump,Abs(localWind-prevRaw));mixedJump=Max(mixedJump,Abs(audibleWind-prevMix));
+ if(frame>=270&&frame<=450){
+ var angles=(Quaternion.Inverse(Quaternion.Euler(pitch,lag,0))*cam.transform.rotation).eulerAngles;
+ Debug.Log($"MOUNT {frame} {mountAngles.x:F4} {mountAngles.y:F4} {DeltaAngle(0,angles.x):F4} {DeltaAngle(0,angles.z):F4}");
+ }
  if(frame>=240&&frame<=360&&frame%15==0)Debug.Log($"PAN {frame} {-Vector3.Dot(cam.transform.right,AirDirection):F3} {ridgeWind.panStereo:F3} {wind.panStereo:F3}");
  if(((frame>=240&&frame<=360)||(frame>=1140&&frame<1290))&&frame%15==0)Debug.Log($"WIND {frame} {wind.volume:F4} {ridgeWind.volume:F4} {buffeting.volume:F4} {windFilter.cutoffFrequency:F0}");
  maxFront=Max(maxFront,whiteFront);maxGap=Max(maxGap,blueGap);maxAir=Max(maxAir,otherAir.volume);filtered|=windCeiling<2000&&windFilter.cutoffFrequency<2000;shifted|=Abs(stormPhase)>.3f;
