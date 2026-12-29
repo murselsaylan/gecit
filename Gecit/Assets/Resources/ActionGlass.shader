@@ -82,7 +82,18 @@ Shader "Gecit/ActionGlass" {
  uv=.5+.5*p;
  float2 px=_BlitTexture_TexelSize.xy;
  half3 rgb=readGlass(uv);
- half3 neigh=(readGlass(uv+float2(px.x,0))+readGlass(uv-float2(px.x,0))+readGlass(uv+float2(0,px.y))+readGlass(uv-float2(0,px.y)))*.25;
+ half3 east=readGlass(uv+float2(px.x,0)),west=readGlass(uv-float2(px.x,0));
+ half3 north=readGlass(uv+float2(0,px.y)),south=readGlass(uv-float2(0,px.y));
+ half3 neigh=(east+west+north+south)*.25;
+ // Resolve stair steps along high-contrast contours before sensor sharpening.
+ const float3 weights=float3(.213,.715,.072);
+ float2 grad=float2(dot(east-west,weights),dot(north-south,weights));
+ float edgeStrength=length(grad);
+ if(edgeStrength>.105){
+ float2 along=float2(-grad.y,grad.x)*px*(1.24/edgeStrength);
+ half3 edgePair=.5*(readGlass(uv-along)+readGlass(uv+along));
+ rgb=lerp(rgb,edgePair,.51*smoothstep(.105,.31,edgeStrength));
+ }
  float2 trail=float2(_Readout.x,-_Readout.y+_Readout.w*13)*.000023*(1+.68*r)*_Readout.z;
  rgb=lerp(rgb,.5*(readGlass(uv-trail)+readGlass(uv-.46*trail)),.53*saturate(_LensState.w+abs(_Readout.w)*.26));
  if(stuck+meniscus+film>.002 && k>.001){
