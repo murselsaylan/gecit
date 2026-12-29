@@ -14,6 +14,16 @@ Shader "Gecit/ActionGlass" {
  float hashCam(float2 uv){
  return frac(52.982*.999*frac(dot(uv,float2(.06711056,.00583715))));
  }
+ // Continuous frost on the cover glass, independent of the image remap.
+ float frostGrain(float2 p){
+ float2 cell=floor(p),f=frac(p);
+ f=f*f*(3-2*f);
+ float4 x=cell.x+float4(0,1,0,1),y=cell.y+float4(0,0,1,1);
+ float4 h=frac(x*.1031+y*.11369);
+ h*=h+33.33;
+ h=frac(h*(h+19.19));
+ return lerp(lerp(h.x,h.y,f.x),lerp(h.z,h.w,f.x),f.y);
+ }
  half3 readGlass(float2 uv){return SAMPLE_TEXTURE2D_X_LOD(_BlitTexture,sampler_LinearClamp,uv,0).rgb;}
  half4 capture(Varyings i):SV_Target{
  float2 uv=i.texcoord;
@@ -127,7 +137,11 @@ Shader "Gecit/ActionGlass" {
  float3 block=readGlass(blockUV);
  float3 diff=block-rgb;
  rgb+=k*(.019+.083*_LensState.w)*(diff-dot(diff,float3(.213,.715,.072)));
- float ice=hashCam(floor(uv*float2(530,300)));
+ float ice=.5;
+ if(frost>.001){
+ float2 glass=i.texcoord*float2(aspect,1);
+ ice=.62*frostGrain(glass*247)+.38*frostGrain(float2(glass.x+.47*glass.y,glass.y-.47*glass.x)*86);
+ }
  rgb+=k*(grain*(.006+.007*abs(_Mount.y)+.020*saturate(1-lum*1.4))+codec*(.003+.014*_LensState.w));
  rgb=lerp(rgb,float3(.85,.89,.91),k*saturate(.21*fog+frost*(.15+.27*ice)+.09*dew));
  rgb+=k*((rgb-.49)*.083+.009);
