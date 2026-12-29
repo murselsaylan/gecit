@@ -64,15 +64,24 @@ Shader "Gecit/ActionGlass" {
  float film=(1-smoothstep(.0,.38,abs(bead.x)))*smoothstep(.45,1.2,bead.y)*(1-smoothstep(1.2,4.1,bead.y))*slide*strength;
  p+=k*fleck*melt*(stuck*.24+meniscus*.12);
  dew+=stuck*.55+film*.4;
- float dirtSeed=hashCam(floor(uv*float2(91,52)));
- float speck=length(frac(uv*float2(91,52))-.5);
- float glassMask=1-k*.17*smoothstep(.982,1,dirtSeed)*(1-smoothstep(.019,.15,speck));
+ // Defocused dust stays fixed on the cover glass. Keep the footprint within its cell.
+ float2 dustUV=uv*float2(aspect,1)*36.0;
+ float2 cell=floor(dustUV);
+ float3 key=frac(cell.xyx*float3(.1031,.1030,.0973));
+ key+=dot(key,key.yzx+33.33);
+ float3 dust=frac((key.xxy+key.yzz)*key.zyx);
+ float2 centre=.26+.48*dust.xy;
+ float2 offset=frac(dustUV)-centre;
+ offset.x+=offset.y*(dust.x-.5)*.32;
+ float radiusDust=lerp(.105,.216,dust.y);
+ float featherDust=1-smoothstep(0,radiusDust,length(offset));
+ float dustAmount=featherDust*smoothstep(.971,1,dust.z)*(.027+.027*dust.x)*k;
  dew*=1+.25*sin(t*.46+uv.y*8);
  float fog=_WeatherLens.z*smoothstep(.27,1,-p.y)*(1-.81*q.x);
  float frost=smoothstep(.71,1.07,r+.055*sin(28*p.x+9*sin(p.y*12)))*wet;
  uv=.5+.5*p;
  float2 px=_BlitTexture_TexelSize.xy;
- half3 rgb=readGlass(uv)*glassMask;
+ half3 rgb=readGlass(uv);
  half3 neigh=(readGlass(uv+float2(px.x,0))+readGlass(uv-float2(px.x,0))+readGlass(uv+float2(0,px.y))+readGlass(uv-float2(0,px.y)))*.25;
  float2 trail=float2(_Readout.x,-_Readout.y+_Readout.w*13)*.000023*(1+.68*r)*_Readout.z;
  rgb=lerp(rgb,.5*(readGlass(uv-trail)+readGlass(uv-.46*trail)),.53*saturate(_LensState.w+abs(_Readout.w)*.26));
@@ -92,6 +101,8 @@ Shader "Gecit/ActionGlass" {
  rgb+=clamp(rgb-neigh,-.065,.065)*sharpen*k;
  float mist=pow(saturate(_LensState.z),9)*(.035+.038*r);
  rgb+=mist*float3(1,.938,.814)*k;
+ // Apply after local sharpening to avoid a dark outline around bright snow.
+ rgb*=1-dustAmount*(.4+.6*smoothstep(.2,.87,lum));
  rgb*=1-.105*k*r*r;
  float3 soft=readGlass(uv+px*float2(3,-2))+readGlass(uv-px*float2(3,-2));
  rgb+=max(0,soft*.5-.81)*.081*k;
