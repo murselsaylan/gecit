@@ -23,7 +23,14 @@ public partial class Pass:MonoBehaviour {
  baseH+=SmoothStep(0,1,(d-2)/7)*(.9f*N(x*.081f,z*.065f)+.27f*Sin(x*.65f+z*.218f));
  baseH+=.31f*N(x*.34f+z*.11f,z*.17f)+.14f*N(x*.4f,z*.76f)*SmoothStep(0,1,d/4);
  if(z>578&&z<622)baseH=Lerp(baseH,50.4f+.015f*N(x,z),SmoothStep(0,1,Min(z-578,622-z)/10));
- return baseH+Cut(x,z)+(Lerp(26,4,SmoothStep(0,1,(x+30)/60))*s*s)+flank*(N(x*.022f,z*.022f)*.37f+.10f*N(x*.059f,z*.059f)+(x>PathX(z,false)+11?.53f:x<PathX(z,true)-11?-1.65f:-.53f));
+ float flankSlope=x>PathX(z,false)+11?.53f:x<PathX(z,true)-11?-1.65f:-.53f;
+ // Ease the abrupt sign change under the first outcrop across several snow cells.
+ if(z>0&&z<34&&Abs(x-11)<2.5f){
+ float transition=SmoothStep(0,1,z/5)*SmoothStep(0,1,(34-z)/10);
+ float u=(x-11+.35f*N(z*.63f,x*.47f))/4+.5f;
+ flankSlope=Lerp(flankSlope,SmoothStep(-.53f,.53f,u),transition);
+ }
+ return baseH+Cut(x,z)+(Lerp(26,4,SmoothStep(0,1,(x+30)/60))*s*s)+flank*(N(x*.022f,z*.022f)*.37f+.10f*N(x*.059f,z*.059f)+flankSlope);
  }
  // Same diagonal and barycentric weights as the rendered snow triangles.
  static float SnowHeight(float x,float z){

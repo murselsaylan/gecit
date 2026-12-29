@@ -86,7 +86,7 @@ public partial class Pass{
  for(int layer=0;layer<6;layer++){
  float z=5.6f+layer*1.83f;
  float x=Wall(z)+1.28f+.57f*Sin(layer*4.8f);
- float h=5.15f+1.02f*Cos(layer*2.7f)+2.45f*Bell((z-8.3f)*.59f);
+ float h=5.15f+1.02f*Cos(layer*2.7f)+.48f*Bell((z-8.3f)*.59f);
  var foot=V(x,Min(SurfaceAt(x-2.1f,z),SurfaceAt(x,z))-h*.38f,z);
  Slab(2+layer%3,foot,V(4.2f+.71f*Cos(layer),h,3.85f),layer*73+17,true);
  }

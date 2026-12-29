@@ -6,6 +6,12 @@ public partial class Pass{
  Verify(EdgeQualityMatches()&&EdgeMode(0)!=EdgeMode(2),"camera edge filter at quality "+quality);
  Verify(optical.frames>0&&readings>0&&optical.glass.shader.isSupported,"action sensor frames "+optical.frames+" luminance reads "+readings);
  Verify(snow.GetTexture("_Firn_Normal")!=null&&stone.GetTexture("_Slate_Base")!=null&&sky.GetTexture("_Clouds").width==4096,"surface textures and sky");
+ float bankStep=0;
+ for(int j=24;j<=84;j++){
+ float z=j*.25f;
+ bankStep=Max(bankStep,Abs(SurfaceAt(11.25f,z)-SurfaceAt(11,z)));
+ }
+ Verify(bankStep<1.2f,"first snow bank maximum step over 25 cm "+bankStep);
  Verify(contactSamples>0&&passFloor&&passFloor.width==133&&passFloor.height==801,"rock contacts sampled against pass surface "+contactSamples);
  Verify(spindrift.GetTexture("_PassFloor")==passFloor,"spindrift uses pass elevation texture");
  Verify(scanFragments>0&&snowCrests>scanFragments,"scan fragments and snow crest vertices "+scanFragments+" "+snowCrests);
