@@ -123,7 +123,23 @@ SubShader {
  bump+=(SAMPLE(_Firn_Normal,sub).rg-.5)*.54*detailFade;
  shade+=detailFade*(grain-.65)*.35;
  }
- n=normalize(n+float3(bump.x,0,bump.y)*snow*(1-ice*.79));
+ // Sample wind crust across the bank in elevation space to avoid downhill streaks.
+ float3 relief=float3(bump.x,0,bump.y);
+ if(_Mode==1 && d<32 && n.y<.91){
+ float bank=(1-smoothstep(.55,.91,n.y))*(1-smoothstep(17,32,d));
+ float2 face=float2(p.z+.24*p.x,p.y+.16*p.z);
+ face.y+=.26*(fracture-.5)+.09*(ridges-.5);
+ float2 crustUV=face*float2(.34,.81);
+ float crust=SAMPLE(_Firn_Occlusion,crustUV).r;
+ float2 crustN=SAMPLE(_Firn_Normal,crustUV).rg-.5;
+ float strata=fb(face*float2(.78,3.4));
+ float scoured=bank*smoothstep(.24,.62,strata);
+ float erosion=bank*(1-smoothstep(.22,.49,strata));
+ shade=lerp(shade,crust,scoured)-.21*erosion;
+ s1=lerp(s1,SAMPLE(_Firn_Base,crustUV).r,scoured)-.26*erosion;
+ relief=lerp(relief,float3(0,crustN.y*1.37+.36*(strata-.5),crustN.x),scoured);
+ }
+ n=normalize(n+relief*snow*(1-ice*.79));
  float albedo=clamp(.77+.48*(s1-.65)+.42*(s2-.65)+.13*(mass-.5)+.09*(wave-.5),.45,.92);
  base=albedo*lerp(float3(.975,.997,1),float3(.28,.51,.68),ice);
  cavity=clamp(1+(shade-.56)*1.18,.51,1);
