@@ -325,6 +325,10 @@ SubShader {
  float catches=smoothstep(-.24,.45,rawNormal.y+.42*(fracture-.5));
  float3 packed=ambient*(.42+.19*ridges)*(.72+.45*cavity);
  c+=max(0,packed-c)*crustAtFoot*catches*(1-snow)*lerp(.29,.77,smoothstep(3,10,d));
+ // Snow reflects diffuse skylight into exposed undercuts above the contact line.
+ float groundView=saturate(.57-.48*rawNormal.y);
+ float bounce=groundView*(1-smoothstep(.045,.38,abs(clearance)))*(1-smoothstep(7,17,d));
+ c+=float3(.026,.036,.052)*bounce*(1-snow)*saturate(cavity*1.36);
  c*=1-.36*seam;
  }
  float glint=pow(saturate(dot(h,n)),42);
