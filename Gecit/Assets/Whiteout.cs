@@ -25,7 +25,7 @@ public partial class Pass {
   var m=geo.Mesh();m.bounds=new Bounds(V(0,0,540),V(800,700,1800));
   var r=Show(transform,m,squall,Vector3.zero,"Tipi").GetComponent<Renderer>();
   r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
-  ridgeWind=Loop(0);ridgeWind.panStereo=-.5f;wind.panStereo=.34f;
+  ridgeWind=Loop(0);
  }
  // Vary the timing independently of the creature director and frame rate.
  static Vector2 WeatherAt(float seconds,int chapter){
