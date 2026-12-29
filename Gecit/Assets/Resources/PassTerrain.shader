@@ -51,12 +51,13 @@ SubShader {
  float rand2(float2 p){float3 t=frac(p.xyx*.1031);t+=dot(t,t.yzx+33.33);return frac((t.x+t.y)*t.z);}
  float noise2(float2 p){float2 i=floor(p),f=frac(p);f=f*f*(3-2*f);return lerp(lerp(rand2(i),rand2(i+float2(1,0)),f.x),lerp(rand2(i+float2(0,1)),rand2(i+1),f.x),f.y);}
  float fb(float2 p){return .56*noise2(p)+.28*noise2(p*2.1)+.16*noise2(p*5.12);}
- float3 atmosphere(float3 v, float3 sun){
+ float3 atmosphere(float3 v, float3 sun,out float cloudLight){
  float t=saturate(v.y);
  float2 uv=float2(atan2(v.x,v.z)/6.283185+.256,asin(t)/3.141593+.589*saturate(1-t)+.50*t);
  uv.x+=.001*sin(_Time.y*.034);
  float3 field=SAMPLE_TEXTURE2D_LOD(_Clouds,sampler_Clouds,uv,0).rgb;
  float cumulus=smoothstep(.32,1.8,field.r);
+ cloudLight=field.r/(field.r+.72);
  float3 sky=lerp(float3(.54,.731,.93),float3(.013,.103,.286),pow(t,.285));
  sky=lerp(sky,field/(field+.68),.32);
  sky=lerp(sky,lerp(float3(.58,.65,.74),float3(1,.96,.88),smoothstep(.32,2.25,field.r)),cumulus*.96);
@@ -67,7 +68,12 @@ SubShader {
  float3 skyRadiance(float3 ray,float3 sun){
  float horizon=1-smoothstep(.028,.44,ray.y);
  float blanket=saturate(_Veil*.83+horizon)*smoothstep(0,.21,_Veil);
- return lerp(atmosphere(ray,sun),float3(.755,.811,.858),lerp(blanket,1,_SnowFront.x));
+ // Preserve uneven transmitted light under the cloud deck, fading to whiteout.
+ float cloudLight;
+ float3 openSky=atmosphere(ray,sun,cloudLight);
+ float detail=smoothstep(.018,.19,ray.y)*blanket*(1-_SnowFront.x);
+ float3 skyColor=lerp(openSky,float3(.755,.811,.858),lerp(blanket,1,_SnowFront.x));
+ return skyColor+detail*clamp((cloudLight-.57)*.32,-.083,.048);
  }
  half4 frag(O i):SV_Target{
  float3 p=i.p, v=_WorldSpaceCameraPos-p;float d=max(.01,length(v));v/=d;
