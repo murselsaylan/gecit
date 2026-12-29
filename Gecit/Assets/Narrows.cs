@@ -82,6 +82,14 @@ public partial class Pass{
  Slab(j%2,P(0,z)+V(w+5,-3.9f,0),V(20+3*Sin(j),h,9.4f),-90+8*Sin(j*4),true);
  Slab(1-j%2,P(0,z)+V(w+14,1,0),V(30,h*1.59f,16),-90+9*Cos(j),true);
  }
+ // Broken talus benches below the first overhang, seated into the bank.
+ for(int layer=0;layer<6;layer++){
+ float z=5.6f+layer*1.83f;
+ float x=Wall(z)+1.28f+.57f*Sin(layer*4.8f);
+ float h=5.15f+1.02f*Cos(layer*2.7f)+2.45f*Bell((z-8.3f)*.59f);
+ var foot=V(x,Min(SurfaceAt(x-2.1f,z),SurfaceAt(x,z))-h*.38f,z);
+ Slab(2+layer%3,foot,V(4.2f+.71f*Cos(layer),h,3.85f),layer*73+17,true);
+ }
  // Continuous bedrock across the void. Both ends taper into the distant terrain.
  var bed=new Geo();
  var relief=Resources.Load<TextAsset>("Relief").bytes;
