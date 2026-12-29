@@ -4,7 +4,7 @@ SubShader{
  Tags{"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque"}
  HLSLINCLUDE
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
- float4 _BaseColor,_Spine,_FloorPlane;float3 _Air,_Trailing;float _Mode,_SnowLoad,_Veil;
+ float4 _BaseColor,_Spine,_FloorPlane;float3 _Air,_Trailing;float _Mode,_SnowLoad,_Veil;float4 _SnowFront;
  float3 deform(float3 p,float2 uv){
   float3 w=TransformObjectToWorld(p);
   if(_Mode==3){
@@ -128,6 +128,7 @@ SubShader{
  float falloff=1-exp(-max(0,d-3)*_Veil*(.049+.023*billow));
  c=lerp(c,float3(.755,.811,.858),falloff);
  }
+ c=lerp(c,float3(.755,.811,.858),1-exp(-max(0,d-.65)*.57*_SnowFront.x));
  return half4(c,1);}
  ENDHLSL
  }

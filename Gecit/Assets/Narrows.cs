@@ -66,9 +66,12 @@ public partial class Pass{
  }
  // Continuous bedrock across the void. Both ends taper into the distant terrain.
  var bed=new Geo();
+ var relief=Resources.Load<TextAsset>("Relief").bytes;
  for(int i=0;i<=224;i++){
  float z=i*1.2f-54;
- float peak=38+27*Sin(z*.052f)+14*Sin(z*.17f)+26*N(z*.091f,55);
+ int sample=4*(625+1280*(675+i));
+ float altitude=(short)(relief[sample]+relief[sample+1]*256)/16f;
+ float peak=26+altitude*.118f+6*N(z*.091f,55);
  float ledge=-46+8*Sin(.104f*z)+13*N(z*.045f,73);
  for(int k=0;k<=94;k++){
  float u=k/94f;
@@ -90,6 +93,7 @@ public partial class Pass{
  float size=.62f+Unit()*2.37f;
  Slab(2+i%3,P(x,z,-size*.41f),V(size,size*(.53f+Unit()*.57f),size*1.21f),360*Unit(),true);
  blocks.Add(V(x,size*.52f+.22f,z));}
+ IceShelves();
  Debug.Log("Granite loaded "+granite.Length+" sections 150m");
  }
 }

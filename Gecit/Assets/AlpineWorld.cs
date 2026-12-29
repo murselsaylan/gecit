@@ -7,7 +7,7 @@ public partial class Pass {
  Material Landscape(int mode){
   var m=new Material(Resources.Load<Shader>("PassTerrain"));
   m.SetFloat("_Mode",mode);
-  foreach(string id in new[]{"Clouds","Firn_Base","Firn_Normal","Firn_Occlusion","Slate_Base","Slate_Normal","Slate_Occlusion"}){
+  foreach(string id in new[]{"Clouds","Firn_Rough","Slate_Rough","Ice_Base","Ice_Normal","Ice_Rough","Firn_Base","Firn_Normal","Firn_Occlusion","Slate_Base","Slate_Normal","Slate_Occlusion"}){
    var asset=Resources.Load<Texture2D>("AlpineData/"+id);
    if(!asset)Debug.LogError("Missing surface "+id);
    m.SetTexture("_"+id,asset);

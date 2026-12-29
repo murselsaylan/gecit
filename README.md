@@ -1,8 +1,12 @@
-# GEÇİT 5.1 · Pus
+# GEÇİT 6.0 · Kırağı
 
-[Windows paketi](Gecit-Windows.zip) · [Sesli gösterim](Gecit-Pus.mp4) · [Testler](TESTLER.txt)
+[Windows paketi](Windows-6) · [Sesli gösterim](Gecit-Kiragi.mp4) · [Testler](TESTLER.txt)
 
-Bu sürümde kameranın geniş açı projeksiyonu ve pozlama geçişleri, karın ışık tepkisi, bot izleri, katmanlı kaya döküntüleri ve mesafe pusu yenilendi. [5.0 kaydı](Gecit-Bakis.mp4) aynı programlı rotayı kullanır. Tipi desenleri çekimler arasında değişebilir.
+Kırağı sürümünde basış ve rüzgâr etkili kamera, geniş açı projeksiyonu, eriyen kar, yoğun tipi ve görüşün geçici olarak açılması, 4K kar, kaya ve buz malzemeleri, kornişler ve sarkıtlar bulunur. [5.1 kaydı](Gecit-Pus.mp4) ile aynı otomatik yürüyüş kullanılır. Çekimde kamera hareketi programlıdır. Normal oyunda dürbünü oyuncu yönlendirir.
+
+5.1 sürümünde kameranın geniş açı projeksiyonu ve pozlama geçişleri, karın ışık tepkisi, bot izleri, katmanlı kaya döküntüleri ve mesafe pusu yenilendi. [5.0 kaydı](Gecit-Bakis.mp4) aynı programlı rotayı kullanır. Tipi desenleri çekimler arasında değişebilir.
+
+GitHub için [001](Windows-6/Gecit-Windows.zip.001), [002](Windows-6/Gecit-Windows.zip.002) ve [003](Windows-6/Gecit-Windows.zip.003) dosyalarını aynı klasöre indir. 7-Zip ile 001 dosyasını açıp Kiragi klasörünü çıkar. Yerel tek ZIP için doğrudan arşivi çıkar.
 
 **B** tuşunu basılı tutarak koşmadığın sırada yaklaşık yedi saniye nefesini tutabilirsin. Yeniden denemeden önce tuşu bırakıp dinlen. **1** ile dürbünü seçip bir gözcüyü takip et. **2** ile pusulanı kontrol et. Ekipmanı açmak dünyayı durdurmaz.
 
@@ -12,7 +16,7 @@ Geçitte duraksaman, arkana bakman ve dürbünü indirmen olay seçimini etkiler
 
 48 saniyelik gösterim için ShowcaseTools/Ornek.raw dosyasını derleme klasörünün üst dizinine kopyala. Gecit.exe -survey -receiver -force-d3d11 -screen-width 1280 -screen-height 720 -screen-fullscreen 0 komutu aynı üst dizindeki Quiet klasörüne 1440 kare ve stereo miks yazar. Yazılabilir bir test dizini kullan. Kamera ve olay zamanları programlıdır. Sentetik örnek bekleme süresi atlanarak kuyruğa girer.
 
-Ani yüksek çığlıklar içerir. Arşivi çıkartıp **Pus/Gecit.exe** dosyasını aç. Esc menüsündeki Çığlık sürgüsü yalnızca yeni çığlıkları ve yankılarını ayarlar. Varsayılan düzey yüzde 78.
+Ani yüksek çığlıklar içerir. Arşivi çıkartıp **Kiragi/Gecit.exe** dosyasını aç. Esc menüsündeki Çığlık sürgüsü yalnızca yeni çığlıkları ve yankılarını ayarlar. Varsayılan düzey yüzde 78.
 
 Ekipmanı aldıktan sonra alıcı kendiliğinden çağrı yakalayabilir. **4** ile telsizi seç, **sol tık** veya **E** ile mandala bas. İki basış için tuşu bırakıp tekrar bas. Sağ tık cihazı kaldırıp indirir. Telsiz hem konumunu belli edebilir hem de sesin başka bir yönden gelmesine neden olabilir. Mikrofon izni gerekmez. Dokuzuncu gün bu çağrılar ve yeni çığlıklar susar.
 

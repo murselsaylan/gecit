@@ -37,3 +37,9 @@ Slope0, Slope1 ve Slope2 için özgün replikler Windows OneCore Tolga ile yerel
 ## Pus
 
 Şist parçaları geçidin eğimine ve yürüyüş koridoruna göre prosedürel üretilir. Kar taban izi, pus, kar savruntusu ve lens değişiklikleri proje içinde yazıldı. Yeni bir üçüncü taraf görsel veya ses kaynağı eklenmedi.
+
+## GEÇİT 6.0 · Kırağı
+
+Kar ve taş yüzeylerinin 2K sürümleri, [Snow 02](https://polyhaven.com/a/snow_02) ve [Rock Face 03](https://polyhaven.com/a/rock_face_03) kaynaklarının 4096 × 4096 sürümleriyle güncellendi. Diffuse, nor_gl, AO ve Rough dosyalarının her biri Poly Haven dosya listesindeki MD5 ile denetlendi. [Poly Haven lisansı](https://polyhaven.com/license).
+
+Buz için [ambientCG Ice 003](https://ambientcg.com/view?id=Ice003) paketindeki Color, NormalGL ve Roughness kullanıldı. [ambientCG lisansı](https://docs.ambientcg.com/license/). Tüm dokular AlpineData içinde. Buz sarkıtları ve kornişler çalışma sırasında üretilir. Karşı sırt profili daha önce belirtilen Relief.bytes verisinin 625. sütunundan ölçeklenir. Kayanın ayrıntılı ağı ve düşük ayrıntı düzeyleri mevcut taramalardan gelir.

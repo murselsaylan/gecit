@@ -9,6 +9,7 @@ Shader "Gecit/ActionGlass" {
  #pragma target 3.5
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
  #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
+ float4 _Mount;
  float4 _LensState,_WeatherLens,_Readout;
  float hashCam(float2 uv){
  return frac(52.982*.999*frac(dot(uv,float2(.06711056,.00583715))));
@@ -21,11 +22,18 @@ Shader "Gecit/ActionGlass" {
  // Inverse radial projection with an additional lateral squeeze outside the central region.
  float2 q=p*p;
  float r=.65*q.x+.35*q.y;
- float2 lens=p*(.753+.149*r+.078*r*r);
- lens.x*=1+.134*q.x*(1-q.y);
- lens.y*=1+.023*q.y*(1-q.x);
+ // Inverse equidistant mapping, easing to rectilinear at the sensor boundary.
+ float aspect=_ScreenParams.x/_ScreenParams.y;
+ float rho=max(.0001,length(p*float2(aspect,1)));
+ float full=sqrt(1+aspect*aspect);
+ float theta=rho*atan(full*1.0176)/full;
+ float2 lens=p*(tan(theta)/(1.0176*rho));
+ lens=lerp(lens,p,.44+.16*q.x*(1-q.y));
  p=lerp(p,lens,k);
- p.x+=_LensState.y*p.y*(1-q.x);
+ float rowTime=(uv.y-.5)*.0096;
+ float2 sweep=radians(float2(_Readout.x/aspect,-_Readout.y))*rowTime;
+ p+=sweep*(1+q*.67)*(1-q*.78)*k;
+ p.x+=_Mount.z*rowTime*.29*k;
  float t=_WeatherLens.x;
  float wet=_WeatherLens.y;
  float2 tile=uv*float2(8,5);
@@ -36,7 +44,18 @@ Shader "Gecit/ActionGlass" {
  drop.y*=.89-.21*life;
  float dew=(1-smoothstep(.013,.085+.063*seed,length(drop)))*smoothstep(.75,.94,seed)*wet*smoothstep(0,.08,life)*(1-smoothstep(.58,.98,life));
  p+=drop*dew*.128*k;
- p.y-=_Readout.y*.000042*p.y*(1-q.y);
+ // A snow grain sticks on impact, then shrinks to a sliding water bead.
+ float2 grid=uv*float2(5,3);
+ float seed2=hashCam(floor(grid)+42);
+ float age=frac(t*(.108+.066*seed2)+seed2*17);
+ float melt=smoothstep(.18,.8,age);
+ float2 fleck=frac(grid)-float2(.21+.58*frac(seed2*41),.69-.45*melt*melt);
+ fleck.x+=.019*sin(fleck.y*53+seed2*39)*melt;
+ float radius=(.038+.094*frac(seed2*26))*(1-.52*melt);
+ float wetEdge=length(fleck*float2(1.11,1-.34*melt));
+ float stuck=(1-smoothstep(radius*.36,radius,wetEdge))*smoothstep(.73,.92,seed2)*smoothstep(0,.024,age)*(1-smoothstep(.76,1,age))*saturate(wet+.44*_Mount.x);
+ p+=k*fleck*stuck*melt*.39;
+ dew+=stuck*.81;
  float dirtSeed=hashCam(floor(uv*float2(91,52)));
  float speck=length(frac(uv*float2(91,52))-.5);
  float glassMask=1-k*.17*smoothstep(.982,1,dirtSeed)*(1-smoothstep(.019,.15,speck));
@@ -49,6 +68,7 @@ Shader "Gecit/ActionGlass" {
  half3 neigh=(readGlass(uv+float2(px.x,0))+readGlass(uv-float2(px.x,0))+readGlass(uv+float2(0,px.y))+readGlass(uv-float2(0,px.y)))*.25;
  float2 trail=float2(_Readout.x,-_Readout.y+_Readout.w*13)*.000023*(1+.68*r)*_Readout.z;
  rgb=lerp(rgb,.5*(readGlass(uv-trail)+readGlass(uv-.46*trail)),.53*saturate(_LensState.w+abs(_Readout.w)*.26));
+ rgb=lerp(rgb,float3(.85,.91,.97),stuck*k*(1-melt)*.68);
  float lum=dot(rgb,float3(.213,.715,.072));
  float sharpen=.38*smoothstep(.1,.52,lum)-.56*r*r;
  rgb+=clamp(rgb-neigh,-.065,.065)*sharpen*k;
@@ -63,8 +83,12 @@ Shader "Gecit/ActionGlass" {
  rgb=lerp(rgb,soft*.5,k*saturate(dew+fog*.41+frost*.7));
  float grain=hashCam(floor((i.texcoord*_ScreenParams.xy))+floor(t*30)*float2(17,41))-.5;
  float codec=hashCam(floor((i.texcoord*_ScreenParams.xy)/8)+floor(t*10))-.5;
+ float2 blockUV=(floor(uv*_ScreenParams.xy/8)+.5)*8*px;
+ float3 block=readGlass(blockUV);
+ float3 diff=block-rgb;
+ rgb+=k*(.019+.083*_LensState.w)*(diff-dot(diff,float3(.213,.715,.072)));
  float ice=hashCam(floor(uv*float2(530,300)));
- rgb+=k*(grain*(.006+.020*saturate(1-lum*1.4))+codec*(.003+.014*_LensState.w));
+ rgb+=k*(grain*(.006+.007*abs(_Mount.y)+.020*saturate(1-lum*1.4))+codec*(.003+.014*_LensState.w));
  rgb=lerp(rgb,float3(.85,.89,.91),k*saturate(.21*fog+frost*(.15+.27*ice)+.09*dew));
  rgb+=k*((rgb-.49)*.083+.009);
  // Compress the blue cast in reflected daylight while retaining cool occluded snow.

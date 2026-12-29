@@ -8,6 +8,7 @@ public partial class Pass{
  float iris,meterAt,targetEV,shoulder,settle,oldSpeed,roll,cameraYaw;
  Vector3 keyDirection;
  float wetGlass,fogGlass,stepLoad,previousStride,blinkEV;
+ float bracePitch,braceRoll,gustLean,impactStab,stepTilt,fatigueAngle,meterLag;
  float spineHeading,neckRoll,lastPitch,turnShock;
  void HeadView(float dt){
  float lead=Clamp(DeltaAngle(spineHeading,lag),-53,53);
@@ -51,7 +52,19 @@ public partial class Pass{
  if(!zoomed){
  float residual=Clamp(DeltaAngle(pitch,pitchFollow),-6,6)*.46f;
  rig.rotation*=Quaternion.Euler(cfg.sway*residual+energy*(shakePitch-.29f)*.81f,-roll*.34f*cfg.sway+neckRoll*cfg.sway,energy*(.46f*Sin(.5f*stride+.62f)+.22f*Sin(clock*4.5f)));
- cam.fieldOfView=Lerp(72,84.7f,intensity);
+ // The residual motion of a damped head mount depends on foot load and lateral grade.
+ var sideAxis=horizontal*Vector3.right;
+ var edgeA=pos+sideAxis*.24f;var edgeB=pos-sideAxis*.24f;
+ float bank=Clamp((H(edgeA.x,edgeA.z)-H(edgeB.x,edgeB.z))/.48f,-.65f,.65f);
+ stepTilt=Lerp(stepTilt,bank*move,Ease(dt,.24f));
+ gustLean=Lerp(gustLean,Vector3.Dot(AirDirection,sideAxis)*localWind*(.27f*gust+1.25f*whiteFront+.46f*N(clock*2.1f,6)),Ease(dt,.17f));
+ impactStab=Lerp(impactStab,strike*move,Ease(dt,.069f));
+ fatigueAngle=Lerp(fatigueAngle,Pow(Clamp01(1-stamina),1.4f)*4.5f,Ease(dt,.93f));
+ bracePitch=Lerp(bracePitch,fatigueAngle+.46f*impactStab+.21f*gustLean,Ease(dt,.125f));
+ braceRoll=Lerp(braceRoll,stepTilt*2.7f-gustLean*1.6f-.34f*shoulder,Ease(dt,.154f));
+ rig.rotation*=Quaternion.Euler(shake*(bracePitch-.66f*(strike*move-impactStab)),0,shake*braceRoll);
+ cam.fieldOfView=Lerp(72,91,intensity);
+ optical.glass.SetVector("_Mount",new Vector4(whiteFront,meterLag,impactStab*shake,localWind));
  float moist=holdingBreath?0:Bell((lungs.time/4.5f-.779f)*10);
  fogGlass=Lerp(fogGlass,moist,Ease(dt,moist>fogGlass?.12f:.53f));
  wetGlass=Lerp(wetGlass,Clamp01(localWind*stormDensity+.21f*gust),Ease(dt,2.3f));
@@ -78,7 +91,8 @@ public partial class Pass{
  float lost=Bell((clock-hideAt-.32f)*4);
  blinkEV=Lerp(blinkEV,lost*.61f+(caller!=null?.39f*Bell((echoAge-.23f)*6):0),Ease(dt,.115f));
  iris=Lerp(iris,targetEV,Ease(dt,(targetEV>iris?.71f:.26f)*(1+.48f*Exp(-9*Abs(iris-targetEV)))));
- cameraColour.postExposure.Override(iris-(blinkEV+.077f)*intensity);
+ meterLag=Lerp(meterLag,Clamp(targetEV-iris,-.29f,.29f),Ease(dt,.069f));
+ cameraColour.postExposure.Override(iris-.36f*meterLag*intensity-(blinkEV+.077f)*intensity);
  dispersion.intensity.Override(zoomed?.016f:intensity*.079f);
  sensor.intensity.Override(intensity*(.028f+.072f*Max(0,iris)));
  }

@@ -37,6 +37,9 @@ public partial class Pass{
  localWind=Lerp(localWind,Clamp(.23f+.77f*Exposure(pos,AirDirection)-(AirDirection.x>0?cell.r:cell.g)*.001f+.18f*cell.b/255,.19f,1.17f),.37f);
  }
  windFilter.cutoffFrequency=Min(windCeiling,Lerp(630,14200,Clamp01(localWind*localWind)));
- wind.volume*=localWind;ridgeWind.volume*=.48f+.52f*localWind;
+ float openAir=SmoothStep(0,1,(localWind-.29f)/.43f);
+ leeGain=Lerp(leeGain,openAir,1-Exp(-dt*(openAir<leeGain?14:3)));
+ wind.volume*=localWind*Lerp(.17f,1,leeGain)*(1+.24f*whiteFront);
+ ridgeWind.volume*=Lerp(.14f,1,leeGain)*(.48f+.52f*localWind);
  }
 }

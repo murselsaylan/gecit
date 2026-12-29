@@ -21,7 +21,7 @@ public partial class Pass{
  pos=P(0,7);yaw=lag=7;pitch=-5;rxDay=hintDay=day;
  Bird filmed=null;Vector3 perch=Vector3.zero;float fled=0,deflection=0;bool mirrored=false;
  bool watch=false,filtered=false,shifted=false,looked=false;
- float maxAir=0;
+ float maxAir=0,maxFront=0,maxGap=0;
  for(int frame=0;frame<1440;frame++){
  float a=clock=frame*dt;
  tool=a<9?1:a>34?4:3;up=a>3.1f&&a<7.6f||a>35&&a<41;
@@ -59,7 +59,7 @@ public partial class Pass{
  if(frame<360&&filmed!=null)fled=Max(fled,GroundRange(perch,filmed.root.position));
  deflection=Max(deflection,Abs(needleBias));mirrored|=hiker.gameObject.activeSelf;
  if(sentinel!=null&&sentinel.goal==hintSpot)looked=true;
- Mix(dt);maxAir=Max(maxAir,otherAir.volume);filtered|=windCeiling<2000&&windFilter.cutoffFrequency<2000;shifted|=Abs(stormPhase)>.3f;
+ Mix(dt);maxFront=Max(maxFront,whiteFront);maxGap=Max(maxGap,blueGap);maxAir=Max(maxAir,otherAir.volume);filtered|=windCeiling<2000&&windFilter.cutoffFrequency<2000;shifted|=Abs(stormPhase)>.3f;
  low=Min(iris,low);high=Max(iris,high);
  yield return new WaitForEndOfFrame();
  int count=AudioRenderer.GetSampleCountForCaptureFrame()*2;
@@ -76,6 +76,9 @@ public partial class Pass{
  }
  AudioRenderer.Stop();stream.Flush();
  void CheckHint(bool ok,string name)=>Debug.Log((ok?"PASS ":"FAIL ")+name);
+ CheckHint(maxFront>.8f&&maxGap>.95f,"whiteout and clearing "+maxFront+" "+maxGap);
+ foreach(string tex in new[]{"Firn_Base","Firn_Normal","Firn_Occlusion","Firn_Rough","Slate_Base","Slate_Normal","Slate_Occlusion","Slate_Rough","Ice_Base","Ice_Normal","Ice_Rough"}){
+ var map=snow.GetTexture("_"+tex);CheckHint(map&&map.width==4096&&map.height==4096,"4K "+tex);}
  CheckHint(audio&&peak>.01f&&peak<1&&cryCount==0,"quiet stereo peak "+peak+" no shrieks");
  CheckHint(fled>4,"observer moves away m "+fled);
  CheckHint(mirrored,"distant hiker active");
