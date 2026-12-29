@@ -1,4 +1,5 @@
 using UnityEngine;
+using static UnityEngine.Mathf;
 public partial class Pass{
  void RuntimeChecks(){
  void Verify(bool ok,string name){Debug.Log((ok?"PASS ":"FAIL ")+name);}
@@ -11,6 +12,19 @@ public partial class Pass{
  Verify(closeCrag[0].vertexCount>crags[0].vertexCount*3&&closeCrag[1].bounds.size.y>1.4f,"near fractured stone "+closeCrag[0].vertexCount);
  Verify(crags[0].vertexCount>1000&&crags[1].vertexCount<crags[0].vertexCount&&Resources.Load<TextAsset>("Relief").bytes.Length==6553600,"scanned cliffs and alpine elevation");
  Verify(sounds.Length==18&&sounds[17].samples>0&&sounds[15].length>13&&sounds[9].samples>0&&sounds[10].samples>0&&sounds[11].samples>0,"spatial fracture breath and reverse wind");
+ float minArrival=86,maxArrival=0,worstStep=0;bool separated=true;
+ for(int i=0;i<12;i++){
+  bool arrived=false,cleared=false;
+  var previous=Vector2.zero;
+  for(int frame=0;frame<860;frame++){
+   var s=WeatherAt(i*86+frame*.1f,1);
+   if(!arrived&&s.x>.7f){arrived=true;minArrival=Min(minArrival,frame*.1f);maxArrival=Max(maxArrival,frame*.1f);}
+   cleared|=arrived&&s.y>.85f;
+   worstStep=Max(worstStep,(s-previous).magnitude);previous=s;
+   separated&=s.x*s.y<.001f;}
+  separated&=arrived&&cleared;}
+ Verify(separated&&worstStep<.08f,"12 storm fronts without discontinuities or overlapping clearings");
+ Verify(maxArrival-minArrival>3,"variable storm arrival spread s "+(maxArrival-minArrival));
  Blow(.016f);Verify(cam.farClipPlane==196&&stormDensity>.25f&&Shader.GetGlobalFloat(airIdVeil)>.25f,"ground storm enabled and draw range");
  Verify(squall.shader.isSupported&&ridgeWind.volume>.08f&&Shader.GetGlobalFloat("_SnowLoad")>.41f,"permanent squall and wind");
  Verify(RushRate(.35f,22)==0&&RushRate(1.14f,16)==0&&RushRate(1.5f,16)>26,"interrupted approach");

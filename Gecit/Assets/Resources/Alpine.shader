@@ -128,7 +128,7 @@ SubShader{
  float falloff=1-exp(-max(0,d-3)*_Veil*(.049+.023*billow));
  c=lerp(c,float3(.755,.811,.858),falloff);
  }
- c=lerp(c,float3(.755,.811,.858),1-exp(-max(0,d-.65)*.57*_SnowFront.x));
+ c=lerp(c,float3(.755,.811,.858),1-exp(-max(0,d-1.16)*.46*_SnowFront.x));
  return half4(c,1);}
  ENDHLSL
  }

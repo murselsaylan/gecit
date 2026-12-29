@@ -6,6 +6,31 @@ PASS memory
 PASS escape
 PASS outcomes
 PASS reset
+PASS whiteout and clearing 0,9985996 0,9999998
+PASS 4K Firn_Base
+PASS 4K Firn_Normal
+PASS 4K Firn_Occlusion
+PASS 4K Firn_Rough
+PASS 4K Slate_Base
+PASS 4K Slate_Normal
+PASS 4K Slate_Occlusion
+PASS 4K Slate_Rough
+PASS 4K Ice_Base
+PASS 4K Ice_Normal
+PASS 4K Ice_Rough
+PASS quiet stereo peak 0,5523295 no shrieks
+PASS observer moves away m 17,98293
+PASS distant hiker active
+PASS compass drift degrees 19,64196
+PASS behind warning 1
+PASS forward tracks 15
+PASS watcher turns toward empty terrain
+PASS second breathing and wind filtering
+PASS parallel converging trail 10
+PASS predictive footfalls 5
+PASS receiver foley 9
+PASS synthetic local answer through radio and purge
+PASS crosswind patch and delayed shadow
 SHOT 0 Observe 4,449999 (5.68, 3.85, 52.28)
 SHOT 1 Retreat 7,600011 (6.16, 3.85, 52.28)
 SHOT 2 Retreat 8,850016 (8.41, 3.68, 52.38)
@@ -13,10 +38,10 @@ SHOT 3 Retreat 9,800019 (10.04, 4.37, 53.37)
 SHOT 4 Retreat 17,05003 (17.42, 17.68, 65.03)
 PASS walking past observer m 19,76522 off trail m 5,675
 PASS continuous actor max horizontal step (50 ms) 0,1025033 snow gap 0
-PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 74,9 allocated MiB 268 reserved MiB 364
-PASS head vertical delta 0,3550925 wind response 0,7188729
+PASS benchmark 1920x1080 NVIDIA GeForce RTX 3050 Laptop GPU fps 74,9 allocated MiB 269 reserved MiB 364
+PASS head vertical delta 0,3551259 wind response 0,7192426
 PASS fixed pause and second rush
-PASS action sensor frames 1919 luminance reads 225
+PASS action sensor frames 1911 luminance reads 226
 PASS surface textures and sky
 PASS environment shaders and contact field
 PASS open arch
@@ -25,6 +50,8 @@ PASS sprint speed and recovery
 PASS near fractured stone 18378
 PASS scanned cliffs and alpine elevation
 PASS spatial fracture breath and reverse wind
+PASS 12 storm fronts without discontinuities or overlapping clearings
+PASS variable storm arrival spread s 18,2
 PASS ground storm enabled and draw range
 PASS permanent squall and wind
 PASS interrupted approach
@@ -121,28 +148,3 @@ PASS tool 4
 PASS tool 5
 PASS tool 6
 PASS restart
-PASS whiteout and clearing 0,9941986 0,9999998
-PASS 4K Firn_Base
-PASS 4K Firn_Normal
-PASS 4K Firn_Occlusion
-PASS 4K Firn_Rough
-PASS 4K Slate_Base
-PASS 4K Slate_Normal
-PASS 4K Slate_Occlusion
-PASS 4K Slate_Rough
-PASS 4K Ice_Base
-PASS 4K Ice_Normal
-PASS 4K Ice_Rough
-PASS quiet stereo peak 0,5337223 no shrieks
-PASS observer moves away m 17,98293
-PASS distant hiker active
-PASS compass drift degrees 19,64196
-PASS behind warning 1
-PASS forward tracks 15
-PASS watcher turns toward empty terrain
-PASS second breathing and wind filtering
-PASS parallel converging trail 10
-PASS predictive footfalls 5
-PASS receiver foley 9
-PASS synthetic local answer through radio and purge
-PASS crosswind patch and delayed shadow

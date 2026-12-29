@@ -1,6 +1,8 @@
-# GEÇİT 6.0 · Kırağı
+# GEÇİT 6.1 · Kırağı
 
-[Windows paketi](Windows-6) · [Sesli gösterim](Gecit-Kiragi.mp4) · [Testler](TESTLER.txt)
+[Windows paketi](Windows-6) · [Sesli gösterim](Gecit-Kiragi61.mp4) · [Testler](TESTLER.txt)
+
+6.1 sürümünde tipinin başlama zamanı, süresi ve açılma aralığı değişir. Yoğun tipide yakındaki zeminin dokusu daha uzun süre görünür. [6.0 referans kaydı](Gecit-Kiragi.mp4) ile karşılaştırabilirsin.
 
 Kırağı sürümünde basış ve rüzgâr etkili kamera, geniş açı projeksiyonu, eriyen kar, yoğun tipi ve görüşün geçici olarak açılması, 4K kar, kaya ve buz malzemeleri, kornişler ve sarkıtlar bulunur. [5.1 kaydı](Gecit-Pus.mp4) ile aynı otomatik yürüyüş kullanılır. Çekimde kamera hareketi programlıdır. Normal oyunda dürbünü oyuncu yönlendirir.
 

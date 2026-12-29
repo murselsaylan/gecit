@@ -322,7 +322,10 @@ SubShader {
  float cloudDeck=smoothstep(14,65,p.y-_WorldSpaceCameraPos.y+sheet*21)*smoothstep(31,92,d);
  float streak=.5;
  if(_SnowFront.x>.001)streak=fb(float2(p.x*.19-_SnowFront.w*.75,p.z*.14+p.y*.65));
- float blind=1-exp(-max(0,d-.65)*_SnowFront.x*(.37+.41*streak));
+ float sprayField=.5;
+ if(_SnowFront.x>.001)sprayField=fb(float2((p.x+.22*p.z)*.27-_SnowFront.w*1.17,p.y*1.28+.14*p.z));
+ float density=lerp(.18,.72,smoothstep(.17,.79,.64*streak+.36*sprayField));
+ float blind=1-exp(-max(0,d-1.16)*_SnowFront.x*density);
  c=lerp(c,float3(.57,.657,.748),max(blind,.72*cloudDeck*sheet));
  // Gentle shoulder to keep sunlit ridges from clipping.
  c=min(c,.67)+.33*(1-exp(-max(0,c-.67)*3.03));
