@@ -244,8 +244,14 @@ SubShader {
  if(_Mode==1&&d<10){[unroll]for(int j=0;j<8;j++){
  float4 boot=_BootRims[j];float2 dv=p.xz-boot.xy;
  float2 shoe=float2(dot(dv,float2(boot.w,-boot.z)),dot(dv,boot.zw))*float2(11,5.4);
- float edge=dot(shoe,shoe);contact*=1-.24*saturate(1-abs(edge-.96)*2.4);
- base+=.046*saturate(1-abs(edge-1.55)*2.8);}}
+ // Rounded heel, narrow instep and wider toe follow the stamped mesh.
+ float waist=saturate(1-abs(shoe.y+.20)*3.6);
+ float across=shoe.x*(1.12-.15*shoe.y+.24*waist);
+ float y2=shoe.y*shoe.y;
+ float edge=across*across+y2*y2*y2;
+ float bank=saturate(1-abs(edge-1.32)*1.95);
+ contact*=1-.19*saturate(1-abs(edge-.79)*2.1);
+ base+=.036*bank;}}
  if(_Mode==1&&d<32&&_Crossing[0].z>.5){
   [unroll]for(int k=0;k<16;k++){
    float2 delta=p.xz-_Crossing[k].xy;

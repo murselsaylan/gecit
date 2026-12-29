@@ -24,7 +24,8 @@ public partial class Pass{
  float side=foot%2==0?1:-1;
  var turn=Quaternion.Euler(0,yaw+side*(6+5*Sin(foot*17)),0);
  var q=pos+turn*V(side*.115f,0,0);
- bootRims[foot%8]=new Vector4(q.x,q.z,Sin(yaw*Deg2Rad),Cos(yaw*Deg2Rad));Shader.SetGlobalVectorArray("_BootRims",bootRims);
+ var toe=turn*Vector3.forward;
+ bootRims[foot%8]=new Vector4(q.x,q.z,toe.x,toe.z);Shader.SetGlobalVectorArray("_BootRims",bootRims);
  LogStep();PlaceTread(a,q,turn,side);}
  void PlaceTread(Transform a,Vector3 q,Quaternion turn,float side=1){
  a.position=q;
