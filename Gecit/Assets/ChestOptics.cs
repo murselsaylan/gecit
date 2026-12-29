@@ -120,7 +120,8 @@ public partial class Pass{
  float glare=Pow(Clamp01(Vector3.Dot(rig.forward,keyDirection)),6);
  targetEV=Clamp(.12f+.37f*shade-.27f*glare-.13f*Max(0,-rig.forward.y),-.38f,.38f);
  }
- if(readings>0&&!zoomed)targetEV=Clamp(measuredEV+.04f*Max(0,-rig.forward.y),-.38f,.38f);
+ // Meter the actual narrow view too. Nearby shadow probes miss bright airborne snow at range.
+ if(readings>0)targetEV=Clamp(measuredEV+.04f*Max(0,-rig.forward.y),-.38f,.38f);
  float echoAge=clock-mimicAt;
  float lost=Bell((clock-hideAt-.32f)*4);
  blinkEV=Lerp(blinkEV,lost*.61f+(caller!=null?.39f*Bell((echoAge-.23f)*6):0),Ease(dt,.115f));

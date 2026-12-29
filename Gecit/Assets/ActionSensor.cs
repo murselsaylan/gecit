@@ -45,7 +45,8 @@ public partial class Pass{
  optical=new SensorPass();
  RenderPipelineManager.beginCameraRendering+=InsertSensor;}
  void InsertSensor(ScriptableRenderContext ctx,Camera view){
- if(view!=cam||flying||zoomed||paused||loading)return;
+ if(view!=cam||flying||paused||loading)return;
+ optical.glass.SetFloat("_NarrowView",zoomed?1:0);
  view.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(optical);}
  void ReleaseSensor(){
  ReleaseSurveySurface();
@@ -53,7 +54,7 @@ public partial class Pass{
  if(optical==null)return;
  optical.probe.Release();Destroy(optical.glass);optical=null;}
  void ReadLight(){
- if(optical==null||!SystemInfo.supportsAsyncGPUReadback||pendingMeter||zoomed)return;
+ if(optical==null||!SystemInfo.supportsAsyncGPUReadback||pendingMeter)return;
  optical.measure=true;
  if(!meterPrimed){meterPrimed=true;return;}
  pendingMeter=true;

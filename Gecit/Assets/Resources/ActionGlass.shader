@@ -10,7 +10,7 @@ Shader "Gecit/ActionGlass" {
  #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
  #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
  float4 _Mount;
- float _ExposureEV;
+ float _ExposureEV,_NarrowView;
  float4 _LensState,_WeatherLens,_Readout;
  float hashCam(float2 uv){
  return frac(52.982*.999*frac(dot(uv,float2(.06711056,.00583715))));
@@ -28,6 +28,9 @@ Shader "Gecit/ActionGlass" {
  half3 readGlass(float2 uv){return SAMPLE_TEXTURE2D_X_LOD(_BlitTexture,sampler_LinearClamp,uv,0).rgb;}
  half4 capture(Varyings i):SV_Target{
  float2 uv=i.texcoord;
+ // Retain rectilinear optics while metering through the second lens.
+ [branch] if(_NarrowView>.5)
+ return half4(readGlass(uv)*exp2((_ExposureEV-.15)/2.2),1);
  float2 p=2*uv-1;
  float k=_LensState.x;
  // Inverse radial projection with an additional lateral squeeze outside the central region.
