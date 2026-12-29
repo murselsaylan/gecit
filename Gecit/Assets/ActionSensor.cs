@@ -34,7 +34,14 @@ public partial class Pass{
  bool pendingMeter,meterPrimed;
  int readings;
  float measuredEV,pitchFollow,shakePitch;
+ static AntialiasingMode EdgeMode(int tier)=>tier==0?AntialiasingMode.FastApproximateAntialiasing:AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+ void SetEdgeQuality(int tier){
+ var data=cam.GetUniversalAdditionalCameraData();
+ data.antialiasing=EdgeMode(tier);
+ data.antialiasingQuality=tier>=2?AntialiasingQuality.High:AntialiasingQuality.Medium;}
+ bool EdgeQualityMatches()=>cam.GetUniversalAdditionalCameraData().antialiasing==EdgeMode(quality);
  void SetupSensor(){
+ SetEdgeQuality(quality);
  optical=new SensorPass();
  RenderPipelineManager.beginCameraRendering+=InsertSensor;}
  void InsertSensor(ScriptableRenderContext ctx,Camera view){

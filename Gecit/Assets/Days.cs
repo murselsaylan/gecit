@@ -58,7 +58,7 @@ public partial class Pass{
  if(day==9)wind.volume*=.24f;
  }
  void QualityPreset(int index){
- quality=index;var pipe=UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+ quality=index;SetEdgeQuality(index);var pipe=UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
  if(pipe){pipe.shadowDistance=new float[]{44,72,115,160}[index];pipe.renderScale=new float[]{.65f,.82f,1,1.1f}[index];pipe.msaaSampleCount=index<2?1:index==2?2:4;}
  QualitySettings.lodBias=.65f+index*.29f;}
 }

@@ -3,6 +3,7 @@ using static UnityEngine.Mathf;
 public partial class Pass{
  void RuntimeChecks(){
  void Verify(bool ok,string name){Debug.Log((ok?"PASS ":"FAIL ")+name);}
+ Verify(EdgeQualityMatches()&&EdgeMode(0)!=EdgeMode(2),"camera edge filter at quality "+quality);
  Verify(optical.frames>0&&readings>0&&optical.glass.shader.isSupported,"action sensor frames "+optical.frames+" luminance reads "+readings);
  Verify(snow.GetTexture("_Firn_Normal")!=null&&stone.GetTexture("_Slate_Base")!=null&&sky.GetTexture("_Clouds").width==4096,"surface textures and sky");
  Verify(contactSamples>0&&passFloor&&passFloor.width==133&&passFloor.height==801,"rock contacts sampled against pass surface "+contactSamples);

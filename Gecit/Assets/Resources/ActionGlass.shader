@@ -70,7 +70,9 @@ Shader "Gecit/ActionGlass" {
  rgb=lerp(rgb,.5*(readGlass(uv-trail)+readGlass(uv-.46*trail)),.53*saturate(_LensState.w+abs(_Readout.w)*.26));
  rgb=lerp(rgb,float3(.85,.91,.97),stuck*k*(1-melt)*.68);
  float lum=dot(rgb,float3(.213,.715,.072));
- float sharpen=.38*smoothstep(.1,.52,lum)-.56*r*r;
+ // Preserve grain contrast without adding a halo to snow silhouettes before SMAA.
+ float boundary=smoothstep(.014,.069,abs(dot(neigh,float3(.213,.715,.072))-lum));
+ float sharpen=.38*smoothstep(.1,.52,lum)*(1-boundary)-.56*r*r;
  rgb+=clamp(rgb-neigh,-.065,.065)*sharpen*k;
  float mist=pow(saturate(_LensState.z),9)*(.035+.038*r);
  rgb+=mist*float3(1,.938,.814)*k;
