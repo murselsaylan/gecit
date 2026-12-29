@@ -32,6 +32,7 @@ public partial class Pass{
  Verify(separated&&worstStep<.08f,"12 storm fronts without discontinuities or overlapping clearings");
  Verify(maxArrival-minArrival>3,"variable storm arrival spread s "+(maxArrival-minArrival));
  Blow(.016f);Verify(cam.farClipPlane==196&&stormDensity>.25f&&Shader.GetGlobalFloat(airIdVeil)>.25f,"ground storm enabled and draw range");
+ Verify(wind.clip!=ridgeWind.clip&&ridgeWind.clip.length>wind.clip.length,"independent near and ridge wind loops");
  Verify(squall.shader.isSupported&&ridgeWind.volume>.08f&&Shader.GetGlobalFloat("_SnowLoad")>.41f,"permanent squall and wind");
  Verify(RushRate(.35f,22)==0&&RushRate(1.14f,16)==0&&RushRate(1.5f,16)>26,"interrupted approach");
  Verify(strikes>0&&powder.shader.isSupported,"impact snow and stride contacts");

@@ -11,10 +11,10 @@ public partial class Pass {
     int channel;
     static readonly string[] captions={"Rüzgâr","Kar eziliyor","İnce, derin bir çağrı","Boğuk insan sesi","Telsiz sinyali","Kesik, sert bir çağrı","Uğultu","Nefes","Uzakta buz çatırdıyor","Taşlar yuvarlanıyor","Yakında bir nefes","Rüzgâr tersine döndü","Kesik, boğuk heceler","İç içe geçen iki ses","Taşa sürtünen kuru bir ses","Çatallanan soluk","Boşlukta üç vuruş","Boğuk bir ses"};
     static float Bell(float x)=>Exp(-x*x);
-    static AudioClip Synthesize(int id,float seconds){
+    static AudioClip Synthesize(int id,float seconds,bool ridge=false){
         const int sr=22050;
         var data=new float[(int)(seconds*sr)];
-        var rng=new System.Random(8194+id);
+        var rng=new System.Random(ridge?39731:8194+id);
         float low=0,mid=0,phase=0,whistle=0,peak=.001f;
         for(int i=0;i<data.Length;i++){
             float t=i/(float)sr, u=t/seconds, r=(float)rng.NextDouble()*2-1;
@@ -41,7 +41,12 @@ public partial class Pass {
                  +Bell((t-7.25f)*4)*(.24f*mid+.4f*Sin(phase*.86f));
                 break;
             case 0:
-                s=(low*1.9f+.16f*mid)*(.7f+.22f*Sin(4*PI*u)+.08f*Sin(14*PI*u))
+                // Separate the distant low gusts from the directional hiss of nearby snow.
+                if(ridge){
+                    s=(low*2.1f+.126f*mid)*(.72f+.17f*Sin(6*PI*u)+.11f*Sin(10*PI*u+.84f));
+                    break;
+                }
+                s=(low*1.32f+.265f*mid)*(.7f+.22f*Sin(4*PI*u)+.08f*Sin(14*PI*u))
                    +.024f*Sin(2*PI*385*t+4*Sin(6*PI*u));
                 break;
             case 1:
@@ -119,9 +124,9 @@ public partial class Pass {
         var clip=AudioClip.Create(captions[id],data.Length,1,sr,false);
         clip.SetData(data,0);return clip;
     }
-    AudioSource Loop(int id){
+    AudioSource Loop(int id,AudioClip layer=null){
         var src=Node(captions[id],transform,Vector3.zero).gameObject.AddComponent<AudioSource>();
-        src.clip=sounds[id];src.volume=0;src.loop=true;src.Play();return src;
+        src.clip=layer?layer:sounds[id];src.volume=0;src.loop=true;src.Play();return src;
     }
     void SoundSetup(){
         AirborneSnow();

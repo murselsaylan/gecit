@@ -41,8 +41,8 @@ public partial class Pass{
  // Keep the source upwind in world space while the listener turns.
  // Retain the magnitude through wind reversals so the sound crosses centre.
  float side=Clamp(-Vector3.Dot(cam.transform.right,AirDirection),-1,1);
- ridgeWind.panStereo=Lerp(ridgeWind.panStereo,.48f*side,1-Exp(-dt/.105f));
- wind.panStereo=Lerp(wind.panStereo,.23f*side*Clamp01(audibleWind),1-Exp(-dt/.065f));
+ ridgeWind.panStereo=Lerp(ridgeWind.panStereo,.39f*side,1-Exp(-dt/.105f));
+ wind.panStereo=Lerp(wind.panStereo,.365f*side*Clamp01(audibleWind),1-Exp(-dt/.065f));
  windFilter.cutoffFrequency=Min(windCeiling,Lerp(630,14200,Clamp01(audibleWind*audibleWind)));
  float openAir=SmoothStep(0,1,(audibleWind-.29f)/.43f);
  leeGain=Lerp(leeGain,openAir,1-Exp(-dt*(openAir<leeGain?14:3)));
