@@ -51,20 +51,22 @@ public partial class Pass {
   for(int j=0;j<4;j++){shapes[j]=crags[2*j+1].vertices;indices[j]=crags[2*j+1].triangles;}
   var beds=new Geo[6];for(int j=0;j<beds.Length;j++)beds[j]=new Geo();
   bool Deposit(float x,float z,float radius,float thickness,Quaternion turn){
-   if(radius<.115f||z<5||z>=155||x< -14||x>16)return false;
+   if(radius<.032f||(radius<.115f&&Dist(x,z)>5)||z<5||z>=155||x< -14||x>16)return false;
    var group=beds[FloorToInt((z-5)/25)];
    int first=group.v.Count,id=Abs(RoundToInt(193*x+137*z))%4;
    float ground=SurfaceAt(x,z);
-   float baseY=ground-.075f*radius;
+   // Small chips settle into powder and follow the local slope.
+   float settling=1-SmoothStep(0,1,(radius-.04f)/.075f);
+   float baseY=ground-(.075f+.032f*settling)*radius;
    float slopeX=(SurfaceAt(x+radius,z)-SurfaceAt(x-radius,z))/(2*radius);
    float slopeZ=(SurfaceAt(x,z+radius)-SurfaceAt(x,z-radius))/(2*radius);
    float contactWeight=0;var centroid=Vector3.zero;
-   var scale=V(radius,Clamp(thickness*.63f,.34f*radius,.78f*radius),radius*.76f);
+   var scale=V(radius,Clamp(thickness*.63f,(.34f+.19f*settling)*radius,.78f*radius),radius*.76f);
    float drift=.62f+.33f*Sin(1.83f*x+z*.79f);
    foreach(var p in shapes[id]){
     var delta=turn*Vector3.Scale(p,scale);
     float cap=SmoothStep(0,1,(delta.y/scale.y+.12f)*1.24f)*drift;
-    delta.y+=radius*.072f*cap;
+    delta.y+=radius*.072f*cap+settling*Clamp(delta.x*slopeX+delta.z*slopeZ,-.44f*radius,.44f*radius);
     float above=baseY+delta.y-ground-delta.x*slopeX-delta.z*slopeZ;
     float sampleWeight=Clamp01(1-Abs(above)/(radius*.31f));
     centroid+=delta*sampleWeight;contactWeight+=sampleWeight;
